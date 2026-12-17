@@ -1,0 +1,102 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { errorMessage } from "@/lib/files";
+import { formatPageSelection, parsePageSelection } from "@/lib/pdf/ranges";
+
+export interface SelectionToolbarProps {
+  pageCount: number;
+  selected: ReadonlySet<number>;
+  onSelectAll: () => void;
+  onClear: () => void;
+  onInvert: () => void;
+  onReplace: (indices: number[]) => void;
+  verb?: string;
+}
+
+export function SelectionToolbar({
+  pageCount,
+  selected,
+  onSelectAll,
+  onClear,
+  onInvert,
+  onReplace,
+  verb = "selected",
+}: SelectionToolbarProps) {
+  const [range, setRange] = useState(() => formatPageSelection(selected));
+  const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [prevSelected, setPrevSelected] = useState(selected);
+
+  // Mirror the visual selection into the text box while the user isn't typing in it.
+  if (selected !== prevSelected) {
+    setPrevSelected(selected);
+    if (!focused) {
+      setRange(formatPageSelection(selected));
+      setError(null);
+    }
+  }
+
+  const apply = () => {
+    if (!range.trim()) {
+      onClear();
+      setError(null);
+      return;
+    }
+    try {
+      onReplace(parsePageSelection(range, pageCount));
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e, "Invalid page range."));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm font-medium tabular-nums">
+          <span className="text-primary">{selected.size}</span> of {pageCount} {verb}
+        </span>
+        <Button variant="outline" size="sm" onClick={onSelectAll}>
+          All
+        </Button>
+        <Button variant="outline" size="sm" onClick={onClear} disabled={selected.size === 0}>
+          None
+        </Button>
+        <Button variant="outline" size="sm" onClick={onInvert}>
+          Invert
+        </Button>
+      </div>
+      <form
+        className="flex min-w-0 flex-col gap-1 sm:w-72"
+        onSubmit={(e) => {
+          e.preventDefault();
+          apply();
+        }}
+      >
+        <div className="flex gap-2">
+          <Input
+            value={range}
+            onChange={(e) => setRange(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
+              apply();
+            }}
+            placeholder="e.g. 1-3, 5, 8-"
+            aria-label="Pages to select"
+            aria-invalid={Boolean(error)}
+            className="h-8"
+          />
+          <Button type="submit" size="sm" variant="secondary" className="h-8">
+            Apply
+          </Button>
+        </div>
+        {error && <p className="text-xs text-destructive">{error}</p>}
+      </form>
+    </div>
+  );
+}
