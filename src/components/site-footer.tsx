@@ -51,6 +51,11 @@ export function SiteFooter() {
                 More free tools
               </a>
             </li>
+            <li>
+              <a href="https://github.com/Deadlymind/pdfkit-tools" className="text-sm text-muted-foreground hover:text-foreground">
+                Source on GitHub
+              </a>
+            </li>
           </ul>
         </div>
       </div>
