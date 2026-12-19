@@ -41,13 +41,15 @@ export function SelectionToolbar({
   }
 
   const apply = () => {
-    if (!range.trim()) {
-      onClear();
-      setError(null);
-      return;
-    }
     try {
-      onReplace(parsePageSelection(range, pageCount));
+      const next = range.trim() ? parsePageSelection(range, pageCount) : [];
+      // Leaving the box without a change must not count as one: it threw away a finished result, so a click
+      // on Download right after touching the box never landed.
+      const same = next.length === selected.size && next.every((i) => selected.has(i));
+      if (!same) {
+        if (next.length > 0) onReplace(next);
+        else onClear();
+      }
       setError(null);
     } catch (e) {
       setError(errorMessage(e, "Invalid page range."));

@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type React from "react";
+import { useEffect } from "react";
 
 import type { ToolSlug } from "@/lib/tools";
 
@@ -35,5 +36,18 @@ const TOOL_COMPONENTS: Record<ToolSlug, React.ComponentType> = {
 
 export function ToolApp({ slug }: { slug: ToolSlug }) {
   const Component = TOOL_COMPONENTS[slug];
+  // A file dropped beside the drop area made the browser open it in this tab, and the loaded files, the
+  // options and any result were gone. Drops outside a drop area are now ignored.
+  useEffect(() => {
+    const block = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    window.addEventListener("dragover", block);
+    window.addEventListener("drop", block);
+    return () => {
+      window.removeEventListener("dragover", block);
+      window.removeEventListener("drop", block);
+    };
+  }, []);
   return <Component />;
 }

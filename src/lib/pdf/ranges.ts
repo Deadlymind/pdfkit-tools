@@ -32,6 +32,8 @@ export function parsePageRanges(input: string, pageCount: number): PageRange[] {
     let from: number;
     let to: number;
     if (match) {
+      // A dash on its own is a slip, not "every page".
+      if (!match[1].trim() && !match[2].trim()) throw new UserFacingError(`“${part.trim()}” is not a valid page range.`);
       from = toNumber(match[1], 1);
       to = toNumber(match[2], pageCount);
     } else {

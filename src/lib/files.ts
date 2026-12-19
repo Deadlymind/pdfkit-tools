@@ -82,7 +82,8 @@ export function looksLikeImageFile(file: File): boolean {
 }
 
 export function baseName(fileName: string): string {
-  const name = fileName.replace(/\.[^./\\]+$/, "");
+  // Only a real file extension is cut off: "Report v1.2" keeps its ".2".
+  const name = fileName.replace(/\.(pdf|jpe?g|png)$/i, "");
   const cleaned = name.replace(/[\\/:*?"<>|]+/g, "_").trim();
   return cleaned || "document";
 }

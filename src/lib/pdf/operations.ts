@@ -1,10 +1,12 @@
 import {
   degrees,
+  PDFArray,
   PDFDict,
   PDFDocument,
   type PDFFont,
   type PDFImage,
   PDFName,
+  PDFRef,
   rgb,
   StandardFonts,
 } from "pdf-lib";
@@ -75,10 +77,44 @@ function copyDocumentInfo(source: PDFDocument, out: PDFDocument) {
   if (keywords) out.setKeywords([keywords]);
 }
 
+/**
+ * Takes the links that jump to a page outside `indices` off the pages that are kept, and returns a function
+ * that puts them back. The page copier follows such a link and copies its target page, text and all, into
+ * the new file as a hidden object: a page that was deleted could still be recovered from the result.
+ */
+function dropLinksToOtherPages(source: PDFDocument, indices: number[]): () => void {
+  const pages = source.getPages();
+  const kept = new Set<PDFRef>(indices.map((i) => pages[i].ref));
+  const removed: [PDFArray, number, ReturnType<PDFArray["get"]>][] = [];
+  for (const i of new Set(indices)) {
+    const annots = pages[i].node.Annots();
+    if (!annots) continue;
+    for (let a = annots.size() - 1; a >= 0; a--) {
+      const annot = annots.lookupMaybe(a, PDFDict);
+      if (!annot) continue;
+      const dest = annot.lookup(PDFName.of("Dest")) ?? annot.lookupMaybe(PDFName.of("A"), PDFDict)?.lookup(PDFName.of("D"));
+      const target = dest instanceof PDFArray ? dest.get(0) : undefined;
+      if (target instanceof PDFRef && !kept.has(target)) {
+        removed.push([annots, a, annots.get(a)]);
+        annots.remove(a);
+      }
+    }
+  }
+  return () => {
+    for (let k = removed.length - 1; k >= 0; k--) removed[k][0].insert(removed[k][1], removed[k][2]);
+  };
+}
+
 async function copyToNewDocument(source: PDFDocument, indices: number[]): Promise<Uint8Array> {
   const out = await createDocument();
   copyDocumentInfo(source, out);
-  const pages = await out.copyPages(source, indices);
+  let restoreLinks: () => void = () => {};
+  try {
+    restoreLinks = dropLinksToOtherPages(source, indices);
+  } catch {
+    // An unusual annotation list: copy the pages as they are.
+  }
+  const pages = await out.copyPages(source, indices).finally(restoreLinks);
   for (const page of pages) out.addPage(page);
   return save(out);
 }
@@ -472,8 +508,16 @@ function assertEncodable(font: PDFFont, text: string) {
 
 /** Centres of a grid of tiles covering the page, staggered on alternate rows. */
 function tileCentres(pageW: number, pageH: number, tileW: number, tileH: number): [number, number][] {
-  const stepX = Math.max(tileW, 40);
-  const stepY = Math.max(tileH, 40);
+  let stepX = Math.max(tileW, 40);
+  let stepY = Math.max(tileH, 40);
+  // At most 400 tiles a page. A large page with a small mark needs more: space them out a little instead of
+  // stopping part of the way up and leaving the top of the page bare.
+  const estimate = (pageW / stepX + 1.5) * (pageH / stepY + 1);
+  if (estimate > 400) {
+    const k = Math.sqrt(estimate / 400);
+    stepX *= k;
+    stepY *= k;
+  }
   const centres: [number, number][] = [];
   let row = 0;
   for (let y = stepY / 2; y < pageH + stepY / 2 && centres.length < 400; y += stepY, row++) {

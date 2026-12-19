@@ -91,7 +91,14 @@ export function usePdfFile({ requireEditable = true }: UsePdfFileOptions = {}) {
     setState({ status: "empty" });
   }, [destroyDoc]);
 
-  useEffect(() => destroyDoc, [destroyDoc]);
+  // On leaving the tool, also cancel a load that is still running, so its document is closed when it arrives.
+  useEffect(
+    () => () => {
+      loadId.current++;
+      destroyDoc();
+    },
+    [destroyDoc],
+  );
 
   return { state, load, reset };
 }
