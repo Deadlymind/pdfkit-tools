@@ -126,7 +126,7 @@ function MetadataWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
                 <Loader2 className="size-4 animate-spin text-primary" aria-hidden /> Reading properties…
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {TEXT_FIELDS.map((field) => {
                   const id = `${idPrefix}-${field.key}`;
                   return (

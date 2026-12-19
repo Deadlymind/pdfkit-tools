@@ -51,9 +51,9 @@ export function WorkspaceLayout({
   }, []);
 
   return (
-    <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start", className)}>
+    <div className={cn("grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start", className)}>
       <div className="min-w-0 space-y-4">{main}</div>
-      <aside ref={asideRef} className="scroll-mt-20 space-y-4 lg:sticky lg:top-20">
+      <aside ref={asideRef} className="min-w-0 scroll-mt-20 space-y-4 lg:sticky lg:top-20">
         {aside}
       </aside>
       {!asideVisible && (
