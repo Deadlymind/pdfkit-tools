@@ -46,6 +46,11 @@ export function SiteFooter() {
                 Privacy
               </Link>
             </li>
+            <li>
+              <a href="https://deadlymind.com/loadout" className="text-sm text-muted-foreground hover:text-foreground">
+                More free tools
+              </a>
+            </li>
           </ul>
         </div>
       </div>
