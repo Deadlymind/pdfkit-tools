@@ -112,7 +112,7 @@ npm run dev        # http://localhost:3000
 ## Project structure
 
 ```
-scripts/                    PDF.js asset copy + static export helper
+scripts/                    PDF.js asset copy + static export helpers
 src/app/                    Routes: home, [tool], faq, privacy, sitemap, robots, icon
 src/components/tools/       One client component per tool + dynamic loader
 src/components/workspace/   Shared workspace UI (dropzone, page grid, thumbnails,
@@ -156,6 +156,8 @@ npm start            # PORT=8080 npm start to change the port
 NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build:static
 # upload the contents of ./out
 ```
+
+`scripts/fix-export.mjs` runs after every `npm run build` (npm `postbuild`), which includes `npm run build:static`. Next.js 16 writes the per-segment link-prefetch files into nested folders when the build runs on Windows, which makes in-site link clicks request files that are not there. The script renames them to the file names the browser asks for. It does nothing on macOS and Linux, where the export is already correct, and nothing after a server build.
 
 - **Netlify / Cloudflare Pages:** build command `npm run build:static`, publish directory `out`. Set `NEXT_PUBLIC_SITE_URL` in the dashboard.
 - **GitHub Pages (project site):** build with `NEXT_PUBLIC_BASE_PATH=/<repo-name>` and `NEXT_PUBLIC_SITE_URL=https://<user>.github.io/<repo-name>`, then publish `out/`. Add an empty `out/.nojekyll` so the `_next/` folder is served.

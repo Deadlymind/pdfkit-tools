@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "next build",
+    "postbuild": "node scripts/fix-export.mjs",
     "build:static": "node scripts/build-static.mjs",
     "start": "next start",
     "lint": "eslint",
