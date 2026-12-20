@@ -67,7 +67,7 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
     });
 
   const [vertical, horizontal] = position.split("-");
-  const sample = formatPageNumber(format, startValid ? startAt : 1, Math.max(total, 1));
+  const sample = formatPageNumber(format, startValid ? startAt : 1, startValid ? Math.max(total, 1) : Math.max(pages.length, 1));
 
   return (
     <WorkspaceLayout

@@ -21,7 +21,14 @@ export interface PageFrame {
 }
 
 export function getPageFrame(page: PDFPage): PageFrame {
-  const box = page.getCropBox();
+  // A box may be written from any two opposite corners; pdf-lib then reports a negative width or height.
+  const raw0 = page.getCropBox();
+  const box = {
+    x: Math.min(raw0.x, raw0.x + raw0.width),
+    y: Math.min(raw0.y, raw0.y + raw0.height),
+    width: Math.abs(raw0.width),
+    height: Math.abs(raw0.height),
+  };
   const raw = page.getRotation().angle;
   const rotation = ((((Math.round(raw / 90) * 90) % 360) + 360) % 360) as PageFrame["rotation"];
   const swap = rotation === 90 || rotation === 270;

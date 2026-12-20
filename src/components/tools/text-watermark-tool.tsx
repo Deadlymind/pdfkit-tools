@@ -20,7 +20,7 @@ const FONTS: { value: WatermarkFont; label: string; css: string }[] = [
 ];
 
 /** Characters representable in WinAnsi (standard PDF fonts), approximately Latin-1 + common symbols. */
-const UNSUPPORTED = /[^ -~ -ÿ–—‘’“”•…€™]/;
+const UNSUPPORTED = /[^ -~\u00a0-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac\u2122\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u201a\u201e\u2020\u2021\u2030\u2039\u203a]/;
 
 export default function TextWatermarkTool() {
   return <SinglePdfTool>{(pdf) => <TextWatermarkWorkspace {...pdf} />}</SinglePdfTool>;

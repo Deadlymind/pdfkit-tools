@@ -79,7 +79,10 @@ export default function ImagesToPdfTool() {
           toast.error(errorMessage(error, `“${file.name}” could not be added.`));
         }
       }
-      if (added.length) setItems((prev) => [...prev, ...added]);
+      if (added.length) {
+        resetTask(); // a job started while these were being read does not include them
+        setItems((prev) => [...prev, ...added]);
+      }
     },
     [resetTask],
   );

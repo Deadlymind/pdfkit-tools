@@ -6,6 +6,7 @@ import {
   type PDFFont,
   type PDFImage,
   PDFName,
+  PDFNull,
   PDFRef,
   rgb,
   StandardFonts,
@@ -114,7 +115,17 @@ async function copyToNewDocument(source: PDFDocument, indices: number[]): Promis
   } catch {
     // An unusual annotation list: copy the pages as they are.
   }
-  const pages = await out.copyPages(source, indices).finally(restoreLinks);
+  // Hide every page that is not kept while the copy runs. Whatever still points at one (a form field, an
+  // article thread, a page or chained action) then copies an empty object, not the page and its text.
+  const sourcePages = source.getPages();
+  const keptRefs = new Set(indices.map((i) => sourcePages[i].ref));
+  const hidden = sourcePages.filter((page) => !keptRefs.has(page.ref));
+  for (const page of hidden) source.context.assign(page.ref, PDFNull);
+  const restore = () => {
+    for (const page of hidden) source.context.assign(page.ref, page.node);
+    restoreLinks();
+  };
+  const pages = await out.copyPages(source, indices).finally(restore);
   for (const page of pages) out.addPage(page);
   return save(out);
 }
@@ -518,6 +529,11 @@ function tileCentres(pageW: number, pageH: number, tileW: number, tileH: number)
     stepX *= k;
     stepY *= k;
   }
+  // The estimate is not exact after scaling: widen until the whole grid fits under the cap.
+  while ((Math.ceil(pageW / stepX) + 1) * (Math.floor(pageH / stepY) + 1) > 400) {
+    stepX *= 1.02;
+    stepY *= 1.02;
+  }
   const centres: [number, number][] = [];
   let row = 0;
   for (let y = stepY / 2; y < pageH + stepY / 2 && centres.length < 400; y += stepY, row++) {
@@ -711,6 +727,15 @@ export async function writeMetadata(
   onProgress(0.1, "Reading PDF");
   const doc = await loadPdf(bytes);
   const info = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFDict);
+  // Every field below is written again or removed, so the old value itself must go too: taking only the key
+  // away leaves the old text readable in the file.
+  const forget = (dict: PDFDict | undefined, key: string) => {
+    const old = dict?.get(PDFName.of(key));
+    if (old instanceof PDFRef) doc.context.delete(old);
+  };
+  for (const key of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer", "CreationDate", "ModDate"]) {
+    forget(info, key);
+  }
 
   const setOrDelete = (key: string, value: string, setter: (v: string) => void) => {
     const trimmed = value.trim();
@@ -734,6 +759,7 @@ export async function writeMetadata(
 
   // Readers often prefer the XMP packet over the info dictionary; drop it so
   // the edited values are what people actually see.
+  forget(doc.catalog, "Metadata");
   doc.catalog.delete(PDFName.of("Metadata"));
 
   onProgress(0.6, "Saving PDF");
