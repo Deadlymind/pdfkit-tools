@@ -1,5 +1,7 @@
 # PDFKit Tools
 
+**Live site: [pdfkit.deadlymind.com](https://pdfkit.deadlymind.com)**
+
 Free, private PDF utilities that run entirely in the browser. Documents are never uploaded: every operation happens on the user's device with [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/).
 
 There is no backend, database, authentication or paid API. The site can be deployed as a Next.js app or exported as plain static files.
