@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +30,7 @@ export function PagePreview({
   overlay?: React.ReactNode | ((page: { width: number; height: number }) => React.ReactNode);
   className?: string;
 }) {
+  useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ w: number; h: number; ptW: number; ptH: number } | null>(null);
 
@@ -75,7 +78,7 @@ export function PagePreview({
         <canvas
           ref={canvasRef}
           className={cn("block h-full w-full", !size && "invisible")}
-          aria-label={`Preview of page ${pageIndex + 1}`}
+          aria-label={t("Preview of page {page}", { page: pageIndex + 1 })}
         />
         {size && (
           <div translate="no" dir="ltr" className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">

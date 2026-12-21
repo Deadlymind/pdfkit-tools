@@ -87,11 +87,11 @@ export default function HomePage() {
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="h-12 px-6 text-base shadow-lg shadow-primary/25">
               <Link href="/merge-pdf">
-                Merge PDF files <ArrowRight aria-hidden />
+                Merge PDF files <ArrowRight className="rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
-              <Link href="#tools">Browse all {TOOLS.length} tools</Link>
+              <Link href="#tools">{`Browse all ${TOOLS.length} tools`}</Link>
             </Button>
           </div>
           <ul className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
@@ -146,7 +146,7 @@ export default function HomePage() {
             </p>
             <Button asChild variant="link" className="mt-4 h-auto px-0 text-base">
               <Link href="/privacy">
-                How we protect your privacy <ArrowRight aria-hidden />
+                How we protect your privacy <ArrowRight className="rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
           </div>

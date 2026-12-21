@@ -1,10 +1,13 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { useId } from "react";
 
 import { Input } from "@/components/ui/input";
 import { OptionGroup, Segmented } from "@/components/workspace/shell";
-import { errorMessage } from "@/lib/files";
+import { type UiMessage, errorMessage } from "@/lib/files";
 import { parsePageSelection } from "@/lib/pdf/ranges";
 
 export interface PageScopeValue {
@@ -18,7 +21,7 @@ export const DEFAULT_SCOPE: PageScopeValue = { mode: "all", range: "" };
 export function resolveScope(
   scope: PageScopeValue,
   pageCount: number,
-): { pages: number[]; error: null } | { pages: null; error: string } {
+): { pages: number[]; error: null } | { pages: null; error: UiMessage } {
   if (scope.mode === "all") {
     return { pages: Array.from({ length: pageCount }, (_, i) => i), error: null };
   }
@@ -39,9 +42,10 @@ export function PageScopePicker({
   value: PageScopeValue;
   onChange: (value: PageScopeValue) => void;
   pageCount: number;
-  error?: string | null;
+  error?: UiMessage | null;
   label?: string;
 }) {
+  useLocale();
   const id = useId();
   return (
     <OptionGroup label={label} htmlFor={value.mode === "custom" ? id : undefined}>
@@ -50,7 +54,7 @@ export function PageScopePicker({
         value={value.mode}
         onChange={(mode) => onChange({ ...value, mode })}
         options={[
-          { value: "all", label: `All ${pageCount} pages` },
+          { value: "all", label: <span translate="no">{plural(pageCount, "{count} page", "All {count} pages")}</span> },
           { value: "custom", label: "Custom pages" },
         ]}
       />
@@ -60,11 +64,12 @@ export function PageScopePicker({
             id={id}
             value={value.range}
             onChange={(e) => onChange({ ...value, range: e.target.value })}
-            placeholder={`e.g. 2-${pageCount}`}
+            dir="ltr"
+            placeholder={pageCount === 1 ? t("e.g. 1") : t("e.g. 2-{count}", { count: pageCount })}
             aria-invalid={Boolean(error)}
           />
           {error ? (
-            <p className="text-xs text-destructive">{error}</p>
+            <p className="text-xs text-destructive"><Message value={error} /></p>
           ) : (
             <p className="text-xs text-muted-foreground">Use commas and hyphens, e.g. 1-3, 7, 10-</p>
           )}

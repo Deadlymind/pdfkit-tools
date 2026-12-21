@@ -1,5 +1,7 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useMemo, useState } from "react";
 
@@ -10,7 +12,7 @@ import { ActionArea, FileSummary, OptionGroup, Panel, Segmented, WorkspaceLayout
 import { type LoadedPdf, SinglePdfTool } from "@/components/workspace/single-pdf-tool";
 import { usePageSelection } from "@/hooks/use-page-selection";
 import { useTask } from "@/hooks/use-task";
-import { type OutputFile, yieldToBrowser } from "@/lib/files";
+import { message, type OutputFile, yieldToBrowser } from "@/lib/files";
 import type { ProgressFn } from "@/lib/pdf/operations";
 import { canvasToBlob, releaseCanvas, renderPage, safeScale } from "@/lib/pdf/pdfjs";
 
@@ -25,11 +27,12 @@ async function renderPagesToImages(
 ): Promise<OutputFile[]> {
   const outputs: OutputFile[] = [];
   const pad = String(doc.numPages).length;
+  const pageNames = pages.map((index) => t("page-{page}", { page: String(index + 1).padStart(pad, "0") }));
   const canvas = document.createElement("canvas");
   try {
     for (let i = 0; i < pages.length; i++) {
       const index = pages[i];
-      progress(i / pages.length, `Rendering page ${index + 1} (${i + 1} of ${pages.length})`);
+      progress(i / pages.length, message("Rendering page {page} ({current} of {total})", { page: index + 1, current: i + 1, total: pages.length }));
       await yieldToBrowser();
       const page = await doc.getPage(index + 1);
       try {
@@ -37,7 +40,7 @@ async function renderPagesToImages(
         await renderPage(page, canvas, { scale, intent: "print" }).promise;
         const blob = await canvasToBlob(canvas, format === "png" ? "image/png" : "image/jpeg", quality);
         outputs.push({
-          name: `${base}_page-${String(index + 1).padStart(pad, "0")}.${format === "png" ? "png" : "jpg"}`,
+          name: `${base}_${pageNames[i]}.${format === "png" ? "png" : "jpg"}`,
           blob,
         });
       } finally {
@@ -57,6 +60,7 @@ export default function PdfToImageTool() {
 }
 
 function PdfToImageWorkspace({ file, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const selection = usePageSelection(pageCount, "all");
   const [format, setFormat] = useState<Format>("png");
   const [dpi, setDpi] = useState("150");
@@ -139,12 +143,12 @@ function PdfToImageWorkspace({ file, doc, pageCount, base, reset }: LoadedPdf) {
             )}
             <ActionArea
               task={task.state}
-              actionLabel={count > 0 ? `Convert ${count} page${count === 1 ? "" : "s"}` : "Convert pages"}
+              actionLabel={count > 0 ? <span translate="no">{plural(count, "Convert {count} page", "Convert {count} pages")}</span> : "Convert pages"}
               onAction={run}
               disabledReason={count === 0 ? "Select at least one page." : null}
               onBack={task.reset}
               onReset={reset}
-              zipName={`${base}_images.zip`}
+              zipName={`${base}_${t("images.zip")}`}
             />
           </div>
         </Panel>

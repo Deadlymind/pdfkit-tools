@@ -13,9 +13,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
+    <span translate="no" dir="ltr" className={cn("flex items-center gap-1.5 sm:gap-2.5", className)}>
       <LogoMark />
-      <span className="text-[1.05rem] font-semibold tracking-tight">
+      <span className="text-[0.95rem] sm:text-[1.05rem] font-semibold tracking-tight">
         PDFKit <span className="text-primary">Tools</span>
       </span>
     </span>

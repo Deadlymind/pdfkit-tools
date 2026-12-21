@@ -37,7 +37,7 @@ export default function FaqPage() {
       />
       <h1 className="text-4xl font-semibold tracking-tight">Frequently asked questions</h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        Everything about how {SITE.name} works. Can&apos;t find an answer? Every tool page has its own FAQ too.
+        {`Everything about how ${SITE.name} works. Can't find an answer? Every tool page has its own FAQ too.`}
       </p>
 
       <h2 className="mt-12 text-xl font-semibold tracking-tight">General</h2>

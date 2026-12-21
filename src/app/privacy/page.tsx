@@ -98,7 +98,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-2xl font-semibold tracking-tight">Local storage</h2>
           <p className="mt-3 text-muted-foreground">
-            The only thing saved in your browser is your light/dark theme preference. Your files are not written to
+            Your browser saves your language and theme preferences. Your files are not written to
             local storage, IndexedDB or cookies.
           </p>
         </section>

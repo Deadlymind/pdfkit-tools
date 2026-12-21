@@ -1,5 +1,7 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { useMemo, useState } from "react";
 
 import { createPageItems, PageGrid } from "@/components/workspace/page-grid";
@@ -17,6 +19,7 @@ export default function ExtractTool() {
 }
 
 function ExtractWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const selection = usePageSelection(pageCount);
   const [mode, setMode] = useState<"one" | "separate">("one");
   const task = useTask();
@@ -36,7 +39,7 @@ function ExtractWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPd
       if (mode === "one") {
         const out = await extractPages(bytes, pages, progress);
         const label = formatPageSelection(pages).replace(/\s+/g, "").replace(/,/g, "_");
-        const name = label.length <= 40 ? `${base}_pages-${label}.pdf` : `${base}_extracted.pdf`;
+        const name = label.length <= 40 ? `${base}_${t("pages-{range}", { range: label })}.pdf` : `${base}_${t("extracted.pdf")}`;
         return [{ name, blob: pdfBlob(out) }];
       }
       // One parse of the source document, one output per selected page.
@@ -83,12 +86,12 @@ function ExtractWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPd
             </OptionGroup>
             <ActionArea
               task={task.state}
-              actionLabel={count > 0 ? `Extract ${count} page${count === 1 ? "" : "s"}` : "Extract pages"}
+              actionLabel={count > 0 ? <span translate="no">{plural(count, "Extract {count} page", "Extract {count} pages")}</span> : "Extract pages"}
               onAction={run}
               disabledReason={count === 0 ? "Select at least one page." : null}
               onBack={task.reset}
               onReset={reset}
-              zipName={`${base}_pages.zip`}
+              zipName={`${base}_${t("pages.zip")}`}
             />
           </div>
         </Panel>

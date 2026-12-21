@@ -2,14 +2,14 @@
 
 import { useCallback, useRef, useState } from "react";
 
-import { errorMessage, type OutputFile, UserFacingError, yieldToBrowser } from "@/lib/files";
+import { type UiMessage, errorMessage, type OutputFile, UserFacingError, yieldToBrowser } from "@/lib/files";
 import type { ProgressFn } from "@/lib/pdf/operations";
 
 export type TaskState =
   | { status: "idle" }
-  | { status: "running"; progress: number; label: string }
+  | { status: "running"; progress: number; label: UiMessage }
   | { status: "done"; outputs: OutputFile[] }
-  | { status: "error"; message: string };
+  | { status: "error"; message: UiMessage };
 
 /** Runs a processing job and tracks its progress, result and errors. */
 export function useTask() {

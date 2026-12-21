@@ -1,10 +1,13 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/files";
+import { type UiMessage, errorMessage } from "@/lib/files";
 import { formatPageSelection, parsePageSelection } from "@/lib/pdf/ranges";
 
 export interface SelectionToolbarProps {
@@ -26,8 +29,9 @@ export function SelectionToolbar({
   onReplace,
   verb = "selected",
 }: SelectionToolbarProps) {
+  useLocale();
   const [range, setRange] = useState(() => formatPageSelection(selected));
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<UiMessage | null>(null);
   const [focused, setFocused] = useState(false);
   const [prevSelected, setPrevSelected] = useState(selected);
 
@@ -60,7 +64,11 @@ export function SelectionToolbar({
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 text-sm font-medium tabular-nums">
-          <span className="text-primary">{selected.size}</span> of {pageCount} {verb}
+          <span translate="no" className="text-primary">
+            {t(verb === "selected" ? "{count} of {total} selected" : "{count} of {total} marked for deletion", {
+              count: selected.size, total: pageCount,
+            })}
+          </span>
         </span>
         <Button variant="outline" size="sm" onClick={onSelectAll}>
           All
@@ -81,6 +89,7 @@ export function SelectionToolbar({
       >
         <div className="flex gap-2">
           <Input
+            dir="ltr"
             value={range}
             onChange={(e) => setRange(e.target.value)}
             onFocus={() => setFocused(true)}
@@ -97,7 +106,7 @@ export function SelectionToolbar({
             Apply
           </Button>
         </div>
-        {error && <p className="text-xs text-destructive">{error}</p>}
+        {error && <p className="text-xs text-destructive"><Message value={error} /></p>}
       </form>
     </div>
   );

@@ -165,6 +165,27 @@
   }
 }
 
+/* Localized actions can wrap inside a narrow tool panel. Keep icon buttons square. */
+html:not([lang="en"]) [data-slot="button"]:not([data-size^="icon"]) {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.25rem;
+  flex-shrink: 1;
+  padding-block: 0.375rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+html:not([lang="en"]) [data-slot="button"][data-size="lg"] {
+  min-height: 2.75rem;
+}
+
+html:not([lang="en"]) :is(h1, h2, h3, summary, [data-slot="badge"]) {
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

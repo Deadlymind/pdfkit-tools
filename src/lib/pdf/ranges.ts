@@ -1,4 +1,5 @@
-import { UserFacingError } from "@/lib/files";
+import { t } from "@/i18n";
+import { message, pageCountLabel, UserFacingError } from "@/lib/files";
 
 /** An inclusive, zero-based page range. */
 export interface PageRange {
@@ -22,7 +23,7 @@ export function parsePageRanges(input: string, pageCount: number): PageRange[] {
     if (value === "") return fallback;
     if (value === "last" || value === "end") return pageCount;
     if (!/^\d+$/.test(value)) {
-      throw new UserFacingError(`“${raw.trim()}” is not a valid page number.`);
+      throw new UserFacingError(message("“{value}” is not a valid page number.", { value: raw.trim() }));
     }
     return Number.parseInt(value, 10);
   };
@@ -33,7 +34,7 @@ export function parsePageRanges(input: string, pageCount: number): PageRange[] {
     let to: number;
     if (match) {
       // A dash on its own is a slip, not "every page".
-      if (!match[1].trim() && !match[2].trim()) throw new UserFacingError(`“${part.trim()}” is not a valid page range.`);
+      if (!match[1].trim() && !match[2].trim()) throw new UserFacingError(message("“{value}” is not a valid page range.", { value: part.trim() }));
       from = toNumber(match[1], 1);
       to = toNumber(match[2], pageCount);
     } else {
@@ -42,11 +43,13 @@ export function parsePageRanges(input: string, pageCount: number): PageRange[] {
     if (from < 1 || to < 1) throw new UserFacingError("Page numbers start at 1.");
     if (from > pageCount || to > pageCount) {
       throw new UserFacingError(
-        `“${part}” is out of range — this document has ${pageCount} page${pageCount === 1 ? "" : "s"}.`,
+        { render: () => t("“{value}” is out of range — this document has {pages}.", {
+          value: part, pages: pageCountLabel(pageCount),
+        }) },
       );
     }
     if (from > to) {
-      throw new UserFacingError(`“${part}” is reversed. Write the lower page number first.`);
+      throw new UserFacingError(message("“{value}” is reversed. Write the lower page number first.", { value: part }));
     }
     ranges.push({ start: from - 1, end: to - 1 });
   }

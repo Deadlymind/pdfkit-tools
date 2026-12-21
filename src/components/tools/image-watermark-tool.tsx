@@ -1,5 +1,8 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { ImageIcon, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -12,7 +15,7 @@ import { PagePreview } from "@/components/workspace/page-preview";
 import { ActionArea, FileSummary, OptionGroup, Panel, WorkspaceLayout } from "@/components/workspace/shell";
 import { type LoadedPdf, SinglePdfTool } from "@/components/workspace/single-pdf-tool";
 import { useTask } from "@/hooks/use-task";
-import {
+import { message,
   detectImageKind,
   errorMessage,
   formatBytes,
@@ -47,16 +50,16 @@ const GRID: ImagePosition[] = [
 ];
 
 async function loadImage(file: File): Promise<WatermarkImage> {
-  if (!looksLikeImageFile(file)) throw new UserFacingError(`“${file.name}” is not a PNG or JPG image.`);
+  if (!looksLikeImageFile(file)) throw new UserFacingError(message("“{name}” is not a PNG or JPG image.", { name: file.name }));
   const bytes = await readFileBytes(file);
   const kind = detectImageKind(bytes);
-  if (!kind) throw new UserFacingError(`“${file.name}” is not a valid PNG or JPG image.`);
+  if (!kind) throw new UserFacingError(message("“{name}” is not a valid PNG or JPG image.", { name: file.name }));
   const url = URL.createObjectURL(file);
   try {
     const { width, height } = await new Promise<{ width: number; height: number }>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      img.onerror = () => reject(new UserFacingError(`“${file.name}” could not be decoded. It may be damaged.`));
+      img.onerror = () => reject(new UserFacingError(message("“{name}” could not be decoded. It may be damaged.", { name: file.name })));
       img.src = url;
     });
     return { file, bytes, kind, url, width, height };
@@ -71,6 +74,7 @@ export default function ImageWatermarkTool() {
 }
 
 function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const [image, setImage] = useState<WatermarkImage | null>(null);
   const [scale, setScale] = useState(30);
   const [opacity, setOpacity] = useState(50);
@@ -104,7 +108,7 @@ function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: L
       task.reset();
       setImage(loaded);
     } catch (error) {
-      toast.error(errorMessage(error, "That image could not be used."));
+      toast.error(<Message value={errorMessage(error, "That image could not be used.")} />);
     }
   };
 
@@ -117,7 +121,7 @@ function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: L
         { scale: scale / 100, opacity: opacity / 100, angle, position, margin, pages },
         progress,
       );
-      return [{ name: `${base}_watermarked.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("watermarked.pdf")}`, blob: pdfBlob(out) }];
     });
 
   const renderOverlay = (page: { width: number; height: number }) => {
@@ -182,7 +186,7 @@ function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: L
           <div className="rounded-2xl border bg-muted/30 p-4 sm:p-8">
             <PagePreview doc={doc} pageIndex={pages[0] ?? 0} overlay={renderOverlay} />
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              {image ? `Live preview of page ${(pages[0] ?? 0) + 1}.` : "Choose an image to see a preview."}
+              {image ? t("Live preview of page {page}.", { page: (pages[0] ?? 0) + 1 }) : "Choose an image to see a preview."}
             </p>
           </div>
         </>
@@ -229,7 +233,7 @@ function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: L
             </OptionGroup>
 
             <OptionGroup label="Position">
-              <div className="grid grid-cols-3 gap-1.5 rounded-lg border bg-muted/40 p-1.5" role="radiogroup" aria-label="Position">
+              <div className="grid grid-cols-3 gap-1.5 rounded-lg border bg-muted/40 p-1.5" role="radiogroup" dir="ltr" aria-label="Position">
                 {GRID.map((pos) => (
                   <button
                     key={pos}

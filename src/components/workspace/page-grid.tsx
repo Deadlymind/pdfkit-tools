@@ -1,5 +1,8 @@
 "use client";
 
+import { sortAccessibility } from "@/components/workspace/sort-accessibility";
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import {
   closestCenter,
   DndContext,
@@ -59,6 +62,7 @@ export interface PageGridProps {
 export function PageGrid(props: PageGridProps) {
   const { items, sortable, onReorder, doc, className } = props;
   const [activeId, setActiveId] = useState<string | null>(null);
+  useLocale();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -106,12 +110,7 @@ export function PageGrid(props: PageGridProps) {
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
-      accessibility={{
-        screenReaderInstructions: {
-          draggable:
-            "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.",
-        },
-      }}
+      accessibility={sortAccessibility(items, "page")}
     >
       <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
         {grid}
@@ -172,7 +171,7 @@ function Tile({
       }
       role={interactive ? "checkbox" : undefined}
       aria-checked={interactive ? isSelected : undefined}
-      aria-label={interactive ? `Page ${item.pageIndex + 1}` : undefined}
+      aria-label={interactive ? t("Page {page}", { page: item.pageIndex + 1 }) : undefined}
       tabIndex={interactive ? 0 : undefined}
     >
       <div className="relative overflow-hidden rounded-lg bg-muted/60">
@@ -215,7 +214,7 @@ function Tile({
         )}
       </div>
       <div className="flex items-center justify-center gap-1 px-1 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground tabular-nums">
-        {caption ? caption(item, position) : `Page ${item.pageIndex + 1}`}
+        {caption ? caption(item, position) : <span translate="no">{t("Page {page}", { page: item.pageIndex + 1 })}</span>}
       </div>
     </div>
   );
@@ -234,7 +233,8 @@ function SortableTile(props: TileProps) {
       className="touch-manipulation"
       {...attributes}
       {...listeners}
-      aria-label={`Page ${item.pageIndex + 1}, position ${position + 1} of ${props.items.length}`}
+      aria-roledescription={t("Sortable item")}
+      aria-label={t("Page {page}, position {position} of {total}", { page: item.pageIndex + 1, position: position + 1, total: props.items.length })}
     >
       <Tile
         {...props}

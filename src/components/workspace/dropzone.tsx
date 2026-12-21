@@ -107,7 +107,7 @@ export function Dropzone({
       {!compact && (
         <>
           <Button size="lg" className="h-11 px-6 text-base" onClick={() => inputRef.current?.click()}>
-            Select {accept === "pdf" ? (multiple ? "PDF files" : "PDF file") : multiple ? "images" : "image"}
+            {accept === "pdf" ? (multiple ? "Select PDF files" : "Select PDF file") : multiple ? "Select images" : "Select image"}
           </Button>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="size-3.5" aria-hidden />

@@ -7,7 +7,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { Dropzone } from "@/components/workspace/dropzone";
 import { ErrorState, LoadingState } from "@/components/workspace/shell";
 import { usePdfFile } from "@/hooks/use-pdf-file";
-import { baseName } from "@/lib/files";
+import { message, baseName } from "@/lib/files";
 
 export interface LoadedPdf {
   file: File;
@@ -45,7 +45,7 @@ export function SinglePdfTool({
   if (state.status === "empty") {
     content = <Dropzone accept="pdf" onFiles={(files) => files[0] && load(files[0])} />;
   } else if (state.status === "loading") {
-    content = <LoadingState label={`Opening ${state.file.name}…`} />;
+    content = <LoadingState label={message("Opening {name}…", { name: state.file.name })} />;
   } else if (state.status === "error") {
     content = (
       <div className="space-y-4">

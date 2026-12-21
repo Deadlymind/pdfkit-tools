@@ -1,5 +1,7 @@
 "use client";
 
+import { rtl } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,15 +14,16 @@ import { CATEGORY_LABELS, TOOLS, type ToolCategory } from "@/lib/tools";
 const CATEGORIES: ToolCategory[] = ["organize", "convert", "edit"];
 
 export function MobileNav() {
+  useLocale();
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
           <Menu aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-[85vw] max-w-sm overflow-y-auto">
+      <SheetContent side={rtl() ? "left" : "right"} className="w-[85vw] max-w-sm overflow-y-auto">
         <SheetHeader>
           <SheetTitle>
             <Logo />

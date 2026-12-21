@@ -1,5 +1,8 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import {
   AlertCircle,
   ArrowDown,
@@ -21,7 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { TaskState } from "@/hooks/use-task";
-import { createZip, dedupeNames, downloadBlob, errorMessage, formatBytes, type OutputFile } from "@/lib/files";
+import { type UiMessage, createZip, dedupeNames, downloadBlob, errorMessage, formatBytes, pageCountLabel, type OutputFile } from "@/lib/files";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------------------- */
@@ -112,6 +115,7 @@ export function FileSummary({
   disabled?: boolean;
   extra?: React.ReactNode;
 }) {
+  useLocale();
   return (
     <div className="flex items-center gap-3 rounded-xl border bg-card p-3">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-primary">
@@ -123,7 +127,7 @@ export function FileSummary({
         </p>
         <p className="text-xs text-muted-foreground tabular-nums">
           {formatBytes(size)}
-          {pageCount !== undefined && ` · ${pageCount} page${pageCount === 1 ? "" : "s"}`}
+          {pageCount !== undefined && ` · ${pageCountLabel(pageCount)}`}
           {extra}
         </p>
       </div>
@@ -135,7 +139,7 @@ export function FileSummary({
   );
 }
 
-export function LoadingState({ label = "Opening file…" }: { label?: string }) {
+export function LoadingState({ label = "Opening file…" }: { label?: UiMessage }) {
   return (
     <div
       className="flex flex-col items-center justify-center gap-3 rounded-2xl border bg-card px-6 py-20 text-center"
@@ -143,7 +147,7 @@ export function LoadingState({ label = "Opening file…" }: { label?: string }) 
       aria-live="polite"
     >
       <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
-      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-sm text-muted-foreground"><Message value={label} /></p>
     </div>
   );
 }
@@ -155,7 +159,7 @@ export function ErrorState({
   retryLabel = "Choose another file",
 }: {
   title?: string;
-  message: string;
+  message: UiMessage;
   onRetry?: () => void;
   retryLabel?: string;
 }) {
@@ -164,7 +168,7 @@ export function ErrorState({
       <AlertCircle aria-hidden />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
-        <p>{message}</p>
+        <p><Message value={message} /></p>
         {onRetry && (
           <Button variant="outline" size="sm" className="mt-3 text-foreground" onClick={onRetry}>
             {retryLabel}
@@ -179,10 +183,10 @@ export function ErrorState({
 
 export interface ActionAreaProps {
   task: TaskState;
-  actionLabel: string;
+  actionLabel: React.ReactNode;
   onAction: () => void;
   /** When set, the action button is disabled and this hint explains why. */
-  disabledReason?: string | null;
+  disabledReason?: UiMessage | null;
   onBack: () => void;
   onReset: () => void;
   zipName: string;
@@ -205,7 +209,7 @@ export function ActionArea({
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="flex min-w-0 items-center gap-2 font-medium">
             <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
-            <span className="truncate">{task.label}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]"><Message value={task.label} /></span>
           </span>
           <span className="tabular-nums text-muted-foreground">{percent}%</span>
         </div>
@@ -225,7 +229,7 @@ export function ActionArea({
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden />
           <AlertTitle>Processing failed</AlertTitle>
-          <AlertDescription>{task.message}</AlertDescription>
+          <AlertDescription><Message value={task.message} /></AlertDescription>
         </Alert>
       )}
       <Button
@@ -236,7 +240,7 @@ export function ActionArea({
       >
         {actionLabel}
       </Button>
-      {disabledReason && <p className="text-center text-xs text-muted-foreground">{disabledReason}</p>}
+      {disabledReason && <p className="text-center text-xs text-muted-foreground"><Message value={disabledReason} /></p>}
     </div>
   );
 }
@@ -257,6 +261,7 @@ export function ResultPanel({
   zipName: string;
 }) {
   const [zipping, setZipping] = useState<number | null>(null);
+  useLocale();
   const files = dedupeNames(outputs);
   const total = files.reduce((sum, f) => sum + f.blob.size, 0);
   const single = files.length === 1;
@@ -267,7 +272,7 @@ export function ResultPanel({
       const zip = await createZip(files, (p) => setZipping(p));
       downloadBlob(zip, zipName);
     } catch (error) {
-      toast.error(errorMessage(error, "The ZIP archive could not be created."));
+      toast.error(<Message value={errorMessage(error, "The ZIP archive could not be created.")} />);
     } finally {
       setZipping(null);
     }
@@ -278,8 +283,8 @@ export function ResultPanel({
       <div className="flex items-start gap-3">
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
         <div>
-          <p className="font-semibold">{single ? "Your file is ready" : `${files.length} files are ready`}</p>
-          <p className="text-xs text-muted-foreground tabular-nums">Total size {formatBytes(total)}</p>
+          <p className="font-semibold" translate="no">{single ? t("Your file is ready") : plural(files.length, "{count} file is ready", "{count} files are ready")}</p>
+          <p className="text-xs text-muted-foreground tabular-nums" translate="no">{t("Total size {size}", { size: formatBytes(total) })}</p>
         </div>
       </div>
 
@@ -292,7 +297,7 @@ export function ResultPanel({
         <>
           <Button size="lg" className="h-11 w-full text-base" onClick={downloadZip} disabled={zipping !== null}>
             {zipping !== null ? <Loader2 className="animate-spin" aria-hidden /> : <FileArchive aria-hidden />}
-            {zipping !== null ? `Creating ZIP… ${Math.round(zipping * 100)}%` : "Download all as ZIP"}
+            {zipping !== null ? t("Creating ZIP… {percent}%", { percent: Math.round(zipping * 100) }) : "Download all as ZIP"}
           </Button>
           <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border bg-card p-1">
             {files.map((file) => {
@@ -308,7 +313,7 @@ export function ResultPanel({
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => downloadBlob(file.blob, file.name)}
-                    aria-label={`Download ${file.name}`}
+                    aria-label={t("Download {name}", { name: file.name })}
                   >
                     <Download aria-hidden />
                   </Button>
@@ -390,7 +395,7 @@ export function Segmented<T extends string>({
             key={option.value}
             title={option.title}
             className={cn(
-              "flex min-h-8 cursor-pointer items-center justify-center rounded-md px-2 py-1 text-center text-xs font-medium transition-all has-focus-visible:ring-2 has-focus-visible:ring-ring",
+              "flex min-w-0 min-h-8 [overflow-wrap:anywhere] cursor-pointer items-center justify-center rounded-md px-2 py-1 text-center text-xs font-medium transition-all has-focus-visible:ring-2 has-focus-visible:ring-ring",
               checked ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >

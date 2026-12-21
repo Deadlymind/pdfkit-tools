@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   degrees,
   PDFArray,
@@ -12,12 +13,12 @@ import {
   StandardFonts,
 } from "pdf-lib";
 
-import { type ImageKind, type OutputFile, pdfBlob, UserFacingError, yieldToBrowser } from "@/lib/files";
+import { type UiMessage, message, type ImageKind, type OutputFile, pdfBlob, UserFacingError, yieldToBrowser } from "@/lib/files";
 import { orientationToRotation, readJpegOrientation } from "@/lib/pdf/exif";
 import { getPageFrame, hexToRgb01, placeAt, placeCentered } from "@/lib/pdf/placement";
 import { type PageRange, rangeLabel } from "@/lib/pdf/ranges";
 
-export type ProgressFn = (fraction: number, label?: string) => void;
+export type ProgressFn = (fraction: number, label?: UiMessage) => void;
 
 const PRODUCER = "PDFKit Tools (pdf-lib)";
 const noop: ProgressFn = () => undefined;
@@ -27,19 +28,18 @@ const noop: ProgressFn = () => undefined;
 /* -------------------------------------------------------------------------- */
 
 export async function loadPdf(bytes: Uint8Array, fileName?: string): Promise<PDFDocument> {
-  const label = fileName ? `“${fileName}”` : "This file";
   try {
     // updateMetadata: false keeps the original producer/dates untouched.
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (error) {
     const name = (error as { name?: string } | null)?.name ?? "";
-    const message = (error as { message?: string } | null)?.message ?? "";
-    if (name === "EncryptedPDFError" || /encrypted/i.test(message)) {
+    const reason = (error as { message?: string } | null)?.message ?? "";
+    if (name === "EncryptedPDFError" || /encrypted/i.test(reason)) {
       throw new UserFacingError(
-        `${label} is encrypted or password-protected. Encrypted PDFs cannot be edited here — remove the protection with the software that created it and try again.`,
+        fileName ? message("“{name}” is encrypted or password-protected. Encrypted PDFs cannot be edited here — remove the protection with the software that created it and try again.", { name: fileName }) : "This file is encrypted or password-protected. Encrypted PDFs cannot be edited here — remove the protection with the software that created it and try again.",
       );
     }
-    throw new UserFacingError(`${label} is not a valid PDF or it is damaged and cannot be read.`);
+    throw new UserFacingError(fileName ? message("“{name}” is not a valid PDF or it is damaged and cannot be read.", { name: fileName }) : "This file is not a valid PDF or it is damaged and cannot be read.");
   }
 }
 
@@ -153,7 +153,7 @@ export async function mergePdfs(sources: PdfSource[], onProgress: ProgressFn = n
   const out = await createDocument();
   for (let i = 0; i < sources.length; i++) {
     const { name, bytes } = sources[i];
-    onProgress(i / sources.length, `Adding ${name}`);
+    onProgress(i / sources.length, message("Adding {name}", { name }));
     await yieldToBrowser();
     const src = await loadPdf(bytes, name);
     const pages = await out.copyPages(src, src.getPageIndices());
@@ -174,17 +174,19 @@ export async function splitPdf(
   const src = await loadPdf(bytes);
   const outputs: OutputFile[] = [];
   const pad = String(ranges.length).length;
+  const labels = ranges.map((range) => range.start === range.end
+    ? t("page-{page}", { page: rangeLabel(range) })
+    : t("pages-{range}", { range: rangeLabel(range) }));
   for (let i = 0; i < ranges.length; i++) {
     const range = ranges[i];
-    onProgress(i / ranges.length, `Creating part ${i + 1} of ${ranges.length}`);
+    onProgress(i / ranges.length, message("Creating part {current} of {total}", { current: i + 1, total: ranges.length }));
     await yieldToBrowser();
     const indices: number[] = [];
     for (let p = range.start; p <= range.end; p++) indices.push(p);
     assertPages(indices, src.getPageCount());
     const out = await copyToNewDocument(src, indices);
-    const label = range.start === range.end ? `page-${rangeLabel(range)}` : `pages-${rangeLabel(range)}`;
     outputs.push({
-      name: `${baseName}_${String(i + 1).padStart(pad, "0")}_${label}.pdf`,
+      name: `${baseName}_${String(i + 1).padStart(pad, "0")}_${labels[i]}.pdf`,
       blob: pdfBlob(out),
     });
   }
@@ -299,7 +301,7 @@ async function embedImage(doc: PDFDocument, image: ImageSource): Promise<PDFImag
     try {
       return await doc.embedPng(png);
     } catch {
-      throw new UserFacingError(`“${image.name}” could not be read as an image.`);
+      throw new UserFacingError(message("“{name}” could not be read as an image.", { name: image.name }));
     }
   }
 }
@@ -342,7 +344,7 @@ export async function imagesToPdf(
 
   for (let i = 0; i < images.length; i++) {
     const source = images[i];
-    onProgress(i / images.length, `Adding ${source.name}`);
+    onProgress(i / images.length, message("Adding {name}", { name: source.name }));
     await yieldToBrowser();
 
     const image = await embedImage(doc, source);
@@ -420,12 +422,12 @@ export interface PageNumberOptions {
   pages: number[];
 }
 
-export function formatPageNumber(format: NumberFormat, n: number, total: number): string {
+export function formatPageNumber(format: NumberFormat, n: number, total: number | string): string {
   switch (format) {
     case "page-n":
-      return `Page ${n}`;
+      return t("Page {page}", { page: n });
     case "page-n-of-total":
-      return `Page ${n} of ${total}`;
+      return t("Page {page} of {total}", { page: n, total });
     case "n-of-total":
       return `${n} / ${total}`;
     case "dash-n":
@@ -440,26 +442,29 @@ export async function addPageNumbers(
   options: PageNumberOptions,
   onProgress: ProgressFn = noop,
 ): Promise<Uint8Array> {
+  // Resolve all labels before yielding so a locale change can't mix languages in one PDF.
+  const targets = [...new Set(options.pages)].sort((a, b) => a - b);
+  const total = options.startAt + targets.length - 1;
+  const labels = targets.map((_, i) => formatPageNumber(options.format, options.startAt + i, total));
   const doc = await loadPdf(bytes);
   const pages = doc.getPages();
   assertPages(options.pages, pages.length);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const { r, g, b } = hexToRgb01(options.color);
   const color = rgb(r, g, b);
-  const targets = [...new Set(options.pages)].sort((a, b) => a - b);
-  const total = options.startAt + targets.length - 1;
   const size = options.fontSize;
-  const capHeight = font.heightAtSize(size, { descender: false });
 
   for (let i = 0; i < targets.length; i++) {
     if (i % 25 === 0) {
-      onProgress(i / targets.length, `Numbering page ${i + 1} of ${targets.length}`);
+      onProgress(i / targets.length, message("Numbering page {current} of {total}", { current: i + 1, total: targets.length }));
       await yieldToBrowser();
     }
     const page = pages[targets[i]];
     const frame = getPageFrame(page);
-    const text = formatPageNumber(options.format, options.startAt + i, total);
-    const width = font.widthOfTextAtSize(text, size);
+    const text = labels[i];
+    const stamp = await prepareLabel(doc, font, text, "helvetica", options.color);
+    const width = stamp ? stamp.width * size : font.widthOfTextAtSize(text, size);
+    const capHeight = stamp ? stamp.height * size : font.heightAtSize(size, { descender: false });
     const m = Math.min(options.margin, frame.visualWidth / 4, frame.visualHeight / 4);
     const [vertical, horizontal] = options.position.split("-") as [string, string];
 
@@ -471,7 +476,9 @@ export async function addPageNumbers(
           : (frame.visualWidth - width) / 2;
     const vy = vertical === "top" ? frame.visualHeight - m - capHeight : m;
     const p = placeAt(frame, vx, vy);
-    page.drawText(text, { x: p.x, y: p.y, rotate: degrees(p.rotate), size, font, color });
+    const placement = { x: p.x, y: p.y, rotate: degrees(p.rotate) };
+    if (stamp) page.drawImage(stamp.image, { ...placement, width, height: capHeight });
+    else page.drawText(text, { ...placement, size, font, color });
   }
 
   onProgress(0.95, "Saving PDF");
@@ -506,14 +513,59 @@ export interface TextWatermarkOptions {
   pages: number[];
 }
 
-function assertEncodable(font: PDFFont, text: string) {
+export const PREVIEW_FONTS: Record<WatermarkFont, string> = {
+  helvetica: "400 1em Helvetica, Arial, 'Loadout Script', sans-serif",
+  "helvetica-bold": "700 1em Helvetica, Arial, 'Loadout Script', sans-serif",
+  times: "700 1em 'Times New Roman', Times, 'Loadout Script', serif",
+  courier: "700 1em 'Courier New', Courier, 'Loadout Script', monospace",
+};
+
+// Keep selectable PDF text whenever possible. Otherwise ask the browser to
+// shape the entire line (including bidirectional runs and combining marks).
+// Return dimensions in em so one stamp can serve every page and every tile.
+async function prepareLabel(doc: PDFDocument, font: PDFFont, text: string, face: WatermarkFont, color: string) {
   try {
     font.encodeText(text);
-    font.widthOfTextAtSize(text, 12);
+    return null;
   } catch {
-    throw new UserFacingError(
-      "The watermark text contains characters that the standard PDF fonts cannot display. Use Latin letters, numbers and common punctuation.",
-    );
+    // Standard PDF fonts have a limited character set.
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new UserFacingError("Your browser could not prepare the image.");
+  const cssFont = (size: number) => PREVIEW_FONTS[face].replace("1em", size + "px");
+  const firstLetter = text.match(/\p{L}/u)?.[0] ?? "";
+  const direction = /[\u0590-\u08ff\ufb1d-\ufeff]/u.test(firstLetter) ? "rtl" : "ltr";
+  const configure = (size: number) => {
+    ctx.font = cssFont(size);
+    ctx.direction = direction;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  };
+  let em = 96;
+  await document.fonts?.load(cssFont(em), text).catch(() => []); // Device fonts remain available offline.
+  configure(em);
+  const advance = ctx.measureText(text).width;
+  if (advance > 4000) {
+    em = Math.max(1, Math.floor(em * 4000 / advance));
+    configure(em);
+  }
+  const metrics = ctx.measureText(text);
+  const left = Math.ceil(metrics.actualBoundingBoxLeft) + 2;
+  const top = Math.ceil(metrics.actualBoundingBoxAscent) + 2;
+  canvas.width = Math.max(1, left + Math.ceil(metrics.actualBoundingBoxRight) + 2);
+  canvas.height = Math.max(1, top + Math.ceil(metrics.actualBoundingBoxDescent) + 2);
+  try {
+    configure(em);
+    ctx.fillStyle = color;
+    ctx.fillText(text, left, top);
+    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new UserFacingError("Your browser could not convert the image.");
+    const image = await doc.embedPng(await png.arrayBuffer());
+    return { image, width: canvas.width / em, height: canvas.height / em };
+  } finally {
+    canvas.width = canvas.height = 0;
   }
 }
 
@@ -556,22 +608,22 @@ export async function addTextWatermark(
   const pages = doc.getPages();
   assertPages(options.pages, pages.length);
   const font = await doc.embedFont(FONT_MAP[options.font]);
-  assertEncodable(font, text);
+  const stamp = await prepareLabel(doc, font, text, options.font, options.color);
   const { r, g, b } = hexToRgb01(options.color);
   const color = rgb(r, g, b);
 
   const targets = [...new Set(options.pages)];
   for (let i = 0; i < targets.length; i++) {
     if (i % 20 === 0) {
-      onProgress(i / targets.length, `Watermarking page ${i + 1} of ${targets.length}`);
+      onProgress(i / targets.length, message("Watermarking page {current} of {total}", { current: i + 1, total: targets.length }));
       await yieldToBrowser();
     }
     const page = pages[targets[i]];
     const frame = getPageFrame(page);
     // Scale relative to an A4-ish page so small and large pages look consistent.
     const size = options.fontSize * (Math.min(frame.visualWidth, frame.visualHeight) / 595);
-    const width = font.widthOfTextAtSize(text, size);
-    const height = font.heightAtSize(size, { descender: false });
+    const width = stamp ? stamp.width * size : font.widthOfTextAtSize(text, size);
+    const height = stamp ? stamp.height * size : font.heightAtSize(size, { descender: false });
 
     const centres: [number, number][] =
       options.layout === "tiled"
@@ -580,15 +632,9 @@ export async function addTextWatermark(
 
     for (const [cx, cy] of centres) {
       const p = placeCentered(frame, cx, cy, width, height, options.angle);
-      page.drawText(text, {
-        x: p.x,
-        y: p.y,
-        rotate: degrees(p.rotate),
-        size,
-        font,
-        color,
-        opacity: options.opacity,
-      });
+      const placement = { x: p.x, y: p.y, rotate: degrees(p.rotate), opacity: options.opacity };
+      if (stamp) page.drawImage(stamp.image, { ...placement, width, height });
+      else page.drawText(text, { ...placement, size, font, color });
     }
   }
 
@@ -635,7 +681,7 @@ export async function addImageWatermark(
   const targets = [...new Set(options.pages)];
   for (let i = 0; i < targets.length; i++) {
     if (i % 20 === 0) {
-      onProgress(0.05 + (0.9 * i) / targets.length, `Watermarking page ${i + 1} of ${targets.length}`);
+      onProgress(0.05 + (0.9 * i) / targets.length, message("Watermarking page {current} of {total}", { current: i + 1, total: targets.length }));
       await yieldToBrowser();
     }
     const page = pages[targets[i]];

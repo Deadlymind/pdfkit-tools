@@ -90,11 +90,11 @@ export default async function ToolPage({ params }: PageProps<"/[tool]">) {
             <Link href="/" className="hover:text-foreground">
               Home
             </Link>
-            <ChevronRight className="size-3.5" aria-hidden />
+            <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
             <Link href="/#tools" className="hover:text-foreground">
               {CATEGORY_LABELS[tool.category]}
             </Link>
-            <ChevronRight className="size-3.5" aria-hidden />
+            <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
             <span className="text-foreground" aria-current="page">
               {tool.name}
             </span>
@@ -128,7 +128,7 @@ export default async function ToolPage({ params }: PageProps<"/[tool]">) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <h2 className="text-2xl font-semibold tracking-tight">How to {tool.headline.charAt(0).toLowerCase() + tool.headline.slice(1)}</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">{`How to ${tool.headline.charAt(0).toLowerCase() + tool.headline.slice(1)}`}</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {tool.steps.map((step, i) => (
             <li key={step} className="rounded-2xl border bg-card p-6">
@@ -143,7 +143,7 @@ export default async function ToolPage({ params }: PageProps<"/[tool]">) {
 
       <section className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">{tool.name} FAQ</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{`${tool.name} FAQ`}</h2>
           <FaqList faqs={tool.faqs} className="mt-6" />
         </div>
         <div>

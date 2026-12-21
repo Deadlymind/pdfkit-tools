@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { ArrowDownUp, ChevronLeft, ChevronRight, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -16,6 +18,7 @@ export default function OrganizeTool() {
 }
 
 function OrganizeWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const initial = useMemo(() => createPageItems(pageCount), [pageCount]);
   const [items, setItems] = useState<PageItem[]>(initial);
   const task = useTask();
@@ -40,7 +43,7 @@ function OrganizeWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
         items.map((i) => i.pageIndex),
         progress,
       );
-      return [{ name: `${base}_reordered.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("reordered.pdf")}`, blob: pdfBlob(out) }];
     });
 
   return (
@@ -60,7 +63,7 @@ function OrganizeWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
             caption={(item, position) => (
               <span>
                 <span className="text-foreground">{position + 1}</span>
-                {item.pageIndex !== position && <span className="opacity-70"> · was {item.pageIndex + 1}</span>}
+                {item.pageIndex !== position && <span className="opacity-70"> · {t("was {page}", { page: item.pageIndex + 1 })}</span>}
               </span>
             )}
             renderActions={(_item, position) => (
@@ -71,9 +74,9 @@ function OrganizeWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
                   className="shadow-sm"
                   onClick={() => move(position, position - 1)}
                   disabled={position === 0 || task.busy}
-                  aria-label={`Move page in position ${position + 1} earlier`}
+                  aria-label={t("Move page in position {position} earlier", { position: position + 1 })}
                 >
-                  <ChevronLeft aria-hidden />
+                  <ChevronLeft className="rtl:rotate-180" aria-hidden />
                 </Button>
                 <Button
                   variant="secondary"
@@ -81,9 +84,9 @@ function OrganizeWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
                   className="shadow-sm"
                   onClick={() => move(position, position + 1)}
                   disabled={position === items.length - 1 || task.busy}
-                  aria-label={`Move page in position ${position + 1} later`}
+                  aria-label={t("Move page in position {position} later", { position: position + 1 })}
                 >
-                  <ChevronRight aria-hidden />
+                  <ChevronRight className="rtl:rotate-180" aria-hidden />
                 </Button>
               </>
             )}

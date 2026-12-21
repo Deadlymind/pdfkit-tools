@@ -1,7 +1,27 @@
+import { locale, plural, t } from "@/i18n";
+
+type Values = Record<string, string | number>;
+// Keep the key and values separate until render, including for errors that stay
+// on screen during a language change. File names never become dictionary keys.
+export type UiMessage = string | { key: string; values: Values } | { render: () => string };
+
+export function message(key: string, values: Values): UiMessage {
+  return { key, values };
+}
+
+export function resolveMessage(value: UiMessage): string {
+  if (typeof value === "string") return t(value);
+  return "render" in value ? value.render() : t(value.key, value.values);
+}
+
+export function pageCountLabel(count: number): string {
+  return plural(count, "{count} page", "{count} pages");
+}
+
 /** Error whose message is safe and helpful to show directly to the user. */
 export class UserFacingError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(readonly detail: UiMessage) {
+    super(resolveMessage(detail));
     this.name = "UserFacingError";
   }
 }
@@ -15,6 +35,17 @@ export type ImageKind = "jpeg" | "png";
 
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (locale() !== "en") {
+    const units = ["byte", "kilobyte", "megabyte", "gigabyte"];
+    let i = 0;
+    while (bytes >= 1024 && i < units.length - 1) {
+      bytes /= 1024;
+      i++;
+    }
+    return new Intl.NumberFormat(locale(), {
+      style: "unit", unit: units[i], maximumFractionDigits: bytes >= 100 ? 0 : 1,
+    }).format(bytes);
+  }
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB"];
   let value = bytes / 1024;
@@ -85,7 +116,7 @@ export function baseName(fileName: string): string {
   // Only a real file extension is cut off: "Report v1.2" keeps its ".2".
   const name = fileName.replace(/\.(pdf|jpe?g|png)$/i, "");
   const cleaned = name.replace(/[\\/:*?"<>|]+/g, "_").trim();
-  return cleaned || "document";
+  return cleaned || t("document");
 }
 
 export function pdfBlob(bytes: Uint8Array): Blob {
@@ -159,8 +190,8 @@ export function yieldToBrowser(): Promise<void> {
   });
 }
 
-export function errorMessage(error: unknown, fallback = "Something went wrong."): string {
-  if (error instanceof UserFacingError) return error.message;
+export function errorMessage(error: unknown, fallback: UiMessage = "Something went wrong."): UiMessage {
+  if (error instanceof UserFacingError) return error.detail;
   if (error instanceof Error && error.name === "AbortError") return "The operation was cancelled.";
   if (error instanceof RangeError && /allocation|memory|Array buffer/i.test(error.message)) {
     return "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.";

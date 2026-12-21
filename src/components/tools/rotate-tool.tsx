@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { RotateCcw, RotateCw, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -18,6 +20,7 @@ export default function RotateTool() {
 }
 
 function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const [rotations, setRotations] = useState<number[]>(() => new Array(pageCount).fill(0));
   const selection = usePageSelection(pageCount);
   const task = useTask();
@@ -48,11 +51,11 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
   const run = () =>
     task.run(async (progress) => {
       const out = await rotatePages(bytes, rotations, progress);
-      return [{ name: `${base}_rotated.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("rotated.pdf")}`, blob: pdfBlob(out) }];
     });
 
   const targets = selection.selected.size > 0 ? selection.sorted : all();
-  const targetLabel = selection.selected.size > 0 ? `${selection.selected.size} selected` : "all pages";
+  const targetLabel = selection.selected.size > 0 ? t("{count} selected", { count: selection.selected.size }) : t("all pages");
 
   return (
     <WorkspaceLayout
@@ -76,7 +79,7 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
               const deg = (((rotations[item.pageIndex] % 360) + 360) % 360);
               return (
                 <span>
-                  Page {item.pageIndex + 1}
+                  <span translate="no">{t("Page {page}", { page: item.pageIndex + 1 })}</span>
                   {deg !== 0 && <span className="text-primary"> · {deg}°</span>}
                 </span>
               );
@@ -88,7 +91,7 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
                   size="icon-sm"
                   className="shadow-sm"
                   onClick={() => rotate([item.pageIndex], -90)}
-                  aria-label={`Rotate page ${item.pageIndex + 1} counter-clockwise`}
+                  aria-label={t("Rotate page {page} counter-clockwise", { page: item.pageIndex + 1 })}
                 >
                   <RotateCcw aria-hidden />
                 </Button>
@@ -97,7 +100,7 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
                   size="icon-sm"
                   className="shadow-sm"
                   onClick={() => rotate([item.pageIndex], 90)}
-                  aria-label={`Rotate page ${item.pageIndex + 1} clockwise`}
+                  aria-label={t("Rotate page {page} clockwise", { page: item.pageIndex + 1 })}
                 >
                   <RotateCw aria-hidden />
                 </Button>
@@ -111,7 +114,7 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
           <div className="space-y-5">
             <p className="text-sm text-muted-foreground">
               Hover a page to rotate it, or select pages and rotate them together. Applies to{" "}
-              <span className="font-medium text-foreground">{targetLabel}</span>.
+              <span translate="no" className="font-medium text-foreground">{targetLabel}</span>.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => rotate(targets, -90)}>

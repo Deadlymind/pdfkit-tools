@@ -1,5 +1,8 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { ArrowDownAZ, Images } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -9,7 +12,7 @@ import { Dropzone } from "@/components/workspace/dropzone";
 import { ActionArea, OptionGroup, Panel, Segmented, WorkspaceLayout } from "@/components/workspace/shell";
 import { SortableFileGrid } from "@/components/workspace/sortable-file-grid";
 import { useTask } from "@/hooks/use-task";
-import {
+import { message,
   baseName,
   detectImageKind,
   errorMessage,
@@ -39,17 +42,18 @@ let nextId = 0;
 
 async function readImage(file: File): Promise<ImageItem> {
   if (!looksLikeImageFile(file)) {
-    throw new UserFacingError(`“${file.name}” is not a JPG or PNG image.`);
+    throw new UserFacingError(message("“{name}” is not a JPG or PNG image.", { name: file.name }));
   }
   const bytes = await readFileBytes(file);
   const kind = detectImageKind(bytes);
   if (!kind) {
-    throw new UserFacingError(`“${file.name}” is not a valid JPG or PNG image. It may be damaged or mislabeled.`);
+    throw new UserFacingError(message("“{name}” is not a valid JPG or PNG image. It may be damaged or mislabeled.", { name: file.name }));
   }
   return { id: `i${nextId++}`, file, bytes, kind, url: URL.createObjectURL(file) };
 }
 
 export default function ImagesToPdfTool() {
+  useLocale();
   const [items, setItems] = useState<ImageItem[]>([]);
   const [pageSize, setPageSize] = useState<PageSizeOption>("a4");
   const [orientation, setOrientation] = useState<OrientationOption>("auto");
@@ -76,7 +80,7 @@ export default function ImagesToPdfTool() {
         try {
           added.push(await readImage(file));
         } catch (error) {
-          toast.error(errorMessage(error, `“${file.name}” could not be added.`));
+          toast.error(<Message value={errorMessage(error, message("“{name}” could not be added.", { name: file.name }))} />);
         }
       }
       if (added.length) {
@@ -110,8 +114,8 @@ export default function ImagesToPdfTool() {
         { pageSize, orientation, margin },
         progress,
       );
-      const name = items.length === 1 ? baseName(items[0].file.name) : "images";
-      return [{ name: `${name}.pdf`, blob: pdfBlob(bytes) }];
+      const name = items.length === 1 ? `${baseName(items[0].file.name)}.pdf` : t("images.pdf");
+      return [{ name, blob: pdfBlob(bytes) }];
     });
 
   const totalSize = items.reduce((sum, i) => sum + i.file.size, 0);
@@ -174,8 +178,8 @@ export default function ImagesToPdfTool() {
                 onChange={option(setPageSize)}
                 options={[
                   { value: "a4", label: "A4" },
-                  { value: "letter", label: "Letter" },
-                  { value: "legal", label: "Legal" },
+                  { value: "letter", label: "Letter", title: "US Letter (8.5 × 11 in)" },
+                  { value: "legal", label: "Legal", title: "US Legal (8.5 × 14 in)" },
                   { value: "fit", label: "Fit image", title: "Each page matches its image size" },
                 ]}
               />
@@ -209,7 +213,7 @@ export default function ImagesToPdfTool() {
             </OptionGroup>
             <div className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
               <Images className="size-4 shrink-0 text-primary" aria-hidden />
-              {items.length} image{items.length === 1 ? "" : "s"} · {formatBytes(totalSize)}
+              <span translate="no">{plural(items.length, "{count} image", "{count} images")}</span> · {formatBytes(totalSize)}
             </div>
             <ActionArea
               task={task.state}
@@ -217,7 +221,7 @@ export default function ImagesToPdfTool() {
               onAction={run}
               onBack={resetTask}
               onReset={() => updateItems([])}
-              zipName="images.zip"
+              zipName={t("images.zip")}
             />
           </div>
         </Panel>

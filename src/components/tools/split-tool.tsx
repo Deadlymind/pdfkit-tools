@@ -1,5 +1,8 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { useId, useMemo, useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -7,7 +10,7 @@ import { createPageItems, PageGrid } from "@/components/workspace/page-grid";
 import { ActionArea, FileSummary, OptionGroup, Panel, Segmented, WorkspaceLayout } from "@/components/workspace/shell";
 import { type LoadedPdf, SinglePdfTool } from "@/components/workspace/single-pdf-tool";
 import { useTask } from "@/hooks/use-task";
-import { errorMessage } from "@/lib/files";
+import { type UiMessage, errorMessage } from "@/lib/files";
 import { chunkRanges, splitPdf } from "@/lib/pdf/operations";
 import { type PageRange, parsePageRanges, rangeLabel } from "@/lib/pdf/ranges";
 import { cn } from "@/lib/utils";
@@ -30,6 +33,7 @@ export default function SplitTool() {
 }
 
 function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const [mode, setMode] = useState<Mode>("ranges");
   const [rangeText, setRangeText] = useState(() =>
     pageCount > 1 ? `1-${Math.ceil(pageCount / 2)}, ${Math.ceil(pageCount / 2) + 1}-${pageCount}` : "1",
@@ -39,7 +43,7 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
   const items = useMemo(() => createPageItems(pageCount), [pageCount]);
   const inputId = useId();
 
-  const { ranges, error } = useMemo((): { ranges: PageRange[]; error: string | null } => {
+  const { ranges, error } = useMemo((): { ranges: PageRange[]; error: UiMessage | null } => {
     try {
       if (mode === "single") return { ranges: chunkRanges(pageCount, 1), error: null };
       if (mode === "every") {
@@ -84,7 +88,7 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
                   )}
                   <span>
                     {item.pageIndex + 1}
-                    {part !== undefined ? ` · Part ${part + 1}` : " · not included"}
+                    {part !== undefined ? ` · ${t("Part {part}", { part: part + 1 })}` : " · not included"}
                   </span>
                 </>
               );
@@ -116,12 +120,13 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
               >
                 <Input
                   id={inputId}
+                  dir="ltr"
                   value={rangeText}
                   onChange={(e) => changeOption(() => setRangeText(e.target.value))}
                   aria-invalid={Boolean(error)}
                   placeholder="1-3, 4-6, 7-"
                 />
-                {error && <p className="text-xs text-destructive">{error}</p>}
+                {error && <p className="text-xs text-destructive"><Message value={error} /></p>}
               </OptionGroup>
             )}
 
@@ -136,14 +141,14 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
                   onChange={(e) => changeOption(() => setChunk(Number.parseInt(e.target.value, 10)))}
                   aria-invalid={Boolean(error)}
                 />
-                {error && <p className="text-xs text-destructive">{error}</p>}
+                {error && <p className="text-xs text-destructive"><Message value={error} /></p>}
               </OptionGroup>
             )}
 
             {ranges.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-medium">
-                  {ranges.length} output file{ranges.length === 1 ? "" : "s"}
+                  <span translate="no">{plural(ranges.length, "{count} output file", "{count} output files")}</span>
                 </p>
                 <ul className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
                   {ranges.map((r, i) => (
@@ -152,7 +157,7 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
                       className="flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1 text-xs tabular-nums"
                     >
                       <span className={cn("size-2 rounded-full", PART_COLORS[i % PART_COLORS.length])} aria-hidden />
-                      {r.start === r.end ? "Page" : "Pages"} {rangeLabel(r)}
+                      <span translate="no">{r.start === r.end ? t("Page {page}", { page: rangeLabel(r) }) : t("Pages {range}", { range: rangeLabel(r) })}</span>
                     </li>
                   ))}
                 </ul>
@@ -161,12 +166,12 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
 
             <ActionArea
               task={task.state}
-              actionLabel={ranges.length > 1 ? `Split into ${ranges.length} files` : "Split PDF"}
+              actionLabel={ranges.length > 1 ? <span translate="no">{plural(ranges.length, "Split into {count} file", "Split into {count} files")}</span> : "Split PDF"}
               onAction={run}
               disabledReason={error ?? (ranges.length === 0 ? "Enter at least one page range." : null)}
               onBack={task.reset}
               onReset={reset}
-              zipName={`${base}_split.zip`}
+              zipName={`${base}_${t("split.zip")}`}
             />
           </div>
         </Panel>

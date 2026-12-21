@@ -1,5 +1,8 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { Message } from "@/components/workspace/message";
 import { ArrowDownAZ, FileText, Layers, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -10,7 +13,7 @@ import { ActionArea, Panel, WorkspaceLayout } from "@/components/workspace/shell
 import { SortableFileGrid } from "@/components/workspace/sortable-file-grid";
 import { validatePdfFile } from "@/hooks/use-pdf-file";
 import { useTask } from "@/hooks/use-task";
-import { baseName, errorMessage, formatBytes, pdfBlob } from "@/lib/files";
+import { message, pageCountLabel, baseName, errorMessage, formatBytes, pdfBlob } from "@/lib/files";
 import { loadPdf, mergePdfs } from "@/lib/pdf/operations";
 import { closePdfjsDocument, openPdfjsDocument, renderThumbnailUrl } from "@/lib/pdf/pdfjs";
 
@@ -42,6 +45,7 @@ async function inspect(file: File): Promise<MergeItem> {
 }
 
 export default function MergeTool() {
+  useLocale();
   const [items, setItems] = useState<MergeItem[]>([]);
   const [adding, setAdding] = useState(0);
   const task = useTask();
@@ -69,7 +73,7 @@ export default function MergeTool() {
           const item = await inspect(file);
           setItems((prev) => [...prev, item]);
         } catch (error) {
-          toast.error(errorMessage(error, `“${file.name}” could not be added.`));
+          toast.error(<Message value={errorMessage(error, message("“{name}” could not be added.", { name: file.name }))} />);
         } finally {
           setAdding((n) => n - 1);
         }
@@ -102,7 +106,7 @@ export default function MergeTool() {
         items.map((i) => ({ name: i.file.name, bytes: i.bytes })),
         progress,
       );
-      return [{ name: `${baseName(items[0].file.name)}_merged.pdf`, blob: pdfBlob(bytes) }];
+      return [{ name: `${baseName(items[0].file.name)}_${t("merged.pdf")}`, blob: pdfBlob(bytes) }];
     });
 
   return (
@@ -136,7 +140,7 @@ export default function MergeTool() {
             title={(i) => i.file.name}
             renderMeta={(i) => ({
               name: i.file.name,
-              detail: `${i.pageCount} page${i.pageCount === 1 ? "" : "s"} · ${formatBytes(i.file.size)}`,
+              detail: `${pageCountLabel(i.pageCount)} · ${formatBytes(i.file.size)}`,
             })}
             renderPreview={(i) => (
               <div className="flex aspect-square items-center justify-center p-3">
@@ -157,7 +161,7 @@ export default function MergeTool() {
           {adding > 0 && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
               <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
-              Reading {adding} file{adding === 1 ? "" : "s"}…
+              <span translate="no">{plural(adding, "Reading {count} file…", "Reading {count} files…")}</span>
             </p>
           )}
           <Dropzone accept="pdf" multiple compact onFiles={addFiles} title="Add more PDF files" disabled={task.busy} />
@@ -171,7 +175,7 @@ export default function MergeTool() {
               ["Pages", totalPages],
               ["Size", formatBytes(totalSize)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-muted/60 px-2 py-2.5">
+              <div key={label} className="min-w-0 rounded-lg bg-muted/60 px-2 py-2.5 [overflow-wrap:anywhere]">
                 <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">{label}</dt>
                 <dd className="text-sm font-semibold tabular-nums">{value}</dd>
               </div>
@@ -189,7 +193,7 @@ export default function MergeTool() {
               task.reset();
               resetAll();
             }}
-            zipName="merged.zip"
+            zipName={t("merged.zip")}
           />
         </Panel>
       }

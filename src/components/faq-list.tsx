@@ -12,7 +12,7 @@ export function FaqList({
     <Accordion type="multiple" className={cn("rounded-2xl border bg-card px-5", className)}>
       {faqs.map((faq) => (
         <AccordionItem key={faq.q} value={faq.q}>
-          <AccordionTrigger className="text-left text-base font-medium">{faq.q}</AccordionTrigger>
+          <AccordionTrigger className="text-start text-base font-medium">{faq.q}</AccordionTrigger>
           <AccordionContent className="leading-relaxed text-muted-foreground">{faq.a}</AccordionContent>
         </AccordionItem>
       ))}

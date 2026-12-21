@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { useId, useMemo, useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -20,19 +22,14 @@ import { cn } from "@/lib/utils";
 
 const POSITIONS: NumberPosition[] = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"];
 
-const FORMATS: { value: NumberFormat; label: string }[] = [
-  { value: "n", label: "1" },
-  { value: "page-n", label: "Page 1" },
-  { value: "n-of-total", label: "1 / N" },
-  { value: "page-n-of-total", label: "Page 1 of N" },
-  { value: "dash-n", label: "- 1 -" },
-];
+const FORMATS: NumberFormat[] = ["n", "page-n", "n-of-total", "page-n-of-total", "dash-n"];
 
 export default function PageNumbersTool() {
   return <SinglePdfTool>{(pdf) => <PageNumbersWorkspace {...pdf} />}</SinglePdfTool>;
 }
 
 function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const [position, setPosition] = useState<NumberPosition>("bottom-center");
   const [format, setFormat] = useState<NumberFormat>("n");
   const [startAt, setStartAt] = useState(1);
@@ -63,7 +60,7 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
         { position, format, startAt, fontSize, margin, color, pages },
         progress,
       );
-      return [{ name: `${base}_numbered.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("numbered.pdf")}`, blob: pdfBlob(out) }];
     });
 
   const [vertical, horizontal] = position.split("-");
@@ -83,8 +80,10 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
                 const pt = (v: number) => `${(v / page.width) * 100}cqw`;
                 return (
                   <span
-                    className="absolute leading-none font-[Helvetica,Arial,sans-serif] whitespace-nowrap"
+                    dir="auto"
+                    className="absolute leading-none whitespace-nowrap"
                     style={{
+                      fontFamily: "Helvetica, Arial, 'Loadout Script', sans-serif",
                       fontSize: pt(fontSize),
                       color,
                       [vertical === "top" ? "top" : "bottom"]: pt(margin),
@@ -101,7 +100,7 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
               }}
             />
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Preview of page {firstPage + 1}. Placement is approximate; the final number is drawn precisely in the PDF.
+              <span translate="no">{t("Preview of page {page}.", { page: firstPage + 1 })}</span>{" "}Placement is approximate; the final number is drawn precisely in the PDF.
             </p>
           </div>
         </>
@@ -110,7 +109,7 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
         <Panel title="Page number options">
           <div className="space-y-5">
             <OptionGroup label="Position">
-              <div className="grid grid-cols-3 gap-1.5 rounded-lg border bg-muted/40 p-1.5" role="radiogroup" aria-label="Position">
+              <div className="grid grid-cols-3 gap-1.5 rounded-lg border bg-muted/40 p-1.5" role="radiogroup" dir="ltr" aria-label="Position">
                 {POSITIONS.map((pos) => (
                   <button
                     key={pos}
@@ -133,7 +132,10 @@ function PageNumbersWorkspace({ file, bytes, doc, pageCount, base, reset }: Load
             </OptionGroup>
 
             <OptionGroup label="Format">
-              <Segmented name="format" value={format} onChange={set(setFormat)} options={FORMATS} columns={3} />
+              <Segmented name="format" value={format} onChange={set(setFormat)} options={FORMATS.map((value) => ({
+                value,
+                label: <span translate="no" dir="auto">{formatPageNumber(value, 1, "N")}</span>,
+              }))} columns={3} />
             </OptionGroup>
 
             <div className="grid grid-cols-2 gap-3">

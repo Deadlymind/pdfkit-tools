@@ -345,7 +345,7 @@ export const TOOLS: ToolDefinition[] = [
       privacyFaq,
       {
         q: "Which characters are supported?",
-        a: "Watermarks use the standard PDF fonts (Helvetica, Times, Courier), which support Latin characters (Western European languages). Other scripts are not supported by these fonts.",
+        a: "If a standard PDF font cannot display your text, the browser inserts the watermark as an image using available fonts. Check the preview before saving.",
       },
       {
         q: "Can the watermark be removed later?",

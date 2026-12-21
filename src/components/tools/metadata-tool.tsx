@@ -10,7 +10,7 @@ import { PagePreview } from "@/components/workspace/page-preview";
 import { ActionArea, ErrorState, FileSummary, Panel, WorkspaceLayout } from "@/components/workspace/shell";
 import { type LoadedPdf, SinglePdfTool } from "@/components/workspace/single-pdf-tool";
 import { useTask } from "@/hooks/use-task";
-import { errorMessage, pdfBlob } from "@/lib/files";
+import { type UiMessage, errorMessage, pdfBlob } from "@/lib/files";
 import { type PdfMetadata, readMetadata, writeMetadata } from "@/lib/pdf/operations";
 
 type TextField = "title" | "author" | "subject" | "keywords" | "creator" | "producer";
@@ -57,7 +57,7 @@ export default function MetadataTool() {
 function MetadataWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
   const [form, setForm] = useState<FormState | null>(null);
   const [original, setOriginal] = useState<FormState | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<UiMessage | null>(null);
   const [hasXmp, setHasXmp] = useState(false);
   const task = useTask();
   const idPrefix = useId();
@@ -137,6 +137,7 @@ function MetadataWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
                       {field.multiline ? (
                         <Textarea
                           id={id}
+                          dir="auto"
                           value={form[field.key]}
                           placeholder={field.placeholder}
                           onChange={(e) => update({ [field.key]: e.target.value })}
@@ -145,6 +146,7 @@ function MetadataWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedP
                       ) : (
                         <Input
                           id={id}
+                          dir="auto"
                           value={form[field.key]}
                           placeholder={field.placeholder}
                           onChange={(e) => update({ [field.key]: e.target.value })}

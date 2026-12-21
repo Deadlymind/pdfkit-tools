@@ -1,5 +1,8 @@
 "use client";
 
+import { sortAccessibility } from "@/components/workspace/sort-accessibility";
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import {
   closestCenter,
   DndContext,
@@ -44,6 +47,7 @@ export function SortableFileGrid<T extends SortableFileItem>({
   title: (item: T) => string;
   disabled?: boolean;
 }) {
+  useLocale();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -64,7 +68,7 @@ export function SortableFileGrid<T extends SortableFileItem>({
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext accessibility={sortAccessibility(items, "file")} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy} disabled={disabled}>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:gap-4">
           {items.map((item, index) => (
@@ -124,7 +128,8 @@ function SortableCard({
       )}
       {...attributes}
       {...listeners}
-      aria-label={`${label}, position ${index + 1} of ${total}. Press Space to move.`}
+      aria-roledescription={t("Sortable item")}
+      aria-label={t("{name}, position {position} of {total}. Press Space to move.", { name: label, position: index + 1, total })}
     >
       <div className="relative overflow-hidden rounded-lg bg-muted/60">
         {preview}
@@ -144,10 +149,10 @@ function SortableCard({
             className="shadow-sm"
             onClick={() => onMove(-1)}
             disabled={disabled || index === 0}
-            aria-label={`Move ${label} earlier`}
+            aria-label={t("Move {name} earlier", { name: label })}
             {...stop}
           >
-            <ChevronLeft aria-hidden />
+            <ChevronLeft className="rtl:rotate-180" aria-hidden />
           </Button>
           <Button
             variant="secondary"
@@ -155,7 +160,7 @@ function SortableCard({
             className="shadow-sm"
             onClick={onRemove}
             disabled={disabled}
-            aria-label={`Remove ${label}`}
+            aria-label={t("Remove {name}", { name: label })}
             {...stop}
           >
             <X aria-hidden />
@@ -166,10 +171,10 @@ function SortableCard({
             className="shadow-sm"
             onClick={() => onMove(1)}
             disabled={disabled || index === total - 1}
-            aria-label={`Move ${label} later`}
+            aria-label={t("Move {name} later", { name: label })}
             {...stop}
           >
-            <ChevronRight aria-hidden />
+            <ChevronRight className="rtl:rotate-180" aria-hidden />
           </Button>
         </div>
       </div>
@@ -177,7 +182,7 @@ function SortableCard({
         <p className="truncate text-xs font-medium" title={meta.name} translate="no">
           {meta.name}
         </p>
-        <p className="text-[11px] text-muted-foreground tabular-nums">{meta.detail}</p>
+        <p className="text-[11px] text-muted-foreground tabular-nums" translate="no">{meta.detail}</p>
       </div>
     </li>
   );

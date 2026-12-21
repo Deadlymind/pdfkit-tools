@@ -1,5 +1,7 @@
 "use client";
 
+import { plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { useMemo } from "react";
 
 import { createPageItems, PageGrid } from "@/components/workspace/page-grid";
@@ -16,6 +18,7 @@ export default function DeleteTool() {
 }
 
 function DeleteWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
+  useLocale();
   const selection = usePageSelection(pageCount);
   const task = useTask();
   const items = useMemo(() => createPageItems(pageCount), [pageCount]);
@@ -32,7 +35,7 @@ function DeleteWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
   const run = () =>
     task.run(async (progress) => {
       const out = await deletePages(bytes, selection.sorted, progress);
-      return [{ name: `${base}_edited.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("edited.pdf")}`, blob: pdfBlob(out) }];
     });
 
   return (
@@ -76,7 +79,7 @@ function DeleteWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
             </div>
             <ActionArea
               task={task.state}
-              actionLabel={count > 0 ? `Delete ${count} page${count === 1 ? "" : "s"}` : "Delete pages"}
+              actionLabel={count > 0 ? <span translate="no">{plural(count, "Delete {count} page", "Delete {count} pages")}</span> : "Delete pages"}
               onAction={run}
               disabledReason={
                 count === 0

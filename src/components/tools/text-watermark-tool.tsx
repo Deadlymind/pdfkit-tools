@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { useId, useMemo, useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -10,24 +12,23 @@ import { ActionArea, FileSummary, OptionGroup, Panel, Segmented, WorkspaceLayout
 import { type LoadedPdf, SinglePdfTool } from "@/components/workspace/single-pdf-tool";
 import { useTask } from "@/hooks/use-task";
 import { pdfBlob } from "@/lib/files";
-import { addTextWatermark, type WatermarkFont, type WatermarkLayout } from "@/lib/pdf/operations";
+import { PREVIEW_FONTS, addTextWatermark, type WatermarkFont, type WatermarkLayout } from "@/lib/pdf/operations";
 
-const FONTS: { value: WatermarkFont; label: string; css: string }[] = [
-  { value: "helvetica-bold", label: "Sans bold", css: "700 1em Helvetica, Arial, sans-serif" },
-  { value: "helvetica", label: "Sans", css: "400 1em Helvetica, Arial, sans-serif" },
-  { value: "times", label: "Serif", css: "700 1em 'Times New Roman', Times, serif" },
-  { value: "courier", label: "Mono", css: "700 1em 'Courier New', Courier, monospace" },
+const FONTS: { value: WatermarkFont; label: string }[] = [
+  { value: "helvetica-bold", label: "Sans bold" },
+  { value: "helvetica", label: "Sans" },
+  { value: "times", label: "Serif" },
+  { value: "courier", label: "Mono" },
 ];
-
-/** Characters representable in WinAnsi (standard PDF fonts), approximately Latin-1 + common symbols. */
-const UNSUPPORTED = /[^ -~\u00a0-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac\u2122\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u201a\u201e\u2020\u2021\u2030\u2039\u203a]/;
 
 export default function TextWatermarkTool() {
   return <SinglePdfTool>{(pdf) => <TextWatermarkWorkspace {...pdf} />}</SinglePdfTool>;
 }
 
 function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf) {
-  const [text, setText] = useState("CONFIDENTIAL");
+  useLocale();
+  const [customText, setText] = useState<string | null>(null);
+  const text = customText ?? t("CONFIDENTIAL");
   const [font, setFont] = useState<WatermarkFont>("helvetica-bold");
   const [fontSize, setFontSize] = useState(64);
   const [color, setColor] = useState("#dc2626");
@@ -43,9 +44,7 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
   const trimmed = text.trim();
   const textError = !trimmed
     ? "Enter the watermark text."
-    : UNSUPPORTED.test(trimmed)
-      ? "Only Latin characters are supported by the standard PDF fonts."
-      : null;
+    : null;
 
   const set =
     <T,>(setter: (v: T) => void) =>
@@ -61,10 +60,10 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
         { text: trimmed, font, fontSize, color, opacity: opacity / 100, angle, layout, pages },
         progress,
       );
-      return [{ name: `${base}_watermarked.pdf`, blob: pdfBlob(out) }];
+      return [{ name: `${base}_${t("watermarked.pdf")}`, blob: pdfBlob(out) }];
     });
 
-  const cssFont = FONTS.find((f) => f.value === font)?.css;
+  const cssFont = PREVIEW_FONTS[font];
 
   return (
     <WorkspaceLayout
@@ -81,6 +80,7 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
                 const fontCss = `${(sizePt / page.width) * 100}cqw`;
                 const label = (
                   <span
+                    dir="auto"
                     className="whitespace-nowrap leading-none"
                     style={{ font: cssFont, fontSize: fontCss, color, opacity: opacity / 100 }}
                   >
@@ -124,7 +124,7 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
               }}
             />
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Live preview of page {(pages[0] ?? 0) + 1}. Tiled spacing in the PDF may differ slightly.
+              <span translate="no">{t("Live preview of page {page}.", { page: (pages[0] ?? 0) + 1 })}</span>{" "}Tiled spacing in the PDF may differ slightly.
             </p>
           </div>
         </>
@@ -135,6 +135,7 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
             <OptionGroup label="Text" htmlFor={ids.text}>
               <Input
                 id={ids.text}
+                dir="auto"
                 value={text}
                 maxLength={120}
                 onChange={(e) => set(setText)(e.target.value)}

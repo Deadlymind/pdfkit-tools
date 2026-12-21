@@ -3,13 +3,13 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { errorMessage, isPdfBytes, looksLikePdfFile, readFileBytes, UserFacingError } from "@/lib/files";
+import { type UiMessage, message, errorMessage, isPdfBytes, looksLikePdfFile, readFileBytes, UserFacingError } from "@/lib/files";
 import { closePdfjsDocument, openPdfjsDocument } from "@/lib/pdf/pdfjs";
 
 export type PdfFileState =
   | { status: "empty" }
   | { status: "loading"; file: File }
-  | { status: "error"; file?: File; error: string }
+  | { status: "error"; file?: File; error: UiMessage }
   | {
       status: "ready";
       file: File;
@@ -28,12 +28,12 @@ export interface UsePdfFileOptions {
 
 export async function validatePdfFile(file: File): Promise<Uint8Array> {
   if (!looksLikePdfFile(file)) {
-    throw new UserFacingError(`“${file.name}” is not a PDF file. Choose a file ending in .pdf.`);
+    throw new UserFacingError(message("“{name}” is not a PDF file. Choose a file ending in .pdf.", { name: file.name }));
   }
-  if (file.size === 0) throw new UserFacingError(`“${file.name}” is empty.`);
+  if (file.size === 0) throw new UserFacingError(message("“{name}” is empty.", { name: file.name }));
   const bytes = await readFileBytes(file);
   if (!isPdfBytes(bytes)) {
-    throw new UserFacingError(`“${file.name}” does not contain PDF data. It may be damaged or mislabeled.`);
+    throw new UserFacingError(message("“{name}” does not contain PDF data. It may be damaged or mislabeled.", { name: file.name }));
   }
   return bytes;
 }
@@ -78,7 +78,7 @@ export function usePdfFile({ requireEditable = true }: UsePdfFileOptions = {}) {
         setState({
           status: "error",
           file,
-          error: errorMessage(error, `“${file.name}” could not be opened. It may be damaged.`),
+          error: errorMessage(error, message("“{name}” could not be opened. It may be damaged.", { name: file.name })),
         });
       }
     },
