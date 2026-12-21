@@ -78,7 +78,7 @@ export function PagePreview({
           aria-label={`Preview of page ${pageIndex + 1}`}
         />
         {size && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">
+          <div translate="no" dir="ltr" className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">
             {typeof overlay === "function" ? overlay({ width: size.ptW, height: size.ptH }) : overlay}
           </div>
         )}

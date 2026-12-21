@@ -1,3 +1,4 @@
+import { LanguageMenu } from "../app/language";
 import Link from "next/link";
 
 import { Logo } from "@/components/logo";
@@ -18,7 +19,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <Link translate="no" href="/" className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           <Logo />
           <span className="sr-only">Home</span>
         </Link>
@@ -30,6 +31,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <LanguageMenu />
           <ThemeToggle />
           <MobileNav />
         </div>

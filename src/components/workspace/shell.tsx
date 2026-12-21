@@ -118,7 +118,7 @@ export function FileSummary({
         <FileText className="size-5" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium" title={name}>
+        <p className="truncate text-sm font-medium" title={name} translate="no">
           {name}
         </p>
         <p className="text-xs text-muted-foreground tabular-nums">
@@ -300,7 +300,7 @@ export function ResultPanel({
               return (
                 <li key={file.name} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted">
                   <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-sm" title={file.name}>
+                  <span className="min-w-0 flex-1 truncate text-sm" title={file.name} translate="no">
                     {file.name}
                   </span>
                   <span className="text-xs text-muted-foreground tabular-nums">{formatBytes(file.blob.size)}</span>
@@ -320,7 +320,7 @@ export function ResultPanel({
       )}
 
       {single && (
-        <p className="truncate text-center text-xs text-muted-foreground" title={files[0].name}>
+        <p className="truncate text-center text-xs text-muted-foreground" title={files[0].name} translate="no">
           {files[0].name} · {formatBytes(files[0].blob.size)}
         </p>
       )}

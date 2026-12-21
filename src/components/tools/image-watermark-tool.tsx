@@ -198,7 +198,7 @@ function ImageWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: L
                     <img src={image.url} alt="" className="max-h-full max-w-full object-contain" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium" title={image.file.name}>
+                    <p className="truncate text-sm font-medium" title={image.file.name} translate="no">
                       {image.file.name}
                     </p>
                     <p className="text-xs text-muted-foreground tabular-nums">
