@@ -32,8 +32,7 @@ export default function PrivacyPage() {
       </p>
       <h1 className="text-4xl font-semibold tracking-tight text-balance">Your files never leave your device</h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        {SITE.name} is built so that privacy doesn&apos;t depend on trusting us. There is no backend that could receive
-        your files: every tool runs inside your web browser.
+        {`${SITE.name} runs entirely in your browser. We have no server that can receive your files.`}
       </p>
 
       <div className="mt-12 grid gap-4 sm:grid-cols-2">
@@ -69,9 +68,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-2xl font-semibold tracking-tight">How processing works</h2>
           <p className="mt-3 text-muted-foreground">
-            When you select or drop a file, your browser gives the page read access to that file only. {SITE.name} reads
-            it into memory and uses open-source libraries — <strong className="text-foreground">pdf-lib</strong> to edit
-            and create PDFs, and <strong className="text-foreground">PDF.js</strong> to render page previews and images.
+            When you select or drop a file, your browser gives the page read access to that file only.{" "}
+            {`${SITE.name} reads the file into memory. It uses two open-source libraries, pdf-lib to create and edit PDFs and PDF.js to display pages and generate images.`}{" "}
             PDF.js uses a Web Worker, a background thread loaded from this same website, so rendering doesn&apos;t freeze
             the page. The finished file is created as a temporary in-memory link that your browser downloads.
           </p>
@@ -89,8 +87,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-2xl font-semibold tracking-tight">Hosting and server logs</h2>
           <p className="mt-3 text-muted-foreground">
-            Like any website, the static files that make up {SITE.name} are delivered by a web host. The host may keep
-            standard access logs (such as IP address, requested page and browser type) for security and operations.
+            {`A web host delivers the static files that make up ${SITE.name}.`}{" "}
+            The host may keep standard access logs (such as IP address, requested page and browser type) for security and operations.
             Those logs never include your documents, because your documents are never sent.
           </p>
         </section>
@@ -105,7 +103,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-2xl font-semibold tracking-tight">Limits we&apos;re upfront about</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
+          <ul className="mt-3 list-disc space-y-2 ps-5 text-muted-foreground">
             <li>Password-protected or encrypted PDFs are not supported, and we don&apos;t remove passwords or encryption.</li>
             <li>There is no OCR (text recognition) and no PDF compression.</li>
             <li>

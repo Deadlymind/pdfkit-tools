@@ -54,7 +54,7 @@ export function PageScopePicker({
         value={value.mode}
         onChange={(mode) => onChange({ ...value, mode })}
         options={[
-          { value: "all", label: <span translate="no">{plural(pageCount, "{count} page", "All {count} pages")}</span> },
+          { value: "all", label: <span translate="no">{plural(pageCount, "All pages ({count})", "All {count} pages")}</span> },
           { value: "custom", label: "Custom pages" },
         ]}
       />

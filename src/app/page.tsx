@@ -138,11 +138,10 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight text-balance">
-              Your documents stay <span className="text-primary">yours</span>.
+              Your documents stay <span className="text-primary">yours.</span>
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Most online PDF tools upload your files to their servers. {SITE.name} doesn&apos;t have servers that
-              could receive them: it&apos;s a static web app, and every operation runs with JavaScript on your device.
+              {`Most online PDF tools upload your files to their servers. ${SITE.name} doesn't have servers that could receive them: it's a static web app, and every operation runs with JavaScript on your device.`}
             </p>
             <Button asChild variant="link" className="mt-4 h-auto px-0 text-base">
               <Link href="/privacy">

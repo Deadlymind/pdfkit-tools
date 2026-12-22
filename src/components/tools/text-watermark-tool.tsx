@@ -144,7 +144,7 @@ function TextWatermarkWorkspace({ file, bytes, doc, pageCount, base, reset }: Lo
               {textError && <p className="text-xs text-destructive">{textError}</p>}
             </OptionGroup>
             <OptionGroup label="Font">
-              <Segmented name="font" value={font} onChange={set(setFont)} options={FONTS} columns={4} />
+              <Segmented name="font" value={font} onChange={set(setFont)} options={FONTS} columns={2} />
             </OptionGroup>
             <OptionGroup label="Layout">
               <Segmented

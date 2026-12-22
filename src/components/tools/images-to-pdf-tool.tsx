@@ -174,6 +174,7 @@ export default function ImagesToPdfTool() {
             <OptionGroup label="Page size">
               <Segmented
                 name="page-size"
+                columns={2}
                 value={pageSize}
                 onChange={option(setPageSize)}
                 options={[

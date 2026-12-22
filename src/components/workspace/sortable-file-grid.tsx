@@ -179,7 +179,7 @@ function SortableCard({
         </div>
       </div>
       <div className="min-w-0 px-1 pt-2 pb-1">
-        <p className="truncate text-xs font-medium" title={meta.name} translate="no">
+        <p className="truncate text-xs font-medium" title={meta.name} translate="no" dir="auto">
           {meta.name}
         </p>
         <p className="text-[11px] text-muted-foreground tabular-nums" translate="no">{meta.detail}</p>

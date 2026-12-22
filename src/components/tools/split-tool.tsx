@@ -88,7 +88,9 @@ function SplitWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf)
                   )}
                   <span>
                     {item.pageIndex + 1}
-                    {part !== undefined ? ` · ${t("Part {part}", { part: part + 1 })}` : " · not included"}
+                    {part !== undefined
+                      ? <span translate="no"> · {t("Part {part}", { part: part + 1 })}</span>
+                      : " · not included"}
                   </span>
                 </>
               );

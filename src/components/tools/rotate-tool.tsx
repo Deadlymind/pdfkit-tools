@@ -55,7 +55,9 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
     });
 
   const targets = selection.selected.size > 0 ? selection.sorted : all();
-  const targetLabel = selection.selected.size > 0 ? t("{count} selected", { count: selection.selected.size }) : t("all pages");
+  const targetLabel = selection.selected.size > 0
+    ? t("{count} of {total} selected", { count: selection.selected.size, total: pageCount })
+    : t("All pages");
 
   return (
     <WorkspaceLayout
@@ -113,8 +115,8 @@ function RotateWorkspace({ file, bytes, doc, pageCount, base, reset }: LoadedPdf
         <Panel title="Rotation">
           <div className="space-y-5">
             <p className="text-sm text-muted-foreground">
-              Hover a page to rotate it, or select pages and rotate them together. Applies to{" "}
-              <span translate="no" className="font-medium text-foreground">{targetLabel}</span>.
+              Use the arrows on a page to rotate it, or select several pages and rotate them together.
+              <span translate="no" className="mt-1 block font-medium text-foreground">{targetLabel}</span>
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => rotate(targets, -90)}>

@@ -13,7 +13,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_repeat(3,1fr)_0.8fr]">
         <div className="space-y-4">
           <Logo />
-          <p className="max-w-xs text-sm text-muted-foreground">{SITE.tagline}.</p>
+          <p className="max-w-xs text-sm text-muted-foreground">{`${SITE.tagline}.`}</p>
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="size-4 text-success" aria-hidden />
             Your files never leave your device.
@@ -61,7 +61,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {SITE.name}. Free to use.</p>
+          <p>{`© ${SITE.name}. Free to use.`}</p>
           <p>Built with pdf-lib and PDF.js. No uploads, no tracking, no accounts.</p>
         </div>
       </div>

@@ -122,7 +122,7 @@ export function FileSummary({
         <FileText className="size-5" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium" title={name} translate="no">
+        <p className="truncate text-sm font-medium" title={name} translate="no" dir="auto">
           {name}
         </p>
         <p className="text-xs text-muted-foreground tabular-nums">
@@ -202,6 +202,7 @@ export function ActionArea({
   onReset,
   zipName,
 }: ActionAreaProps) {
+  const lang = useLocale();
   if (task.status === "running") {
     const percent = Math.round(task.progress * 100);
     return (
@@ -211,7 +212,9 @@ export function ActionArea({
             <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
             <span className="min-w-0 [overflow-wrap:anywhere]"><Message value={task.label} /></span>
           </span>
-          <span className="tabular-nums text-muted-foreground">{percent}%</span>
+          <bdi translate="no" className="tabular-nums text-muted-foreground">
+            {new Intl.NumberFormat(lang, { style: "percent" }).format(task.progress)}
+          </bdi>
         </div>
         <Progress value={percent} aria-label="Processing progress" />
         <p className="text-xs text-muted-foreground">Processing on your device. Keep this tab open.</p>
@@ -305,7 +308,7 @@ export function ResultPanel({
               return (
                 <li key={file.name} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted">
                   <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-sm" title={file.name} translate="no">
+                  <span className="min-w-0 flex-1 truncate text-sm" title={file.name} translate="no" dir="auto">
                     {file.name}
                   </span>
                   <span className="text-xs text-muted-foreground tabular-nums">{formatBytes(file.blob.size)}</span>
@@ -326,7 +329,7 @@ export function ResultPanel({
 
       {single && (
         <p className="truncate text-center text-xs text-muted-foreground" title={files[0].name} translate="no">
-          {files[0].name} · {formatBytes(files[0].blob.size)}
+          <bdi>{files[0].name}</bdi> · <bdi>{formatBytes(files[0].blob.size)}</bdi>
         </p>
       )}
 
