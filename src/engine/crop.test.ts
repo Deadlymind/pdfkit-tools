@@ -244,6 +244,22 @@ describe("cutting pictures", () => {
     expect(stream.dict.lookup(PDFName.of("DecodeParms"))?.toString().replace(/\s+/g, " ")).toBe("<< /K -1 /Columns 10 /Rows 16 /BlackIs1 true >>");
     expect(unfax(stream.contents, { columns: 10, rows: 16, k: -1, aligned: false })).toEqual(stripes.map((row) => row.filter((place) => place < 10)));
   });
+  it("cuts pictures that stand inside the drawing", async () => {
+    const doc = await PDFDocument.create();
+    // Eight dots in two rows, each with the number of its colour in a list of four, and four grey ones that are named in full.
+    written(doc, "q 80 0 0 40 40 300 cm BI /W 8 /H 2 /BPC 8 /CS [/I /RGB 3 <FF0000 00FF00 0000FF FFFFFF>] /F /AHx ID 0001020301020300 0101010102020202> EI Q");
+    written(doc, "q 80 0 0 40 40 300 cm BI /Width 2 /Height 2 /BitsPerComponent 8 /ColorSpace /DeviceGray /Filter /ASCIIHexDecode ID 11223344> EI Q q 10 0 0 10 60 310 cm BI /W 1 /H 1 /IM true ID \x00 EI Q");
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [{ x: 60, y: 200, width: 40, height: 120 }, { x: 60, y: 200, width: 40, height: 200 }] });
+    expect(unsure).toEqual([]);
+    const made = await PDFDocument.load(bytes);
+    const pictures = made.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && nameAt(one.dict, "Subtype") === "Image" ? [one] : []));
+    // The dots 2 to 5 of the lower row, and the right column of the grey one, which the frame cuts in the middle of a dot.
+    const inside = await Promise.all(pictures.map(async (one) => [numberAt(one.dict, "Width"), numberAt(one.dict, "Height"), ...rows(await unpack(new Uint8Array(one.contents)), numberAt(one.dict, "Width") ?? 0, numberAt(one.dict, "Height") ?? 0, 1)]));
+    expect(inside).toEqual([[4, 1, 1, 1, 2, 2], [2, 2, 0x11, 0x22, 0x33, 0x44]]);
+    const drawings = await Promise.all(made.getPages().map(async (page) => Buffer.from(await unpack(new Uint8Array((page.node.Contents() as PDFRawStream).contents))).toString("latin1")));
+    expect(drawings.map((one) => one.split("BI").length - 1)).toEqual([0, 1]);
+    expect(drawings[0]).toContain("0.5 0 0 0.5 0.25 0 cm");
+  });
   it("says which pages it could not cut, and takes them as pictures", async () => {
     // JPEG 2000 is not taken apart here.
     const make = () => filled(new Uint8Array(40), { Width: 32, Height: 16, Filter: "JPXDecode" });
