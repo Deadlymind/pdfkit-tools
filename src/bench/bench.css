@@ -2019,3 +2019,23 @@ html[dir="rtl"] .flips {
     letter-spacing: -0.01em;
   }
 }
+
+/* The card with the facts of a file: one column wide enough for "Erstellungsprogramm", and "Maintenant" stays whole. */
+@media (min-width: 701px) {
+  html:not([lang="en"]) .card-row {
+    grid-template-columns: 9.75rem minmax(0, 1fr);
+  }
+}
+html:not([lang="en"]) .card-row > label {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+html:not([lang="en"]) .card-date > span {
+  min-width: 0;
+}
+html:not([lang="en"]) .card-date > button {
+  flex: none;
+  min-width: min-content;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
