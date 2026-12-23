@@ -557,7 +557,32 @@ input[type="range"]:disabled {
   inline-size: 20px;
   block-size: 20px;
   margin: 1px 0 0;
-  accent-color: var(--blue);
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--edge);
+  border-radius: 4px;
+  background: var(--field);
+  cursor: pointer;
+}
+.check input:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+.check input:checked {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.check input:checked::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 12px;
+  background: var(--on-blue);
+  clip-path: polygon(13% 45%, 0 60%, 38% 98%, 100% 22%, 86% 9%, 37% 68%);
+}
+@media (forced-colors: active) {
+  .check input {
+    appearance: auto;
+  }
 }
 .check label {
   font-size: 15.5px;

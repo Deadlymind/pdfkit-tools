@@ -70,7 +70,7 @@ export default function TextOf({ desk, paper }: BodyProps) {
       page={wide}
       options={
         <>
-          <Group title="Put right">
+          <Group title="Tidy the text">
             <Check label="Join the lines of a paragraph" checked={paragraphs} onChange={(next) => set({ paragraphs: next })} />
             <Check label="Join words divided at the end of a line" checked={hyphens} disabled={!paragraphs} onChange={(next) => set({ hyphens: next })} />
             <Check label="Leave out repeated headers and page numbers" checked={heads} hint="Only lines that come back at the top or at the foot of many pages." onChange={(next) => set({ heads: next })} />

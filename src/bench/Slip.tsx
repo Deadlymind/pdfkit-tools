@@ -70,10 +70,11 @@ export function Slip({ tool, before, after, result, name, suggested, onName, end
   const packed = (files: Made): Blob => pack?.(files) ?? new Blob([new Uint8Array(files.files[0].bytes)], { type });
 
   const download = async () => {
-    if (blocked || waiting || twice("save")) return;
+    if (blocked || waiting) return;
     setWaiting(true);
     try {
       const files = await result.get();
+      if (twice(files, full)) return;
       save(packed(files), full);
       setSaved({ of: files, at: new Date().toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) });
     } catch (error) {

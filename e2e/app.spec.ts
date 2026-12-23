@@ -129,20 +129,27 @@ test.describe("the desk", () => {
     await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf"]);
     expect(await pages((await saved(page)).bytes)).toHaveLength(5);
 
-    // Two more, after the list has got an own life: nobody's files are mixed without a question.
+    // Two more. Nobody has done anything to the list before, so it makes room for them.
     await page.locator(".brand").click();
-    await put(page, [pdfOf("third.pdf", await plain(1)), pdfOf("fourth.pdf", await plain(1))]);
-    await expect(merge).toContainText("Puts your 2 files together");
+    await put(page, [pdfOf("third.pdf", await plain(4)), pdfOf("fourth.pdf", await plain(1))]);
+    await expect(page.locator(".mat li.lying")).toHaveCount(4);
     await merge.getByRole("link").click();
-    await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf"]);
-    await expect(page.locator(".left-over")).toContainText("2 files lie on the desk, but not in this list.");
-    await page.getByRole("button", { name: "Start a new list" }).click();
     await expect(page.locator(".bundle h2")).toHaveText(["third.pdf", "fourth.pdf"]);
+    // And two more, after somebody has worked on the list: files are not mixed without a question.
+    await page.locator(".bundle").first().getByLabel("Pages").fill("2");
+    await page.locator(".brand").click();
+    await put(page, [pdfOf("fifth.pdf", await plain(5)), pdfOf("sixth.pdf", await plain(1))]);
+    await expect(page.locator(".mat li.lying")).toHaveCount(5);
+    await merge.getByRole("link").click();
+    await expect(page.locator(".left-over")).toContainText("2 files lie on the desk, but not in this list.");
+    await expect(page.locator(".bundle h2")).toHaveText(["third.pdf", "fourth.pdf"]);
+    await page.getByRole("button", { name: "Start a new list" }).click();
+    await expect(page.locator(".bundle h2")).toHaveText(["fifth.pdf", "sixth.pdf"]);
     await undo(page).click();
     await page.getByRole("button", { name: "Add them" }).click();
-    await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf", "third.pdf", "fourth.pdf"]);
+    await expect(page.locator(".bundle h2")).toHaveText(["third.pdf", "fourth.pdf", "fifth.pdf", "sixth.pdf"]);
     // What somebody takes out is not offered again.
-    await page.getByRole("button", { name: "Remove fourth.pdf" }).click();
+    await page.getByRole("button", { name: "Remove sixth.pdf" }).click();
     await expect(page.locator(".bundle")).toHaveCount(3);
     await expect(page.locator(".left-over")).toHaveCount(0);
   });
@@ -759,6 +766,8 @@ test.describe("work goes on", () => {
   test("two tabs with different files leave each other's alone", async ({ page, context }) => {
     const other = await context.newPage();
     for (const one of [page, other]) await open(one, "/rotate-pdf/");
+    // What changes in the first second counts as done by the page itself, and nobody is that fast.
+    await page.waitForTimeout(1500);
     await put(page, [pdfOf("folds.pdf", await plain(2))]);
     await put(other, [pdfOf("letters.pdf", await plain(3))]);
     // Files are put away a moment after a tool closes.

@@ -103,6 +103,7 @@
   font-size: clamp(33px, 4.6vw, 58px);
   font-weight: 800;
   letter-spacing: -0.04em;
+  word-spacing: 0.1em;
 }
 .plain header p {
   margin-block-start: 12px;

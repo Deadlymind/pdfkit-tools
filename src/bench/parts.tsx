@@ -30,13 +30,13 @@ export function usePdfIntake(): Intake {
   return useIntake({ accept: pdfs, multiple: true, dropText: t("Drop a PDF file here"), onFiles: (files) => void layDown(files) });
 }
 
-/** Tells the second half of a double click, which would save the same file again. `what` names the button. */
-export function useTwice(): (what: string) => boolean {
-  const last = useRef({ what: "", at: Number.NEGATIVE_INFINITY });
-  return useCallback((what) => {
+/** Tells the second half of a double click: the same things once more, right after the first time. */
+export function useTwice(): (...what: readonly unknown[]) => boolean {
+  const last = useRef<{ what: readonly unknown[]; at: number }>({ what: [], at: Number.NEGATIVE_INFINITY });
+  return useCallback((...what) => {
     const before = last.current;
     last.current = { what, at: performance.now() };
-    return before.what === what && last.current.at - before.at < 600;
+    return what.length === before.what.length && what.every((one, index) => one === before.what[index]) && last.current.at - before.at < 600;
   }, []);
 }
 

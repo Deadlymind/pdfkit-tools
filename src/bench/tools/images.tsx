@@ -80,7 +80,7 @@ export default function Images({ desk, paper }: BodyProps) {
   ]);
   const twice = useTwice();
   const saveOne = async (page: number) => {
-    if (one !== null || twice(String(page))) return;
+    if (one !== null || twice(page, kind, dpi, quality)) return;
     setOne(page);
     try {
       const at = result.made ? picked.indexOf(page) : -1;

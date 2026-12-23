@@ -157,12 +157,18 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 750;
+  /* What the letters lose the space between two words gets back. */
   letter-spacing: -0.025em;
+  word-spacing: 0.06em;
   line-height: 1.08;
   text-wrap: balance;
 }
 p {
   text-wrap: pretty;
+}
+::placeholder {
+  color: color-mix(in srgb, var(--soft) 82%, var(--field));
+  opacity: 1;
 }
 :focus-visible {
   outline: 3px solid var(--blue);

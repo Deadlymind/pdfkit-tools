@@ -54,7 +54,7 @@ export default function Split({ desk, paper }: BodyProps) {
 
   const twice = useTwice();
   const saveOne = async (index: number) => {
-    if (single !== null || twice(String(index))) return;
+    if (single !== null || twice(partName(index))) return;
     setSingle(index);
     try {
       const { files } = await result.get();
