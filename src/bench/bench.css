@@ -347,6 +347,10 @@
   cursor: grabbing !important;
   user-select: none !important;
 }
+/* A message would lie on the label that says where the page goes. */
+:root[data-dragging] .k-toasts {
+  opacity: 0;
+}
 
 /* The drawer with the settings */
 .drawer {

@@ -28,7 +28,8 @@ test("a file and what was done to it outlive a look at the classic design", asyn
   await press(page, "new");
   await expect(page).toHaveURL(/\/rotate-pdf\/$/);
   await expect(page.locator('input[type="file"]').first()).toBeAttached();
-  expect(await stored(page)).toEqual({});
+  // The classic design adds nothing. The mark is the one of the new design, so that it does not show its sample first.
+  expect(await stored(page)).toEqual({ "local pdfkit.desk": "own" });
   await press(page, "classic");
   await expect(fileName(page)).toHaveText("harbour.pdf");
   await expect(page.getByRole("button", { name: "Page 2, turned by 90°" })).toBeVisible();

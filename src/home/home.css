@@ -467,6 +467,12 @@
 .staying-state {
   font-weight: 650;
 }
+.staying-state:empty {
+  display: none;
+}
+.staying .btn {
+  justify-self: start;
+}
 
 @media (max-width: 1180px) {
   .desk-field {

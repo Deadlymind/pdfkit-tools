@@ -30,7 +30,7 @@ A desk for PDF files. Put a PDF on it, and its pages spread out as real pages: t
 
 - A finished file goes on in the next tool without being saved in between, and the new file is shown with its real size before it is downloaded.
 - Undo and redo, also for sorting. The files on the desk and the settings of each tool are kept in this browser, and the privacy page has a button that clears them.
-- 20 languages, light and dark, phone and desktop, and it works offline once it has been opened.
+- 20 languages, light and dark, phone and desktop, and it works offline once a tool has been opened, or the tools have been saved on the home page.
 - Files can be handed to and taken from other [Loadout](https://loadout.deadlymind.com) apps, on the device.
 
 **What they do not do**

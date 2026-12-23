@@ -18,7 +18,8 @@ const sections: { title: string; body: string[]; note?: boolean }[] = [
     title: "What stays in this browser",
     body: [
       "So that closing the tab loses nothing, this browser keeps the PDF on the desk, the last files you opened or made, the pictures you added and the settings of each tool. With more than twelve files, or more than 300 MB, the ones you have not used for the longest time go. Files that you opened together stay together, and a tool keeps the files in its list.",
-      "It also keeps your language and your theme. Only this browser on this device can read any of it. It stays until you clear it here, or delete the site data in the settings of your browser.",
+      "It also keeps your language, your theme and a copy of the tools, so that they open without a connection. Only this browser on this device can read any of it.",
+      "“Clear saved work” removes your files and the settings of the tools. The rest goes when you delete the site data in the settings of your browser.",
       "A password that you type to open a PDF is only used while the page is open. It is not stored.",
     ],
   },

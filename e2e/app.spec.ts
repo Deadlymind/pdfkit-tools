@@ -833,6 +833,30 @@ test.describe("work goes on", () => {
     await context.close();
   });
 
+  test("the home page saves the tools for later when somebody asks for it", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({ baseURL, serviceWorkers: "allow", viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+    const page = await context.newPage();
+    await open(page, "/");
+    const state = page.locator(".staying-state");
+    await page.getByRole("button", { name: "Save the tools on this device" }).click();
+    await expect(state).toHaveText("The tools are saved on this device. You can go offline now.", { timeout: 60_000 });
+    await context.setOffline(true);
+    await open(page, "/crop-pdf/");
+    await put(page, [pdfOf("folds.pdf", await plain(2))]);
+    await expect(fileName(page)).toHaveText("folds.pdf");
+    await page.getByRole("button", { name: "Find white margins" }).click();
+    expect(await wordsIn((await saved(page)).bytes)).toEqual(["Sheet 1", "Sheet 2"]);
+    await context.close();
+  });
+
+  test("a browser that saves nothing for later is not promised anything", async ({ page }) => {
+    await open(page, "/");
+    await page.getByRole("button", { name: "Save the tools on this device" }).click();
+    await expect(page.locator(".staying-state")).toHaveText("The tools are being saved on this device…");
+    await expect(page.locator(".staying-state")).toHaveText("This browser does not save the tools for later. They need a connection to open.", { timeout: 30_000 });
+  });
+
   test("everything works with the keyboard alone", async ({ page }) => {
     await open(page, "/organize-pdf/");
     const active = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
