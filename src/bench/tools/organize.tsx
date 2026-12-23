@@ -50,11 +50,16 @@ export default function Organize({ desk, paper }: BodyProps) {
   const words = (() => {
     const { drag } = sort;
     if (!drag) return "";
-    if (drag.to === placeAmong(keys, drag.keys) && isTogether(keys, drag.keys)) return plural(drag.keys.length, "Page {page} stays where it is", "{count} pages stay where they are", { page: Number(drag.keys[0]) + 1 });
+    // One page has its number, more are counted. In Russian 21 is counted like 1, so only here it is decided which.
+    const count = drag.keys.length;
+    const page = Number(drag.keys[0]) + 1;
+    if (drag.to === placeAmong(keys, drag.keys) && isTogether(keys, drag.keys)) return count === 1 ? t("Page {page} stays where it is", { page }) : plural(count, "{count} pages stay where they are", "{count} pages stay where they are");
     const rest = keys.filter((key) => !drag.keys.includes(key));
     const before = rest[drag.to - 1];
-    if (before === undefined) return plural(drag.keys.length, "Page {page} goes to the front", "{count} pages go to the front", { page: Number(drag.keys[0]) + 1 });
-    return plural(drag.keys.length, "Page {page} goes after page {before}", "{count} pages go after page {before}", { page: Number(drag.keys[0]) + 1, before: Number(before) + 1 });
+    if (before === undefined) return count === 1 ? t("Page {page} goes to the front", { page }) : plural(count, "{count} pages go to the front", "{count} pages go to the front");
+    return count === 1
+      ? t("Page {page} goes after page {before}", { page, before: Number(before) + 1 })
+      : plural(count, "{count} pages go after page {before}", "{count} pages go after page {before}", { before: Number(before) + 1 });
   })();
 
   return (

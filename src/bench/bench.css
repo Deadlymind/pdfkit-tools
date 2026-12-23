@@ -1992,3 +1992,13 @@ html[dir="rtl"] .flips {
     font-size: 16px;
   }
 }
+/* "PDF herunterladen" needs more room than "Download PDF". */
+@media (max-width: 389px) {
+  html:not([lang="en"]) .drawer:not([data-open]) :is(.drawer-button, .slip-save) {
+    gap: 7px;
+    padding-inline: 11px;
+    font-size: 16px;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+}
