@@ -1,0 +1,3 @@
+# Things that the check "Words" may find, because they are right as they are.
+# The pages on the desk of the home page lie in a pile for some tools, each one a little over the next.
+^new / .*“[^”]*\d: .*” lies under 
