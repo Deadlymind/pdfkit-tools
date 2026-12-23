@@ -1,5 +1,4 @@
 // Runs the engine beside the page, so that nothing on the page ever stops. It gets each file once and keeps it.
-import type { Window } from "./cut";
 import { type Job, type Made, run } from "./jobs";
 import { type Say, troubleOf } from "./say";
 import type { Picture } from "./stamp";
@@ -26,24 +25,6 @@ async function repaint({ bytes }: Picture): Promise<Uint8Array> {
   picture.close();
   return bytesOf(await sheet.convertToBlob({ type: "image/png" }));
 }
-async function cutPhoto(jpeg: Uint8Array, { left, top, width, height }: Window): Promise<Uint8Array | undefined> {
-  // Four colours are for printing. Painting them on a screen would change them.
-  if (coloursOf(jpeg) === 4) return undefined;
-  // As stored: no turning and no other colours, because the PDF does neither.
-  const picture = await createImageBitmap(new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }), { imageOrientation: "none", colorSpaceConversion: "none" } as ImageBitmapOptions);
-  const { sheet, brush } = canvas(width, height);
-  brush.drawImage(picture, -left, -top);
-  picture.close();
-  return bytesOf(await sheet.convertToBlob({ type: "image/jpeg", quality: 0.94 }));
-}
-/** How many colours a JPEG is made of. */
-function coloursOf(jpeg: Uint8Array): number {
-  for (let at = 2; at + 9 < jpeg.length && jpeg[at] === 0xff; at += 2 + (jpeg[at + 2] << 8) + jpeg[at + 3]) {
-    const mark = jpeg[at + 1];
-    if (mark >= 0xc0 && mark <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mark)) return jpeg[at + 9];
-  }
-  return 0;
-}
 
 self.onmessage = async ({ data }: MessageEvent<Order>) => {
   if ("file" in data) return void files.set(data.file, data.bytes);
@@ -57,7 +38,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
         if (!bytes) throw new Error(`The file ${id} never came.`);
         return bytes;
       },
-      ...(typeof OffscreenCanvas === "function" ? { repaint, cutPhoto } : {}),
+      ...(typeof OffscreenCanvas === "function" ? { repaint } : {}),
       tell: (done) => {
         if (done < last + 0.02) return;
         last = done;

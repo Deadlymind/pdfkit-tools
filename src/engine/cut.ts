@@ -3,16 +3,17 @@
 // the edge stays whole. What cannot be judged is reported, so that the page can be handled in another way.
 import { PDFArray, type PDFContext, PDFDict, PDFName, PDFNumber, type PDFObject, PDFRawStream, PDFRef, PDFStream } from "pdf-lib";
 import { hexOf, isName, nameText, numbersIn, Pen, short, type Step, steps, type Token } from "./drawing";
-import { after, type Box, inverse, type Matrix, moved } from "./frame";
+import { cutRows, fax, unfax } from "./fax";
+import { after, type Box, inverse, type Matrix, moved, type Window } from "./frame";
 import { type Face, faceOf } from "./glyphs";
-import { itemsOf, key, listAt, nameAt, numberAt, numbersOf, streamAt, unpacked } from "./low";
+import { cutJpeg, headOf } from "./jpeg";
+import { itemsOf, key, listAt, nameAt, numberAt, numbersOf, packedIn, streamAt, unpacked } from "./low";
 import { filtered, pack, plain } from "./png";
 
 type Point = { x: number; y: number };
 type Quad = [Point, Point, Point, Point];
-export type Window = { left: number; top: number; width: number; height: number };
-/** Cuts a photo. Only a browser can do that. */
-export type CutPhoto = (jpeg: Uint8Array, window: Window) => Promise<Uint8Array | undefined>;
+/** A part of a picture, in shares of its width and height. */
+type Share = { left: number; right: number; high: number; low: number };
 
 const same: Matrix = [1, 0, 0, 1, 0, 0];
 const quad = (matrix: Matrix, left: number, low: number, right: number, high: number): Quad => [moved(matrix, left, low), moved(matrix, right, low), moved(matrix, right, high), moved(matrix, left, high)];
@@ -43,6 +44,26 @@ const step = (shares: readonly [number, number][]): number => {
   return part / whole;
 };
 
+/** Gives the pixels that nobody asked for the colour of the nearest one that stays. */
+function fillSpare(pixels: Uint8Array, line: number, dot: number, { width, height, spare }: Window): void {
+  const [first, last, end] = [spare.left, width - spare.right - 1, height - spare.bottom];
+  if (spare.left || spare.right)
+    for (let row = spare.top; row < end; row += 1) {
+      const start = row * line * 8;
+      const repeat = (from: number, to: number) => {
+        for (let bit = 0; bit < dot; bit += 1) {
+          const [a, b] = [start + from * dot + bit, start + to * dot + bit];
+          if ((pixels[a >> 3] << (a & 7)) & 128) pixels[b >> 3] |= 128 >> (b & 7);
+          else pixels[b >> 3] &= ~(128 >> (b & 7));
+        }
+      };
+      for (let x = 0; x < first; x += 1) repeat(first, x);
+      for (let x = last + 1; x < width; x += 1) repeat(last, x);
+    }
+  for (let row = 0; row < spare.top; row += 1) pixels.copyWithin(row * line, spare.top * line, (spare.top + 1) * line);
+  for (let row = end; row < height; row += 1) pixels.copyWithin(row * line, (end - 1) * line, end * line);
+}
+
 type State = { ctm: Matrix; font?: PDFDict; size: number; letter: number; word: number; wide: number; leading: number; rise: number; line: number };
 type Lists = Map<string, PDFDict>;
 const kinds = ["Font", "XObject", "ExtGState", "ColorSpace", "Pattern", "Shading", "Properties"];
@@ -55,7 +76,6 @@ export class Cutter {
   constructor(
     private readonly context: PDFContext,
     private readonly frame: Box,
-    private readonly cutPhoto?: CutPhoto,
   ) {}
 
   private face(font: PDFDict | undefined): Face | undefined {
@@ -449,31 +469,36 @@ export class Cutter {
   }
 
   /** A picture without the rows and columns outside, and which part of the old one it is. */
-  private async window(stream: PDFStream, { left, right, high, low }: { left: number; right: number; high: number; low: number }): Promise<{ ref: PDFRef; part: { left: number; right: number; high: number; low: number } } | undefined> {
+  private async window(stream: PDFStream, wanted: Share): Promise<{ ref: PDFRef; part: Share } | undefined> {
     const { dict } = stream;
     const veils = ["SMask", "Mask"].flatMap((name) => {
       const veil = streamAt(dict, name);
       return veil ? [{ name, veil }] : [];
     });
     // Picture and mask may have different sizes. Both are cut at a line that falls between two pixels in either, and
-    // rows of small pixels can only begin at a whole byte.
-    const all = [dict, ...veils.map(({ veil }) => veil.dict)].map((one) => {
-      const dot = one.lookup(key("ImageMask"))?.toString() === "true" ? 1 : (numberAt(one, "BitsPerComponent") ?? 8) * (this.coloursOf(one.lookup(key("ColorSpace"))) ?? 1);
-      return { width: numberAt(one, "Width") ?? 0, height: numberAt(one, "Height") ?? 0, first: dot < 8 ? 8 / divisor(8, dot) : 1 };
+    // where each of them can begin: a JPEG with a group of blocks, rows of small pixels with a whole byte.
+    const all = [stream, ...veils.map(({ veil }) => veil)].map((one) => {
+      const packed = packedIn(one);
+      const head = packed?.way === "DCTDecode" ? headOf(packed.bytes) : undefined;
+      const dot = one.dict.lookup(key("ImageMask"))?.toString() === "true" ? 1 : (numberAt(one.dict, "BitsPerComponent") ?? 8) * (this.coloursOf(one.dict.lookup(key("ColorSpace"))) ?? 1);
+      const bytes = dot < 8 && packed?.way !== "CCITTFaxDecode" ? 8 / divisor(8, dot) : 1;
+      return { width: numberAt(one.dict, "Width") ?? 0, height: numberAt(one.dict, "Height") ?? 0, across: head?.across ?? bytes, down: head?.down ?? 1 };
     });
     if (all.some(({ width, height }) => !width || !height)) return undefined;
-    const first = step(all.map(({ width, first: pixels }) => [pixels, width]));
-    const across = step(all.map(({ width }) => [1, width]));
-    const down = step(all.map(({ height }) => [1, height]));
-    const part = { left: Math.floor(left / first + 1e-6) * first, right: Math.min(1, Math.ceil(right / across - 1e-6) * across), high: Math.floor(high / down + 1e-6) * down, low: Math.min(1, Math.ceil(low / down - 1e-6) * down) };
-    // When their sizes have little in common, too much of the picture would stay.
-    if (Math.max(left - part.left, part.right - right) * all[0].width > 16 || Math.max(high - part.high, part.low - low) * all[0].height > 16) return undefined;
-    const id = `${this.context.getObjectRef(stream)?.toString() ?? Math.random()} ${Object.values(part).join(" ")}`;
+    const before = (share: number, each: number) => Math.floor(share / each + 1e-6) * each;
+    const behind = (share: number, each: number) => Math.min(1, Math.ceil(share / each - 1e-6) * each);
+    const part = {
+      left: before(wanted.left, step(all.map(({ width, across }) => [across, width]))),
+      right: behind(wanted.right, step(all.map(({ width }) => [1, width]))),
+      high: before(wanted.high, step(all.map(({ height, down }) => [down, height]))),
+      low: behind(wanted.low, step(all.map(({ height }) => [1, height]))),
+    };
+    const id = `${this.context.getObjectRef(stream)?.toString() ?? Math.random()} ${[part, wanted].flatMap((one) => Object.values(one)).join(" ")}`;
     if (!this.photos.has(id)) {
-      const made = await this.cutPixels(stream, part);
+      const made = await this.cutPixels(stream, part, wanted);
       let ok = Boolean(made);
       for (const { name, veil } of veils) {
-        const mask = made ? await this.cutPixels(veil, part) : undefined;
+        const mask = made ? await this.cutPixels(veil, part, wanted) : undefined;
         if (made && mask) made.dict.set(key(name), this.context.register(mask));
         else ok = false;
       }
@@ -483,23 +508,41 @@ export class Cutter {
     return ref ? { ref, part } : undefined;
   }
 
-  private async cutPixels(stream: PDFStream, part: { left: number; right: number; high: number; low: number }): Promise<PDFRawStream | undefined> {
+  private async cutPixels(stream: PDFStream, part: Share, wanted: Share): Promise<PDFRawStream | undefined> {
     const { dict } = stream;
     const [width, height] = [numberAt(dict, "Width") ?? 0, numberAt(dict, "Height") ?? 0];
-    const window: Window = { left: Math.round(part.left * width), top: Math.round(part.high * height), width: Math.round((part.right - part.left) * width), height: Math.round((part.low - part.high) * height) };
+    const [left, right, top, bottom] = [part.left * width, part.right * width, part.high * height, part.low * height].map(Math.round);
+    const extra = (points: number) => Math.max(0, Math.floor(points + 1e-6));
+    const window: Window = {
+      left,
+      top,
+      width: right - left,
+      height: bottom - top,
+      spare: { left: extra(wanted.left * width - left), right: extra(right - wanted.right * width), top: extra(wanted.high * height - top), bottom: extra(bottom - wanted.low * height) },
+    };
     if (window.width < 1 || window.height < 1) return undefined;
     const made = PDFDict.withContext(this.context);
     for (const [entry, value] of dict.entries()) if (!["Filter", "DecodeParms", "Length", "Metadata", "PieceInfo", "Alternates", "OPI", "SMask", "Name", "StructParent"].includes(entry.decodeText()) && !(entry.decodeText() === "Mask" && !(this.lookup(value) instanceof PDFArray))) made.set(entry, value);
     made.set(key("Width"), PDFNumber.of(window.width));
     made.set(key("Height"), PDFNumber.of(window.height));
 
-    const filter = dict.lookup(key("Filter"));
-    const filters = filter instanceof PDFArray ? itemsOf(filter).map((one) => (one instanceof PDFName ? one.decodeText() : "")) : filter instanceof PDFName ? [filter.decodeText()] : [];
-    if (filters.length === 1 && filters[0] === "DCTDecode" && stream instanceof PDFRawStream) {
-      const photo = await this.cutPhoto?.(stream.contents, window);
+    // Photos and faxes stay what they are, so they keep their quality and stay small.
+    const { way, bytes, look } = packedIn(stream) ?? {};
+    if (way === "DCTDecode" && bytes) {
+      const head = headOf(bytes);
+      const photo = head?.width === width && head.height === height ? cutJpeg(bytes, window) : undefined;
       if (!photo) return undefined;
       made.set(key("Filter"), key("DCTDecode"));
+      if (look) made.set(key("DecodeParms"), look);
       return PDFRawStream.of(made, photo);
+    }
+    if (way === "CCITTFaxDecode" && bytes) {
+      const says = (name: string) => look?.lookup(key(name))?.toString() === "true";
+      const lines = (numberAt(look, "Columns") ?? 1728) === width ? unfax(bytes, { columns: width, rows: height, k: numberAt(look, "K") ?? 0, aligned: says("EncodedByteAlign") }) : undefined;
+      if (!lines) return undefined;
+      made.set(key("Filter"), key("CCITTFaxDecode"));
+      made.set(key("DecodeParms"), this.context.obj({ K: -1, Columns: window.width, Rows: window.height, BlackIs1: says("BlackIs1") }));
+      return PDFRawStream.of(made, fax(cutRows(lines, window), window.width));
     }
 
     const masks = dict.lookup(key("ImageMask"))?.toString() === "true";
@@ -526,6 +569,7 @@ export class Cutter {
     const cut = new Uint8Array(own * window.height);
     const from = (window.left * dot) / 8;
     for (let one = 0; one < window.height; one += 1) cut.set(pixels.subarray((window.top + one) * line + from, (window.top + one) * line + from + own), one * own);
+    fillSpare(cut, own, dot, window);
     // Unused bits at the end of a row would still hold what stood there.
     const spare = own * 8 - window.width * dot;
     if (spare) for (let one = own - 1; one < cut.length; one += own) cut[one] &= 255 << spare;

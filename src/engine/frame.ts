@@ -5,6 +5,8 @@
 /** A size in points, as shown. */
 export type Size = { width: number; height: number };
 export type Box = { x: number; y: number; width: number; height: number };
+/** A part of a picture, in its own points from the upper left corner. `spare` counts the rows and columns on each side of it that nobody asked for: they are only there because a picture cannot begin or end anywhere. */
+export type Window = { left: number; top: number; width: number; height: number; spare: { left: number; right: number; top: number; bottom: number } };
 export type Turn = 0 | 90 | 180 | 270;
 export type Frame = Size & {
   /** The visible part of the page in the coordinates of the file. */

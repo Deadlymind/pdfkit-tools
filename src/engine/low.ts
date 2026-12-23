@@ -53,6 +53,24 @@ export function unpacked(stream: PDFStream | undefined): Uint8Array | undefined 
   return undefined;
 }
 
+/** A stream that is still packed in its last way, such as a photo in a JPEG: how it is packed, and what is said about that. */
+export function packedIn(stream: PDFStream | undefined): { way?: string; bytes: Uint8Array; look?: PDFDict } | undefined {
+  if (!(stream instanceof PDFRawStream)) return undefined;
+  const { dict, contents } = stream;
+  const [filter, told] = [at(dict, "Filter"), at(dict, "DecodeParms")];
+  const ways = filter instanceof PDFArray ? itemsOf(filter) : filter ? [filter] : [];
+  const looks = told instanceof PDFArray ? itemsOf(told) : [told];
+  const [way, look] = [ways.at(-1), looks[ways.length - 1]];
+  let bytes: Uint8Array | undefined = contents;
+  if (ways.length > 1) {
+    const outer = dict.context.obj({});
+    outer.set(key("Filter"), dict.context.obj(ways.slice(0, -1).map((one) => one ?? null)));
+    if (told) outer.set(key("DecodeParms"), dict.context.obj(ways.slice(0, -1).map((_, index) => looks[index] ?? null)));
+    bytes = unpacked(PDFRawStream.of(outer, contents));
+  }
+  return bytes && { way: way instanceof PDFName ? way.decodeText() : undefined, bytes, look: look instanceof PDFDict ? look : undefined };
+}
+
 /** All drawing instructions of a page as one piece. Undefined when a part of them cannot be read. */
 export function drawingOf(contents: PDFObject | undefined): Uint8Array | undefined {
   const parts = contents instanceof PDFArray ? itemsOf(contents) : [contents];

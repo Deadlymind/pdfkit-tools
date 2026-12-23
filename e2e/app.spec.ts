@@ -21,6 +21,8 @@ const tool = (page: Page, slug: string) => page.locator(`.fitting [data-tool="${
 const undo = (page: Page) => page.locator(".bench-bar").getByRole("button", { name: "Undo", exact: true });
 const redo = (page: Page) => page.locator(".bench-bar").getByRole("button", { name: "Redo", exact: true });
 const pages = (bytes: Uint8Array) => PDFDocument.load(bytes, { updateMetadata: false }).then((doc) => doc.getPages());
+const picturesIn = async (bytes: Uint8Array) =>
+  (await PDFDocument.load(bytes)).context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && one.dict.get(PDFName.of("Subtype")) === PDFName.of("Image") ? [one] : []));
 
 /** Everything that this browser has stored for the site. */
 const keptOnDevice = (page: Page) =>
@@ -173,6 +175,15 @@ test.describe("the desk", () => {
     await expect(page.locator(".nothing")).toContainText("No tool fits “zebra”");
     await search.press("Escape");
     await expect(page.locator(".index a")).toHaveCount(15);
+  });
+
+  test("finds it in a Turkish browser, too, where a capital i has a dot", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, locale: "tr-TR", serviceWorkers: "block" });
+    const page = await context.newPage();
+    await open(page, "/");
+    await page.locator(".search input").fill("IMAGE");
+    await expect(page.locator(".index a")).toHaveCount(3);
+    await context.close();
   });
 
   test("works out the sheets of a booklet with the function that makes them", async ({ page }) => {
@@ -506,8 +517,7 @@ test.describe("each tool gives back the right file", () => {
     expect(all).toContain("Stays");
     expect(all).not.toContain("Secret");
     // The photo reached over the edge. What was red and blue lay outside, and no picture in the file shows it any more.
-    const doc = await PDFDocument.load(bytes);
-    const pictures = doc.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && one.dict.get(PDFName.of("Subtype")) === PDFName.of("Image") ? [one] : []));
+    const pictures = await picturesIn(bytes);
     expect(pictures.length).toBeGreaterThan(0);
     for (const picture of pictures) {
       if (String(picture.dict.get(PDFName.of("Filter"))) !== "/DCTDecode") continue;
@@ -517,6 +527,51 @@ test.describe("each tool gives back the right file", () => {
     await page.getByLabel("Only hide it").check();
     await expect(page.getByText("The part outside stays in the file, and anybody can bring it back.")).toBeVisible();
     expect(await insides((await saved(page)).bytes)).toContain("Secret");
+  });
+
+  test("a photo that crosses the edge keeps every point, and only loses weight", async ({ page }) => {
+    await open(page, "/crop-pdf/");
+    const jpeg = await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(480, 320);
+      const brush = canvas.getContext("2d");
+      if (!brush) throw new Error("No canvas");
+      for (let one = 0; one < 900; one += 1) {
+        brush.fillStyle = `hsl(${(one * 47) % 360} 70% ${20 + ((one * 13) % 60)}%)`;
+        brush.fillRect((one * 71) % 480, (one * 29) % 320, 40, 24);
+      }
+      const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 })).arrayBuffer());
+      return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+    });
+    const doc = await PDFDocument.create();
+    doc.addPage([480, 320]).drawImage(await doc.embedJpg(jpeg), { x: 0, y: 0, width: 480, height: 320 });
+    await put(page, [pdfOf("photo.pdf", await doc.save())]);
+    await expect(fileName(page)).toHaveText("photo.pdf");
+    // 113.4 and 85 points. The photo can begin at 112 and 80, where a group of 16 by 16 points does.
+    await page.getByRole("spinbutton", { name: "Left", exact: true }).fill("40");
+    await page.getByRole("spinbutton", { name: "Top", exact: true }).fill("30");
+    const [cut, ...others] = await picturesIn((await saved(page)).bytes);
+    expect(others).toEqual([]);
+    expect(cut.contents.length).toBeLessThan(Buffer.from(jpeg, "base64").length * 0.7);
+    // Away from the edge, where points inside and outside were mixed, both photos are the same for the browser.
+    const seen = await page.evaluate(
+      async (photos) => {
+        const [before, after] = await Promise.all(
+          photos.map(async (photo) => {
+            const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(photo), (letter) => letter.charCodeAt(0))], { type: "image/jpeg" }));
+            const brush = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
+            if (!brush) throw new Error("No canvas");
+            brush.drawImage(picture, 0, 0);
+            return { width: picture.width, height: picture.height, data: brush.getImageData(0, 0, picture.width, picture.height).data };
+          }),
+        );
+        let other = 0;
+        for (let y = 20; y < after.height; y += 1)
+          for (let x = 20; x < after.width; x += 1) for (let c = 0; c < 3; c += 1) if (after.data[(y * after.width + x) * 4 + c] !== before.data[((y + 80) * before.width + x + 112) * 4 + c]) other += 1;
+        return { size: [after.width, after.height], other };
+      },
+      [jpeg, Buffer.from(cut.contents).toString("base64")],
+    );
+    expect(seen).toEqual({ size: [368, 240], other: 0 });
   });
 
   test("white margins are found and measured", async ({ page }) => {

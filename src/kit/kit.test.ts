@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isTranslated, plural, setDictionary, t } from "../i18n";
+import { isTranslated, plural, setDictionary, t, wordFor } from "../i18n";
 import { answers, appOf, apps, besidesOf, groups, kindsOf, originOf, takersOf } from "./apps";
 import { fromClassic, markOf } from "./classic";
 import { everyKey } from "./commands";
@@ -660,7 +660,8 @@ describe("a translation that looks like an English text of the app", () => {
 
   it("is not translated once more", () => {
     setDictionary("de", { Payment: "Rate", Rate: "Zins", "{count} payment": "{count} Rate", "{count} payments": "{count} Raten", Raten: "Zinsen", Off: "Aus" });
-    // Nobody has asked for it yet, so the page may still find the English word.
+    // Nobody has asked for it yet, so the page may still find the English word. The page's own asking does not count.
+    expect(wordFor("Payment")).toBe("Rate");
     expect(isTranslated("Rate")).toBe(false);
     expect(t("Payment")).toBe("Rate");
     expect(isTranslated("Rate")).toBe(true);

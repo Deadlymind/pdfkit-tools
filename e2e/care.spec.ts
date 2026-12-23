@@ -9,7 +9,7 @@ import { type Page, test } from "@playwright/test";
 import { calm, covered, nameOf, overflow, report, routes, settle, sizes, torn, watch } from "./site";
 import { answer, resolveFile } from "./serve.mjs";
 
-const pages = routes().slice(0, 8);
+const pages = routes().slice(0, 12);
 /** A few words that say which element is meant. */
 const naming = `window.nameIt = (element) => {
   if (!element || element.nodeType === 3) element = element?.parentElement;
@@ -219,6 +219,37 @@ test("keeps its words in one piece in every language", async ({ page }) => {
 });
 
 // A drawing that was as wide as the window must not hold the page open after the window has become narrower.
+// German "Rate" stands for "Payment", and "Rate" is an English text of the same page, too: "Zins". Once "Payment" read "Zins".
+// Here every translation has such a second one, so that any text that is translated twice can be seen.
+test("translates nothing twice", async ({ page }) => {
+  test.setTimeout(120_000);
+  const words: Record<string, string> = JSON.parse(readFileSync("public/locales/de.json", "utf8"));
+  const own = new Set(Object.keys(words));
+  for (const value of Object.values(words))
+    for (const part of value.split(/\|\|(?:\w+=)?/)) {
+      const text = part.replace(/\s+/g, " ").trim().replace(/^\{\w+\} | \{\w+\}$/g, "");
+      if (text && !own.has(text)) words[text] = `‼ ${text}`;
+    }
+  await page.route("**/locales/de.json*", (route) => route.fulfill({ json: words }));
+  const found = new Set<string>();
+  for (const route of pages) {
+    await page.goto(`${route}?lang=de`);
+    await settle(page, 400);
+    const seen = await page.evaluate(() => {
+      const list: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node instanceof Element) {
+          for (const { name, value } of node.attributes) if (value.includes("‼ ")) list.push(`${name} “${value.slice(0, 60)}”`);
+        } else if (node.nodeValue?.includes("‼ ")) list.push(`“${node.nodeValue.trim().slice(0, 60)}”`);
+      }
+      return list;
+    });
+    for (const one of seen) found.add(`${route}: ${one.replaceAll("‼ ", "")}`);
+  }
+  report("care-twice", [...found]);
+});
+
 test("fits the screen after a phone was turned", async ({ page }) => {
   test.setTimeout(240_000);
   const found: string[] = [];

@@ -1,3 +1,4 @@
+import { deflateSync } from "node:zlib";
 import { concatTransformationMatrix, drawObject, type PDFDict, PDFHexString, PDFRawStream, popGraphicsState, pushGraphicsState, StandardFonts } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { form, insides, PDFDocument, PDFName, photo, placesIn, turned, wordsIn } from "../../e2e/papers";
@@ -5,8 +6,10 @@ import { png } from "../../e2e/samples";
 import { crop } from "./crop";
 import { load } from "./document";
 import { steps } from "./drawing";
+import { fax, unfax } from "./fax";
 import { frameOf } from "./page-frame";
-import { dictAt, numberAt, streamAt } from "./low";
+import { headOf } from "./jpeg";
+import { dictAt, nameAt, numberAt, streamAt } from "./low";
 import { embedPng, plain as rows, unpack } from "./png";
 
 const open = (bytes: Uint8Array) => load(bytes, "file.pdf");
@@ -206,23 +209,45 @@ describe("cutting pictures", () => {
     expect([...(await unpack(new Uint8Array(stream.contents))).subarray(0, 2)]).toEqual([255, 0b11100000]);
     expect(drawing).toContain("0.11 0 0 0.2 0.24 0.5 cm");
   });
-  it("asks for help with photos, and says which pages it could not cut without", async () => {
-    const make = async () => {
-      const doc = await PDFDocument.create();
-      const image = await doc.embedJpg(new Uint8Array(photo()));
-      doc.addPage([320, 160]).drawImage(image, { x: 0, y: 0, width: 320, height: 160 });
-      doc.addPage([320, 160]).drawText("Only words");
-      return open(await doc.save());
-    };
-    const frames = [{ x: 0, y: 0, width: 100, height: 160 }, { x: 0, y: 0, width: 320, height: 100 }];
+  /** A page of 320 × 160 that is filled by one picture, and one with words only. */
+  async function filled(bytes: Uint8Array, entries: Record<string, unknown>): Promise<PDFDocument> {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([320, 160]);
+    const name = page.node.newXObject("Scan", doc.context.register(doc.context.stream(bytes, { Type: "XObject", Subtype: "Image", BitsPerComponent: 8, ColorSpace: "DeviceRGB", ...entries } as never)));
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(320, 0, 0, 160, 0, 0), drawObject(name), popGraphicsState());
+    doc.addPage([320, 160]).drawText("Only words");
+    return open(await doc.save());
+  }
+  const frames = [{ x: 0, y: 0, width: 100, height: 160 }, { x: 0, y: 0, width: 320, height: 100 }];
+  it("cuts a photo without painting it again, however it is packed", async () => {
+    const jpeg = new Uint8Array(photo(6));
+    const size = { Width: 32, Height: 16 };
+    const once = await filled(jpeg, { ...size, Filter: "DCTDecode" });
+    const twice = await filled(new Uint8Array(deflateSync(jpeg)), { ...size, Filter: ["FlateDecode", "DCTDecode"] });
+    for (const doc of [once, twice]) {
+      const { bytes, unsure } = await crop(doc, { frames });
+      expect(unsure).toEqual([]);
+      const { stream, width, height } = await pictureIn(bytes);
+      expect([width, height, nameAt(stream.dict, "Filter")]).toEqual([10, 16, "DCTDecode"]);
+      expect(headOf(stream.contents)).toMatchObject({ width: 10, height: 16, colours: 3 });
+      // The note on how the camera was held can come with a small copy of the whole photo.
+      expect(Buffer.from(stream.contents).includes("Exif")).toBe(false);
+    }
+  });
+  it("cuts a fax without painting it again", async () => {
+    const stripes = Array.from({ length: 16 }, (_, row) => [row, row + 8, 30]);
+    const doc = await filled(fax(stripes, 32), { Width: 32, Height: 16, BitsPerComponent: 1, ColorSpace: "DeviceGray", Filter: "CCITTFaxDecode", DecodeParms: { K: -1, Columns: 32, BlackIs1: true } });
+    const { bytes, unsure } = await crop(doc, { frames });
+    expect(unsure).toEqual([]);
+    const { stream, width, height } = await pictureIn(bytes);
+    expect([width, height]).toEqual([10, 16]);
+    expect(stream.dict.lookup(PDFName.of("DecodeParms"))?.toString().replace(/\s+/g, " ")).toBe("<< /K -1 /Columns 10 /Rows 16 /BlackIs1 true >>");
+    expect(unfax(stream.contents, { columns: 10, rows: 16, k: -1, aligned: false })).toEqual(stripes.map((row) => row.filter((place) => place < 10)));
+  });
+  it("says which pages it could not cut, and takes them as pictures", async () => {
+    // JPEG 2000 is not taken apart here.
+    const make = () => filled(new Uint8Array(40), { Width: 32, Height: 16, Filter: "JPXDecode" });
     expect((await crop(await make(), { frames })).unsure).toEqual([0]);
-    const asked: unknown[] = [];
-    const helped = await crop(await make(), { frames }, async (jpeg, window) => {
-      asked.push(window);
-      return jpeg;
-    });
-    expect(helped.unsure).toEqual([]);
-    expect(asked).toEqual([{ left: 0, top: 0, width: 10, height: 16 }]);
     // Painted, the page is a picture and nothing of the old drawing is left.
     const painted = await crop(await make(), { frames, painted: { 0: { name: "page.png", kind: "png", bytes: png(50, 80).buffer } } });
     expect(painted.unsure).toEqual([]);

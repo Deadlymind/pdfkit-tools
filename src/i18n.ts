@@ -15,6 +15,11 @@ export function isTranslated(text: string): boolean {
 function note(key: string): void {
   for (const text of twice.get(key) ?? []) given.add(text);
 }
+/** What the page shows for an English text of its own. Unlike t() it leaves no note: the next such text may be "Rate" itself. */
+export function wordFor(key: string): string {
+  const word = words[normalizeKey(key)];
+  return word ? variant(word, "other") : key;
+}
 export function locale(): string {
   return language;
 }

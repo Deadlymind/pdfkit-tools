@@ -8,7 +8,8 @@ import { categories, pathOf, tools } from "@/tools/list";
 import { Pictogram } from "@/tools/Pictogram";
 import { useLocale } from "@/use-locale";
 
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+/** Without accents, dots and capitals. A Turkish browser would make "ı" of "I" by itself, and "IMAGE" would not find "image". */
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("ı", "i");
 
 export function Index() {
   useLocale();

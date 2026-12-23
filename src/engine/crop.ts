@@ -2,7 +2,7 @@
 // the rest is out of sight and still in the file. Here it is taken out, unless somebody wants it to come back.
 import { PDFArray, PDFDict, type PDFDocument, PDFName } from "pdf-lib";
 import { bind } from "./copy";
-import { type CutPhoto, Cutter } from "./cut";
+import { Cutter } from "./cut";
 import { write } from "./document";
 import { short } from "./drawing";
 import { type Box, boxInFile } from "./frame";
@@ -28,7 +28,7 @@ export type Cropped = Written & {
 const smallest = 9;
 const round = (value: number) => Math.round(value * 100) / 100;
 
-export async function crop(doc: PDFDocument, { frames, hide = false, painted = {} }: CropJob, cutPhoto?: CutPhoto, tell: Tell = () => undefined): Promise<Cropped> {
+export async function crop(doc: PDFDocument, { frames, hide = false, painted = {} }: CropJob, tell: Tell = () => undefined): Promise<Cropped> {
   const { context } = doc;
   const pages = doc.getPages();
   if (!frames.some(Boolean)) throw new Trouble("Draw a frame first, or let the white margins be found.");
@@ -57,7 +57,7 @@ export async function crop(doc: PDFDocument, { frames, hide = false, painted = {
       node.set(key("Resources"), context.obj({ XObject: { Page: ref } }));
       node.set(key("Contents"), context.register(context.flateStream(`q ${[box.width, 0, 0, box.height, box.x, box.y].map(short).join(" ")} cm /Page Do Q`)));
     } else if (contents) {
-      const cutter = new Cutter(context, box, cutPhoto);
+      const cutter = new Cutter(context, box);
       const cut = await cutter.cut(contents, resources);
       if (cutter.unsure.size && !whole) unsure.push(index);
       node.set(key("Contents"), context.register(context.flateStream(cut.bytes)));

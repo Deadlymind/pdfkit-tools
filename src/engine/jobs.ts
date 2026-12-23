@@ -3,7 +3,6 @@
 import type { Sample } from "@/sample/about";
 import { makeSample } from "@/sample/make";
 import { type Chapter, chaptersOf } from "./chapters";
-import type { CutPhoto } from "./cut";
 import { crop, type CropJob } from "./crop";
 import { type Note, notesOf } from "./copy";
 import { load } from "./document";
@@ -50,11 +49,11 @@ export type Made = {
   chapters?: Chapter[];
 };
 /** What the engine needs from outside: files by their id, and a browser that can paint. */
-export type Hands = { bytes: (id: string) => Promise<Uint8Array>; repaint?: Repaint; cutPhoto?: CutPhoto; tell?: Tell };
+export type Hands = { bytes: (id: string) => Promise<Uint8Array>; repaint?: Repaint; tell?: Tell };
 
 const one = ({ bytes, pages, notes }: Written): Made => ({ files: [{ bytes, pages }], notes });
 
-export async function run(job: Job, { bytes, repaint, cutPhoto, tell = () => undefined }: Hands): Promise<Made> {
+export async function run(job: Job, { bytes, repaint, tell = () => undefined }: Hands): Promise<Made> {
   const open = async ({ file, name }: On) => load(await bytes(file), name);
   const pictureOf = async ({ id, name, kind }: PictureRef): Promise<Picture> => {
     const data = await bytes(id);
@@ -103,7 +102,7 @@ export async function run(job: Job, { bytes, repaint, cutPhoto, tell = () => und
     case "sheets":
       return one(await sheets(await open(job), job.look, tell));
     case "crop": {
-      const { unsure, ...made } = await crop(await open(job), job.look, cutPhoto, tell);
+      const { unsure, ...made } = await crop(await open(job), job.look, tell);
       return { ...one(made), unsure };
     }
   }
