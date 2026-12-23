@@ -1,6 +1,6 @@
 import { type PDFDict, type PDFPage, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { damaged, form, inherited, insides, layers, locked, oneList, PDFDocument, PDFName, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
+import { attachedTo, damaged, form, inherited, insides, layers, locked, oneList, PDFDocument, PDFName, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
 import { load } from "./document";
 import { dictAt, itemsOf, listAt, nameAt, numberAt, textAt } from "./low";
 import { merge, pick, rotate, split } from "./pages";
@@ -108,6 +108,19 @@ describe("what belongs to the pages", () => {
     const doc = await again(bytes);
     const off = itemsOf(listAt(dictAt(dictAt(doc.catalog, "OCProperties"), "D"), "OFF"));
     expect(off.map((one) => textAt(one as never, "Name"))).toEqual(["Hidden"]);
+  });
+  it("takes attached files along when all pages go, and says so when it leaves them out", async () => {
+    const doc = await PDFDocument.load(await plain(3));
+    await doc.attach(new TextEncoder().encode("Sand and salt"), "recipe.txt", { mimeType: "text/plain" });
+    const file = await doc.save();
+    const sorted = await pick(await open(file), [2, 1, 0]);
+    expect(await attachedTo(sorted.bytes)).toEqual({ "recipe.txt": "Sand and salt" });
+    expect(sorted.notes).toEqual([]);
+    const some = await pick(await open(file), [0, 1]);
+    expect(await attachedTo(some.bytes)).toEqual({});
+    expect(some.notes).toEqual(["attachments"]);
+    const both = await merge([{ doc: await open(file), pages: [1], title: "One" }, { doc: await open(await plain(1)), pages: [0], title: "Two" }]);
+    expect(await attachedTo(both.bytes)).toEqual({ "recipe.txt": "Sand and salt" });
   });
 });
 

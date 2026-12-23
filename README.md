@@ -97,6 +97,6 @@ Set `NEXT_PUBLIC_SITE_URL` when you build for another address. `out/` can be ser
 
 - The browser's memory is the limit. Up to 25 MB the new file is worked out while you change things, above that when you press the button.
 - The desk keeps the last twelve files, up to 300 MB together. Files that were opened together stay together, and a list, such as the one of Merge, keeps all of its files.
-- A digital signature becomes invalid when a file changes, and structure notes for screen readers are not carried over when pages are copied. The slip says so when a file has them.
+- A digital signature becomes invalid when a file changes, and structure notes for screen readers are not carried over when pages are copied. Attached files go along when all pages do: Extract, Delete, Split and Booklet leave them out. The slip says so when a file has them.
 - Page labels such as i, ii, iii are not carried over when pages are copied. The new file counts from 1.
 - Pages far beyond poster size are painted smaller when they become images, and the tool names them.

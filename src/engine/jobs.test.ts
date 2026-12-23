@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { damaged, form, locked, plain, turned, wordsIn } from "../../e2e/papers";
+import { damaged, form, locked, PDFDocument, PDFName, PDFNumber, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
 import { makeSample } from "@/sample/make";
 import { filesOf } from "./before";
 import { type Job, run } from "./jobs";
@@ -7,6 +7,15 @@ import { troubleOf } from "./say";
 
 const on = { file: "a", name: "map.pdf" };
 const box = { x: 0, y: 0, width: 200, height: 200 };
+/** 600 × 800 points for people. Large plans count in a unit of their own: with 2 the file says 300 × 400. */
+const plan = async (unit: 1 | 2) => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([600 / unit, 800 / unit]);
+  page.drawText("Alpha", { x: 80 / unit, y: 680 / unit, size: 40 / unit });
+  page.drawText("Omega", { x: 100 / unit, y: 120 / unit, size: 24 / unit });
+  if (unit > 1) page.node.set(PDFName.of("UserUnit"), PDFNumber.of(unit));
+  return doc.save();
+};
 /** One of each kind that works on a PDF. */
 const jobs: Job[] = [
   { do: "merge", parts: [{ ...on, title: "One", pages: [0] }, { ...on, title: "Two", pages: [0] }], marks: true, odd: false },
@@ -46,6 +55,18 @@ describe("every job", () => {
       const before = Buffer.from(bytes);
       await run(job, { bytes: async () => bytes });
       expect(Buffer.compare(before, bytes)).toBe(0);
+    }
+  });
+  it.each(names)("counts in the unit of the page: %s", async (_, job) => {
+    const [own, usual] = await Promise.all([plan(2), plan(1)].map(async (file) => run(job, { bytes: () => file })));
+    expect(own.sizes).toEqual(usual.sizes);
+    for (const [index, { bytes }] of own.files.entries()) {
+      const [here, there] = await Promise.all([placesIn(bytes), placesIn(usual.files[index].bytes)]);
+      expect(here.map(({ text, angle }) => [text, angle])).toEqual(there.map(({ text, angle }) => [text, angle]));
+      for (const [at, { x, y, size, page }] of here.entries()) {
+        const other = there[at];
+        for (const [one, two] of [[x, other.x], [y, other.y], [size, other.size], [page.width, other.page.width], [page.height, other.page.height]]) expect(one).toBeCloseTo(two, 1);
+      }
     }
   });
   it("tells the size of every page as it is shown, and where the bookmarks lead", async () => {

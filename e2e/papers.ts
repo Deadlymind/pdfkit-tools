@@ -243,6 +243,17 @@ export async function wordsIn(bytes: Uint8Array, password?: string): Promise<str
   return pages;
 }
 
+/** The files that hang on a PDF, with what is in them, read by PDF.js. */
+export async function attachedTo(bytes: Uint8Array): Promise<Record<string, string>> {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
+  const doc = await task.promise;
+  const found: Record<string, string> = {};
+  for (const name of (await doc.getAttachments())?.keys() ?? []) found[name] = new TextDecoder().decode((await doc.getAttachmentContent(name)) ?? undefined);
+  await task.destroy();
+  return found;
+}
+
 /** Where each piece of text stands on its page as shown: x and y in points from the lower left corner, and its direction. */
 export async function placesIn(bytes: Uint8Array, page = 1): Promise<{ text: string; x: number; y: number; angle: number; size: number; width: number; page: { width: number; height: number } }[]> {
   const { getDocument, Util } = await import("pdfjs-dist/legacy/build/pdf.mjs");
