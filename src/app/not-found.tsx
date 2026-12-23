@@ -4,7 +4,7 @@ import { pathOf, tools } from "@/tools/list";
 import { Pictogram } from "@/tools/Pictogram";
 import "@/site/pages.css";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+export const metadata: Metadata = { title: { absolute: "Page not found | PDFKit Tools" }, robots: { index: false } };
 
 export default function NotFound() {
   return (

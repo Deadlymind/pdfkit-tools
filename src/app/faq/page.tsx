@@ -6,7 +6,7 @@ import { metaFor } from "@/site/meta";
 import { Questions, questionsForSearch } from "@/site/Questions";
 import "@/site/pages.css";
 
-export const metadata: Metadata = metaFor({ title: "Frequently Asked Questions", description: "How PDFKit Tools works, what happens to your files, which PDFs it can open, and what it cannot do.", path: "/faq/" });
+export const metadata: Metadata = metaFor({ title: "Frequently Asked Questions | PDFKit Tools", whole: true, description: "How PDFKit Tools works, what happens to your files, which PDFs it can open, and what it cannot do.", path: "/faq/" });
 
 export default function Faq() {
   return (

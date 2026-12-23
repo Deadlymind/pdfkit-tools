@@ -4,7 +4,7 @@ import { Kept } from "@/site/Kept";
 import { metaFor } from "@/site/meta";
 import "@/site/pages.css";
 
-export const metadata: Metadata = metaFor({ title: "Privacy", description: "PDFKit Tools opens, changes and saves your PDFs inside your browser. What is kept on your device, how to clear it, and what the web server sees.", path: "/privacy/" });
+export const metadata: Metadata = metaFor({ title: "Privacy | PDFKit Tools", whole: true, description: "PDFKit Tools opens, changes and saves your PDFs inside your browser. What is kept on your device, how to clear it, and what the web server sees.", path: "/privacy/" });
 
 const sections: { title: string; body: string[]; note?: boolean }[] = [
   {
