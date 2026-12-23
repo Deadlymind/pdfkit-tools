@@ -17,9 +17,10 @@
 }
 .desk-head > div > p {
   margin-block-start: 10px;
-  max-inline-size: 60ch;
+  max-inline-size: 66ch;
   font-size: 18px;
   color: var(--soft);
+  text-wrap: balance;
 }
 .desk-open {
   flex: none;
@@ -80,15 +81,10 @@
     inline-size 420ms var(--slide),
     opacity 200ms;
 }
-.lying > button {
-  display: block;
-  inline-size: 100%;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-touch-callout: none;
+.lying > .cover {
   cursor: grab;
 }
-.lying > button:focus-visible {
+.lying > .cover:focus-visible {
   outline-offset: 5px;
 }
 .lying.dim .sheet > :first-child {
@@ -559,6 +555,12 @@
   }
   .search {
     flex: 1 1 100%;
+  }
+}
+/* A finger drops nothing. */
+@media (pointer: coarse) {
+  .desk-open p {
+    display: none;
   }
 }
 /* The sample stays out of sight until the desk of the last visit is back. */

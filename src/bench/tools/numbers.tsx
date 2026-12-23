@@ -15,23 +15,8 @@ import { Places } from "../Places";
 import { useResult } from "../result";
 import { Slip } from "../Slip";
 import { useBegun, useWork } from "../work";
+import { type Format, formats, labelOf } from "./labels";
 
-const formats = ["n", "page-n", "n-of-total", "page-n-of-total", "dash-n"] as const;
-type Format = (typeof formats)[number];
-export function labelOf(format: Format, page: number | string, total: number | string): string {
-  switch (format) {
-    case "page-n":
-      return t("Page {page}", { page });
-    case "page-n-of-total":
-      return t("Page {page} of {total}", { page, total });
-    case "n-of-total":
-      return `${page} / ${total}`;
-    case "dash-n":
-      return `– ${page} –`;
-    default:
-      return `${page}`;
-  }
-}
 const spots = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const satisfies readonly Corner[];
 type State = { corner: Corner; mirror: boolean; format: Format; start: number; size: number; margin: number; colour: string; face: Face; scope: Scope; name: string };
 const usual: State = { corner: "bottom-center", mirror: false, format: "n", start: 1, size: 11, margin: 28, colour: "#15203f", face: "helvetica", scope: everyPage, name: "" };

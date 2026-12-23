@@ -59,9 +59,12 @@ export function useSort({ list, keys, group = alone, down = false, onMove }: Opt
     const box = list.current;
     if (!box) return [];
     const from = box.getBoundingClientRect();
-    return [...box.querySelectorAll<HTMLElement>("[data-key]")].map((item) => {
+    const items = [...box.querySelectorAll<HTMLElement>("[data-key]")];
+    // Room around a thing that only its shadow needs.
+    const air = items[0] ? Number.parseFloat(getComputedStyle(items[0]).getPropertyValue("--air")) || 0 : 0;
+    return items.map((item) => {
       const { left, right, top, bottom } = item.getBoundingClientRect();
-      return { key: item.dataset.key ?? "", left: left - from.left, right: right - from.left, top: top - from.top, bottom: bottom - from.top };
+      return { key: item.dataset.key ?? "", left: left - from.left + air, right: right - from.left - air, top: top - from.top + air, bottom: bottom - from.top - air };
     });
   }, [list]);
 
@@ -75,7 +78,7 @@ export function useSort({ list, keys, group = alone, down = false, onMove }: Opt
     if (!one) return setGap(null);
     if (down) return setGap({ x: 0, y: next ? next.top - 9 : one.bottom + 9, width: one.right - one.left });
     const before = one === next;
-    setGap({ x: before !== right ? one.left - 7 : one.right + 7, y: one.top, height: one.bottom - one.top });
+    setGap({ x: before !== right ? one.left - 12 : one.right + 12, y: one.top, height: one.bottom - one.top });
   }, [down]);
 
   const begin = useCallback(

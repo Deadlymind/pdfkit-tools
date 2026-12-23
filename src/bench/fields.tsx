@@ -4,6 +4,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { locale, t } from "@/i18n";
 import { useLocale } from "@/use-locale";
+import { numberIn } from "./number";
 
 export function Group({ title, children, hint }: { title?: ReactNode; children: ReactNode; hint?: ReactNode }) {
   return (
@@ -35,21 +36,6 @@ export function Choices<T extends string | number>({ label, value, choices, onCh
 }
 
 const digits = (value: number, places: number) => value.toLocaleString(locale(), { maximumFractionDigits: places, useGrouping: false });
-/** Reads "12,5" as well as "12.5", and the digits of any script. */
-export function numberIn(text: string): number {
-  const plain = text
-    .replace(/\p{Nd}/gu, (digit) => {
-      const code = digit.codePointAt(0) ?? 48;
-      let zero = code;
-      while (zero > code - 9 && /\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
-      return String(Math.min(9, code - zero));
-    })
-    .replace(/[٫,]/g, ".")
-    .replace(/[−–]/g, "-")
-    .replace(/[^\d.-]/g, "");
-  return plain ? Number.parseFloat(plain) : Number.NaN;
-}
-
 type Numeric = { label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (value: number) => void; disabled?: boolean };
 /** A number that can be typed key by key. What is out of range waits until the field is left. */
 export function NumberField({ label, value, min, max, step = 1, unit, onChange, disabled, id }: Numeric & { /** Of its label. Without one the label is only read out. */ id?: string }) {

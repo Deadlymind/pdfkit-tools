@@ -141,13 +141,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  /* Pages far away are not drawn, and what sticks out of a cell is cut off. So it takes the shadow and the frame in. */
+  --air: 14px;
+  padding: var(--air);
+  margin: calc(-1 * var(--air));
   min-inline-size: 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 300px;
-  overflow: visible;
 }
-.page {
-  display: block;
+/* A button that lies over a page. What is printed on the page is not its name. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   inline-size: 100%;
   touch-action: manipulation;
   -webkit-touch-callout: none;
@@ -161,13 +167,14 @@
 .above {
   position: absolute;
   inset: 0;
+  z-index: 2;
   margin-inline: auto;
   pointer-events: none;
 }
 .page:focus-visible {
   outline: none;
 }
-.page:focus-visible .sheet {
+.page-box:has(> .page:focus-visible) .sheet {
   outline: 3px solid var(--blue);
   outline-offset: 4px;
 }
@@ -243,7 +250,7 @@
   color: var(--ink);
   font-weight: 650;
 }
-.pages.square .page {
+.pages.square .page-box {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -274,7 +281,7 @@
 }
 
 /* Moving pages */
-.cell[data-moving] .page {
+.cell[data-moving] .page-fit {
   opacity: 0.32;
 }
 .gap {
@@ -399,7 +406,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.choices span {
+.choices label > span {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -416,7 +423,7 @@
   overflow-wrap: normal;
   hyphens: manual;
 }
-.choices label:hover span {
+.choices label:hover > span {
   border-color: var(--blue);
 }
 .choices input:checked + span {
@@ -739,10 +746,12 @@ input.swatch::-webkit-color-swatch {
 .slip-next {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .slip-next .btn {
   flex: 1 1 auto;
+  gap: 5px;
+  padding-inline: 8px;
   background: transparent;
   border-color: var(--slip-edge);
   color: var(--slip-ink);
@@ -1078,7 +1087,7 @@ input.swatch::-webkit-color-swatch {
   .hex {
     min-block-size: 44px;
   }
-  .choices span {
+  .choices label > span {
     min-block-size: 44px;
   }
   .swatch {
@@ -1742,18 +1751,15 @@ html[dir="rtl"] .flips {
   scrollbar-width: thin;
 }
 .strip li {
+  position: relative;
   flex: 0 0 76px;
-  content-visibility: auto;
-  contain-intrinsic-size: 76px 130px;
-}
-.strip button {
   display: grid;
   align-content: end;
   gap: 4px;
-  inline-size: 100%;
-  block-size: 100%;
+  content-visibility: auto;
+  contain-intrinsic-size: 76px 130px;
 }
-.strip [aria-current] .sheet {
+.strip li:has([aria-current]) .sheet {
   box-shadow: 0 0 0 3px var(--blue);
 }
 .strip-number {

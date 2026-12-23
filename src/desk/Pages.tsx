@@ -82,9 +82,15 @@ export function Pages({ paper, cells, label, onPress, pressed, help, tone, turn,
         return (
           <li key={cell.key} data-key={cell.key} className={`cell ${tone?.(cell, index) ?? ""}`} data-moving={moving || undefined}>
             <div className="page-box">
+              <span className="page-fit" style={{ inlineSize: `${shareOf(look, base, square) * 100}%` }}>
+                <Sheet paper={paper} page={cell.page} turn={turn?.(cell)} bare={bare}>
+                  {over?.(cell, index)}
+                </Sheet>
+              </span>
+              {/* The button lies over the page, so that its name is all it says. */}
               <button
                 type="button"
-                className="page"
+                className="page cover"
                 data-grip=""
                 tabIndex={index === active ? 0 : -1}
                 aria-pressed={pressed ? pressed(cell) : undefined}
@@ -93,13 +99,7 @@ export function Pages({ paper, cells, label, onPress, pressed, help, tone, turn,
                 data-user-content=""
                 onClick={press(cell, index)}
                 onFocus={() => setAt(index)}
-              >
-                <span className="page-fit" style={{ inlineSize: `${shareOf(look, base, square) * 100}%` }}>
-                  <Sheet paper={paper} page={cell.page} turn={turn?.(cell)} bare={bare}>
-                    {over?.(cell, index)}
-                  </Sheet>
-                </span>
-              </button>
+              />
               {above ? (
                 <div className="above" style={{ inlineSize: `${shareOf(look, base, square) * 100}%` }}>
                   {above(cell, index)}

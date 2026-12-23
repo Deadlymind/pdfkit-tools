@@ -17,23 +17,11 @@ import { everything } from "../pick";
 import { useResult } from "../result";
 import { Slip } from "../Slip";
 import { useBegun, useWork } from "../work";
+import { chapterParts, cutBehind } from "./orders";
 
 type Mode = "ranges" | "every" | "single" | "chapters";
 type State = { mode: Mode; text: string; size: number; name: string };
 const slug = "split-pdf";
-
-/** Every part begins with a bookmark. What comes before the first one is a part of its own. */
-export function chapterParts(pages: readonly number[], count: number): PageRange[] {
-  const starts = [...new Set([0, ...pages])].filter((page) => page < count).sort((a, b) => a - b);
-  return starts.map((start, index) => ({ start, end: (starts[index + 1] ?? count) - 1 }));
-}
-/** The parts after a cut behind a page was made, or taken back. Pages that belonged to no part come along again. */
-export function cutBehind(parts: readonly PageRange[], page: number, count: number): PageRange[] {
-  const cuts = new Set(parts.flatMap(({ start, end }) => [start - 1, end]).filter((at) => at >= 0 && at < count - 1));
-  if (!cuts.delete(page)) cuts.add(page);
-  const ends = [...cuts].sort((a, b) => a - b);
-  return [...ends, count - 1].map((end, index) => ({ start: index ? ends[index - 1] + 1 : 0, end }));
-}
 
 export default function Split({ desk, paper }: BodyProps) {
   useLocale();

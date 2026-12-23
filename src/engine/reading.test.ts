@@ -26,6 +26,27 @@ describe("the order of reading", () => {
     const found = readPage([foot, ...woven(lines(30, 100, left), lines(220, 100, right)), head], page);
     expect(found.map(({ lines: [first] }) => first.text.split(" ").slice(0, 3).join(" "))).toEqual(["How to refold", "The first fold", "The second fold", "Both columns are"]);
   });
+  it("does not take the short last line of a wide paragraph for the beginning of a column", () => {
+    const wide = lines(30, 60, ["This introduction runs across the whole width of the page, and only", "its end is short."]);
+    const found = readPage([...wide, ...woven(lines(30, 104, left), lines(220, 104, right))], page);
+    expect(found.map((block) => textOfBlock(block, plain))).toEqual([wide.map(({ text }) => text).join(" "), left.join(" "), right.join(" ")]);
+  });
+  it("puts a short title that stands above a wide paragraph after both columns", () => {
+    const title: Piece = { text: "What is left", x: 30, y: 204, width: 90, size: 14 };
+    const wide = lines(30, 222, ["This paragraph runs across the whole width of the page once again, so", "that nobody can say it belongs to a column."]);
+    const found = readPage([...woven(lines(30, 100, left), lines(220, 100, right)), title, ...wide], page);
+    expect(all(found)).toBe([left.join(" "), right.join(" "), title.text, wide.map(({ text }) => text).join(" ")].join("\n\n"));
+  });
+  it("reads what stands at the head and at the foot of a page before and after its columns", () => {
+    const head: Piece[] = [{ text: "Chapter three", x: 30, y: 40, width: 65, size: 10 }, { text: "23", x: 380, y: 40, width: 10, size: 10 }];
+    const foot: Piece = { text: "Harbour House", x: 30, y: 560, width: 65, size: 10 };
+    const found = readPage([...head, ...woven(lines(30, 100, left), lines(220, 100, right)), foot], page);
+    expect(all(found)).toBe(["Chapter three 23", left.join(" "), right.join(" "), foot.text].join("\n\n"));
+  });
+  it("lets a column be longer than the one beside it", () => {
+    const more = [...left, "And where the coast has been, there", "is a crease now, which is not on", "any other map of the world."];
+    expect(all(readPage(woven(lines(30, 100, more), lines(220, 100, right)), page)).replace(/\s+/g, " ")).toBe([...more, ...right].join(" "));
+  });
   it("reads columns from the right where people write from the right", () => {
     const one = ["الخريطة الأولى على الطاولة", "والثانية تحت الكرسي هنا", "ولا أحد يعرف أين الثالثة"];
     const two = ["المدينة في الزاوية العليا", "والبحر في الزاوية الأخرى", "والطريق بينهما طويل جدا"];

@@ -12,21 +12,23 @@ import type { ToolSlug } from "@/tools/list";
 import type { Paper } from "./store";
 
 export type Facts = {
-  /** Pages whose text runs up or down the side, counted from 0, and how far they have to be turned. */
+  /** Whether all pages were looked at. In a long file it is only the first ones. */
+  whole: boolean;
+  /** Pages whose text does not stand upright, counted from 0, and how far they have to be turned. */
   sideways: { page: number; turn: number }[];
   /** Null when only some of the pages were read. */
   words: number | null;
   /** Whether there is any text at all on the pages that were read. */
   text: boolean;
   author: string;
-  /** White margins that all pages have in common, as shares of the page. */
+  /** White margins that all pages have in common, as shares of the page. Only when all of them were looked at. */
   ink?: Shares;
   /** The second page as it is read, or the only one: the home page draws the order on it. */
   second?: PageText;
 };
 
 /** Known without looking, because the sample is ours. */
-export const sampleFacts: Facts = { sideways: about.book.sideways, words: about.book.words, text: true, author: about.book.author, second: samplePages("book")[1], ink: { left: 0.125, top: 0.091, right: 0.874, bottom: 0.913 } };
+export const sampleFacts: Facts = { whole: true, sideways: about.book.sideways, words: about.book.words, text: true, author: about.book.author, second: samplePages("book")[1], ink: { left: 0.125, top: 0.091, right: 0.874, bottom: 0.913 } };
 
 export const millimetres = (points: number): number => Math.round((points / 72) * 25.4);
 
@@ -46,7 +48,9 @@ export function factOf(tool: ToolSlug, { pages, chapters = [], locked }: Paper, 
     case "rotate-pdf": {
       const [one, ...more] = facts?.sideways ?? [];
       if (!one) return undefined;
-      return more.length ? plural(more.length + 1, "{count} page lies on its side", "{count} pages lie on their side") : t("Page {page} lies on its side", { page: one.page + 1 });
+      if (!facts?.whole) return t("Some pages do not stand upright");
+      if (more.length) return plural(more.length + 1, "{count} page does not stand upright", "{count} pages do not stand upright");
+      return one.turn === 180 ? t("Page {page} stands upside down", { page: one.page + 1 }) : t("Page {page} lies on its side", { page: one.page + 1 });
     }
     case "booklet-pdf": {
       if (count < 3 || count > 200) return undefined;
@@ -77,6 +81,7 @@ const read = 40;
 export async function factsOf(paper: Paper, signal: AbortSignal): Promise<Facts> {
   const [{ paintPage, piecesOn }, { runJob }, { inkOf }, { readPage, textOfBlock, wordCount }] = await Promise.all([import("./pdfjs"), import("./work"), import("@/engine/ink"), import("@/engine/reading")]);
   const count = Math.min(paper.pages.length, read);
+  const whole = count === paper.pages.length;
   const sideways: Facts["sideways"] = [];
   let words = 0;
   let text = false;
@@ -95,12 +100,12 @@ export async function factsOf(paper: Paper, signal: AbortSignal): Promise<Facts>
   let info: Info | undefined;
   if (!paper.locked) info = (await runJob({ do: "read", file: paper.id, name: paper.name }, { signal }).catch(() => undefined))?.info;
   const inks: (Shares | undefined)[] = [];
-  for (let page = 0; page < Math.min(4, count); page += 1) {
+  for (let page = 0; whole && page < count; page += 1) {
     if (signal.aborted) break;
     const { canvas } = await paintPage(paper.id, page, { scale: 0.5, signal });
     const pixels = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height);
     inks.push(pixels ? inkOf(pixels.data, canvas.width, canvas.height) : undefined);
     canvas.width = 0;
   }
-  return { sideways, words: count === paper.pages.length ? words : null, text, author: info?.author ?? "", ink: together(inks), second };
+  return { whole, sideways, words: whole ? words : null, text, author: info?.author ?? "", ink: together(inks), second };
 }

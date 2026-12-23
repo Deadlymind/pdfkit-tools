@@ -61,7 +61,7 @@ export default function Sheets({ desk, paper }: BodyProps) {
   const { kind, booklet, grid, name } = work.value;
   const begun = useBegun(paper);
   const intake = usePdfIntake();
-  const wide = usePageWidth(slug, desk, 300, 180, 640);
+  const wide = usePageWidth(slug, desk, 270, 180, 640);
   const look: SheetLook = kind === "booklet" ? booklet : grid;
   const sides = useMemo(() => impose(paper.pages, look), [paper.pages, look]);
   const sheets: Side[][] = [];

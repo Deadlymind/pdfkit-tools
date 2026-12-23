@@ -15,18 +15,10 @@ import { everything, pressed } from "../pick";
 import { useResult } from "../result";
 import { Slip } from "../Slip";
 import { useBegun, useWork } from "../work";
+import { interleaved, isTogether } from "./orders";
 
 type State = { order: number[]; /** Pages, not places. */ picked: number[]; /** The backs were scanned from the last one to the first. */ backwards: boolean; name: string };
 const slug = "organize-pdf";
-
-/** Fronts first and backs behind them, sorted into 1, 2, 3 again. */
-export function interleaved(order: readonly number[], backwards: boolean): number[] {
-  const half = Math.ceil(order.length / 2);
-  const fronts = order.slice(0, half);
-  const backs = order.slice(half);
-  if (backwards) backs.reverse();
-  return fronts.flatMap((front, index) => (index < backs.length ? [front, backs[index]] : [front]));
-}
 
 export default function Organize({ desk, paper }: BodyProps) {
   useLocale();
@@ -148,9 +140,4 @@ export default function Organize({ desk, paper }: BodyProps) {
       </Stage>
     </Bench>
   );
-}
-/** Whether these stand next to each other, without anything between them. */
-export function isTogether(keys: readonly string[], some: readonly string[]): boolean {
-  const from = keys.indexOf(some[0]);
-  return some.every((key, index) => keys[from + index] === key);
 }

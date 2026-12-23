@@ -50,7 +50,7 @@ export type SlipProps = {
   blocked?: string;
   /** Puts together what is saved, when it is more than the first file. */
   pack?: (made: Made) => Blob;
-  /** Which of its warnings do not apply, because the tool says so itself. */
+  /** What the tool itself has to say about the new file. */
   children?: ReactNode;
 };
 

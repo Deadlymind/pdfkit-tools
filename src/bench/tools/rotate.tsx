@@ -109,7 +109,7 @@ export default function Rotate({ desk, paper }: BodyProps) {
           <Group title="Select" hint="Hold Shift and click to select everything between two pages.">
             <PickButtons count={count} picked={picked} onPick={(next) => work.amend((now) => ({ ...now, picked: next }))} />
           </Group>
-          <Group title="Pages on their side" hint="Reads which way the text runs, and turns the pages where it runs up or down.">
+          <Group title="Pages on their side" hint="Reads which way the text runs, and turns each page until it can be read.">
             <button type="button" className="btn" disabled={looking} onClick={() => void upright()}>
               {looking ? "Reading the pages…" : "Turn sideways pages upright"}
             </button>

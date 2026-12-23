@@ -110,6 +110,34 @@ function guttersOf(rows: readonly Row[]): { gutter: Gutter; crossed: boolean[] }
   return found.sort((a, b) => b.worth - a.worth);
 }
 
+/**
+ * Lines that leave the gutter open without belonging to a column: the short end of a wide paragraph, a short title right
+ * above one, and what stands alone at the head or the foot of the page.
+ */
+function wideOnes(rows: readonly Row[], crossed: readonly boolean[], { from, to }: Gutter, whole: boolean): boolean[] {
+  const onLeft = (piece: Piece) => right(piece) <= from + 0.5;
+  const onRight = (piece: Piece) => piece.x >= to - 0.5;
+  const wide = [...crossed];
+  /** How far it is to the next line of the same column. */
+  const reach = (at: number, step: 1 | -1, side: (piece: Piece) => boolean) => {
+    for (let index = at + step; rows[index] && !crossed[index]; index += step) if (rows[index].pieces.some(side)) return Math.abs(rows[index].y - rows[at].y);
+    return Number.POSITIVE_INFINITY;
+  };
+  rows.forEach((row, at) => {
+    if (crossed[at]) return;
+    const side = row.pieces.every(onLeft) ? onLeft : row.pieces.every(onRight) ? onRight : undefined;
+    if (!side) return;
+    const [before, after] = [rows[at - 1], rows[at + 1]];
+    const flush = (other: Row) => Math.abs(other.pieces[0].x - row.pieces[0].x) < row.size * 0.6 || Math.abs(Math.max(...other.pieces.map(right)) - Math.max(...row.pieces.map(right))) < row.size * 0.6;
+    if (before && crossed[at - 1] && flush(before) && Math.abs(before.size - row.size) < row.size * 0.12 && row.y - before.y < reach(at, 1, side) * 0.8) wide[at] = true;
+    if (after && crossed[at + 1] && flush(after) && after.y - row.y < reach(at, -1, side) * 0.8) wide[at] = true;
+  });
+  const lonely = (at: number, next: number) => rows[next] && Math.abs(rows[next].y - rows[at].y) > Math.max(rows[at].size, rows[next].size) * 2.6;
+  if (whole && lonely(0, 1)) wide[0] = true;
+  if (whole && lonely(rows.length - 1, rows.length - 2)) wide[rows.length - 1] = true;
+  return wide;
+}
+
 const bullet = /^([•‣◦▪●○*·–—-]|\(?\p{L}[.)]|\(?\d{1,3}[.)]|[ivxlc]{1,5}[.)])$/iu;
 
 /** Rows whose cells stand under each other. Text columns have long lines that fill their column. */
@@ -138,7 +166,8 @@ function zones(rows: readonly Row[], depth: number): Block[] {
   };
   const found = depth < 12 ? guttersOf(rows) : [];
   if (!found.length) return text();
-  const { crossed, gutter } = found[0];
+  const { gutter } = found[0];
+  const crossed = wideOnes(rows, found[0].crossed, gutter, depth === 0);
 
   // Lines with a dot or a number in front are a list, not two columns.
   const lefts = rows.flatMap((row) => {

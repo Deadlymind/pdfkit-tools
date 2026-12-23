@@ -52,7 +52,7 @@ function hand(tool: ToolSlug, paper: Paper, facts: Facts | undefined, order: rea
   const { pages } = paper;
   if (tool === "organize-pdf" && order) return keepWork(tool, paper.id, { order: pages.map((_, page) => order[page] ?? page), picked: [], backwards: true, name: "" });
   if (workOf(deskNow(), tool, paper.id) !== undefined) return;
-  if (tool === "rotate-pdf" && facts?.sideways.length) {
+  if (tool === "rotate-pdf" && facts?.whole && facts.sideways.length) {
     const turns = pages.map((_, page) => {
       const turn = facts.sideways.find((one) => one.page === page)?.turn ?? 0;
       return turn > 180 ? turn - 360 : turn;
@@ -157,11 +157,10 @@ export function Desk() {
                   if (!one || !look) return null;
                   return (
                     <li key={page} data-key={page} className={`lying${one.dim ? " dim" : ""}${one.mark === "gone" ? " gone" : ""}`} data-moving={sort.drag?.keys.includes(String(page)) || undefined} style={pose(one, look)}>
-                      <button type="button" data-grip="" aria-label={t("Page {page}: drag it to another place", { page: page + 1 })} data-user-content="">
-                        <Sheet paper={paper} page={page}>
-                          <Mark kind={one.mark} look={look} page={page} facts={facts} />
-                        </Sheet>
-                      </button>
+                      <Sheet paper={paper} page={page}>
+                        <Mark kind={one.mark} look={look} page={page} facts={facts} />
+                      </Sheet>
+                      <button type="button" className="cover" data-grip="" aria-label={t("Page {page}: drag it to another place", { page: page + 1 })} data-user-content="" />
                     </li>
                   );
                 })}

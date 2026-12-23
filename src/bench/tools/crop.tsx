@@ -291,16 +291,15 @@ function Strip({ paper, insets, at, onShow }: { paper: Paper; insets: readonly I
     <ol className="strip" aria-label={t("All pages")}>
       {paper.pages.map((look, page) => (
         <li key={page}>
-          <button type="button" aria-current={page === at || undefined} aria-label={t("Show page {page}", { page: page + 1 })} onClick={() => onShow(page)}>
-            <span className="page-fit" style={{ inlineSize: `${shareOf(look, base, false) * 100}%` }}>
-              <Sheet paper={paper} page={page}>
-                <Outside look={look} inset={insets[page]} />
-              </Sheet>
-            </span>
-            <span className="strip-number" data-user-content="">
-              {page + 1}
-            </span>
-          </button>
+          <span className="page-fit" style={{ inlineSize: `${shareOf(look, base, false) * 100}%` }}>
+            <Sheet paper={paper} page={page}>
+              <Outside look={look} inset={insets[page]} />
+            </Sheet>
+          </span>
+          <span className="strip-number" data-user-content="">
+            {page + 1}
+          </span>
+          <button type="button" className="cover" aria-current={page === at || undefined} aria-label={t("Show page {page}", { page: page + 1 })} onClick={() => onShow(page)} />
         </li>
       ))}
     </ol>

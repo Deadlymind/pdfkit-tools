@@ -37,7 +37,7 @@ export function Reading() {
           onChange={setWay}
         />
         <div className="reading-out" data-user-content="" data-way={way} tabIndex={0} role="group" aria-label="Text">
-          {way === "read" ? texts.map((text, index) => <p key={index}>{text}</p>) : <p>{stored}</p>}
+          {way === "read" ? texts.flatMap((text) => text.split("\n\n")).map((text, index) => <p key={index}>{text}</p>) : <p>{stored}</p>}
         </div>
         <Link href={pathOf("pdf-to-text")} prefetch={false} className="btn">
           Get the text from a PDF
