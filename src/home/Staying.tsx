@@ -6,15 +6,21 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { untouched } from "@/desk/desk";
 import { useDesk } from "@/desk/store";
 import { useOffline } from "@/kit";
+import { keepSteps } from "@/site/steps";
 
 const never = () => () => undefined;
 const wait = (ms: number) => new Promise<undefined>((done) => setTimeout(() => done(undefined), ms));
 
+/** Whoever pays for every megabyte decides alone. */
+const isSparing = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
 /** Asks the service worker of the kit for the whole site. It tells `useOffline` when everything is there. False when this browser has none. */
 async function fetchTools(): Promise<boolean> {
   const worker = (await Promise.race([navigator.serviceWorker.ready, wait(12_000)]))?.active;
-  worker?.postMessage({ loadout: "keep" });
-  return Boolean(worker);
+  if (!worker) return false;
+  await keepSteps();
+  worker.postMessage({ loadout: "keep" });
+  return true;
 }
 
 export function Staying() {
@@ -32,7 +38,7 @@ export function Staying() {
   }, []);
   // Whoever only reads this page does not get all the tools. A file of one's own on the desk is work, as on the page of a tool.
   useEffect(() => {
-    if (!working || !able) return;
+    if (!working || !able || isSparing()) return;
     const timer = setTimeout(() => void ask(), 2_000);
     return () => clearTimeout(timer);
   }, [working, able, ask]);

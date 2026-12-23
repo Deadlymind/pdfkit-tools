@@ -22,7 +22,7 @@ A desk for PDF files. Put a PDF on it, and its pages spread out as real pages: t
 | Text Watermark | `/text-watermark/` | Words in any script, once in the middle or all over the page |
 | Image Watermark | `/image-watermark/` | A picture in one of nine places, tiled, or dragged to its spot |
 | Edit Metadata | `/edit-metadata/` | Title, author, subject, keywords, programs, dates and entries that other programs left there |
-| JPG & PNG to PDF | `/jpg-to-pdf/` | One page for each picture, the way the camera was held |
+| JPG & PNG to PDF | `/jpg-to-pdf/` | One page for each picture, the way the camera was held, in its own colours, and without the place and the time that phones write into photos |
 | PDF to Image | `/pdf-to-image/` | PNG, JPEG or WebP at 72, 150 or 300 DPI |
 | PDF to Text | `/pdf-to-text/` | Text in the order a person reads it, column by column |
 

@@ -11,6 +11,7 @@ import { DeskKeeper } from "@/desk/Keeper";
 import { Kit, LoadoutButton } from "@/kit";
 import { pathOf, tools } from "@/tools/list";
 import { site } from "./info";
+import { useSteps } from "./steps";
 
 const pages = [
   { href: "/#tools", title: "All tools" },
@@ -40,6 +41,7 @@ function ThemeButton() {
 function Contents({ children }: { children: ReactNode }) {
   const route = usePathname().replace(/\/?$/, "/");
   const menu = useRef<HTMLDivElement>(null);
+  useSteps();
   // A link in the menu leads to another page. The menu does not come along.
   useEffect(() => {
     if (menu.current?.matches(":popover-open")) menu.current.hidePopover();

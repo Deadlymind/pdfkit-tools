@@ -876,15 +876,19 @@ test.describe("work goes on", () => {
     const page = await context.newPage();
     await open(page, "/merge-pdf/");
     await page.waitForFunction(() => document.documentElement.dataset.offline === "ready", undefined, { timeout: 60_000 });
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/privacy/index.txt")))).toBe(true);
     await context.setOffline(true);
     await open(page, "/pdf-to-image/");
     await put(page, [pdfOf("folds.pdf", await plain(2))]);
     await expect(fileName(page)).toHaveText("folds.pdf");
     const picture = await saved(page, page.getByRole("button", { name: "Download folds_page-2.png" }));
     expect((await dots(page, picture.bytes, "image/png", [])).width).toBe(875);
+    // The way back lives as long as this page, so the browser must not load the next tool as a new one.
+    await page.evaluate(() => Object.assign(window, { stayed: true }));
     await page.locator(".rail").getByRole("link", { name: "Reorder Pages" }).click();
     await page.getByRole("button", { name: "Reverse" }).click();
     expect(await wordsIn((await saved(page)).bytes)).toEqual(["Sheet 2", "Sheet 1"]);
+    expect(await page.evaluate(() => "stayed" in window)).toBe(true);
     await context.close();
   });
 

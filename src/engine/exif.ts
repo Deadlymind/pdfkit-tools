@@ -76,6 +76,49 @@ export function notesInPicture(bytes: Uint8Array): PictureNotes {
   return { orientation: 1 };
 }
 
+const starts = (bytes: Uint8Array, word: string) => [...word].every((letter, at) => bytes[at] === letter.charCodeAt(0));
+
+/**
+ * A photo without everything that is not the picture: the place and the time a camera wrote down, its small copy of the
+ * photo, and what phones hang on behind the end, such as a film with sound. The picture itself is not touched. What its
+ * colours mean goes apart, because a PDF wants that in another place.
+ */
+export function bare(jpeg: Uint8Array): { photo: Uint8Array<ArrayBuffer>; profile?: Uint8Array<ArrayBuffer> } {
+  const parts: Uint8Array[] = [jpeg.subarray(0, 2)];
+  const profile: Uint8Array[] = [];
+  let at = 2;
+  while (at + 4 <= jpeg.length) {
+    const mark = jpeg[at + 1];
+    // Not as it should be: better a photo with its notes than none.
+    if (jpeg[at] !== 255) return { photo: new Uint8Array(jpeg) };
+    if (mark === 0xd9) break;
+    if (mark === 255 || mark === 1 || (mark >= 0xd0 && mark <= 0xd7)) {
+      at += mark === 255 ? 1 : 2;
+      continue;
+    }
+    let end = at + 2 + ((jpeg[at + 2] << 8) | jpeg[at + 3]);
+    const inside = jpeg.subarray(at + 4, end);
+    if (mark === 0xe2 && starts(inside, "ICC_PROFILE\0")) profile[inside[12]] = inside.subarray(14);
+    // The points of a scan have no length. They end at the next mark that is none of their own.
+    if (mark === 0xda) for (; end < jpeg.length; end += 1) if (jpeg[end] === 255 && jpeg[end + 1] && jpeg[end + 1] !== 255 && (jpeg[end + 1] & 0xf8) !== 0xd0) break;
+    // Two notes say how the numbers of the picture are meant.
+    const needed = (mark === 0xe0 && starts(inside, "JFIF\0") && inside.length === 14) || (mark === 0xee && starts(inside, "Adobe"));
+    if (needed || !((mark >= 0xe0 && mark <= 0xef) || mark === 0xfe)) parts.push(jpeg.subarray(at, end));
+    at = end;
+  }
+  const whole = (list: readonly Uint8Array[]) => {
+    const out = new Uint8Array(list.reduce((sum, { length }) => sum + length, 0));
+    let to = 0;
+    for (const part of list) {
+      out.set(part, to);
+      to += part.length;
+    }
+    return out;
+  };
+  const colours = whole(profile.filter(Boolean));
+  return { photo: whole([...parts, Uint8Array.of(255, 0xd9)]), ...(colours.length ? { profile: colours } : {}) };
+}
+
 /**
  * How large a picture is on paper. Scanners note how fine they scanned, and that gives the size of the original.
  * Cameras and screens write 72 without meaning it, so everything coarse is taken as 96 dots per inch.

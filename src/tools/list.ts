@@ -250,6 +250,10 @@ export const tools: Tool[] = [
         q: "Are phone photos rotated correctly?",
         a: "Yes. The EXIF orientation of JPG photos is respected, so portrait photos stay upright.",
       },
+      {
+        q: "Does the PDF tell where a photo was taken?",
+        a: "No. Phones write the place, the time and their own name into a photo. Only the picture goes into the PDF, without these notes, and without the film that some phones hang on to it.",
+      },
     ],
   },
   {

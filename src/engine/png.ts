@@ -2,8 +2,9 @@
 // to be taken out, because a PDF keeps it as a picture of its own. Every picture is unpacked once to see that it is
 // whole; the decoder of pdf-lib runs forever on one that is cut short.
 import type { PDFDocument, PDFRef } from "pdf-lib";
+import { spaceFor } from "./colours";
 
-type Png = { width: number; height: number; depth: number; kind: number; woven: boolean; data: Uint8Array<ArrayBuffer>; palette?: Uint8Array; clear?: Uint8Array };
+type Png = { width: number; height: number; depth: number; kind: number; woven: boolean; data: Uint8Array<ArrayBuffer>; palette?: Uint8Array; clear?: Uint8Array; /** Packed. */ profile?: Uint8Array };
 
 const join = (parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> => {
   const whole = new Uint8Array(parts.reduce((sum, { length }) => sum + length, 0));
@@ -30,6 +31,7 @@ function read(bytes: Uint8Array): Png {
     if (kind === "IHDR") png = { width: view.getUint32(at + 8), height: view.getUint32(at + 12), depth: data[8], kind: data[9], woven: data[12] === 1 };
     else if (kind === "PLTE" && png) png.palette = data;
     else if (kind === "tRNS" && png) png.clear = data;
+    else if (kind === "iCCP" && png) png.profile = data.subarray(data.indexOf(0) + 2);
     else if (kind === "IDAT") parts.push(data);
     else if (kind === "IEND") break;
     at += 12 + size;
@@ -83,6 +85,9 @@ export async function embedPng(doc: PDFDocument, bytes: Uint8Array): Promise<{ r
   const raw = await unpack(png.data);
   if (raw.length < (row + 1) * height) throw new Error("This PNG picture is cut short.");
   const { context } = doc;
+  const profile = png.profile && (await unpack(new Uint8Array(png.profile)).catch(() => undefined));
+  const grey = spaceFor(doc, 1, profile);
+  const colour = spaceFor(doc, 3, profile);
 
   const add = (data: Uint8Array, count: number, bits: number, space: unknown, more: Record<string, unknown> = {}) =>
     context.register(
@@ -111,10 +116,10 @@ export async function embedPng(doc: PDFDocument, bytes: Uint8Array): Promise<{ r
       for (let part = 0; part < size; part += 1) alpha[index * size + part] = pixels[index * step + own + part];
     }
     const seen = await mask(alpha, depth);
-    return { ref: add(await pack(filtered(picture, width * own, height)), colours - 1, depth, colours === 2 ? "DeviceGray" : "DeviceRGB", seen), width, height };
+    return { ref: add(await pack(filtered(picture, width * own, height)), colours - 1, depth, colours === 2 ? grey : colour, seen), width, height };
   }
   if (kind === 3 && palette) {
-    const space = ["Indexed", "DeviceRGB", palette.length / 3 - 1, context.register(context.stream(palette))];
+    const space = ["Indexed", colour, palette.length / 3 - 1, context.register(context.stream(palette))];
     let seen: Record<string, unknown> = {};
     if (clear) {
       const pixels = plain(raw, row, height, 1);
@@ -132,5 +137,5 @@ export async function embedPng(doc: PDFDocument, bytes: Uint8Array): Promise<{ r
   }
   // One colour that counts as see-through.
   const key = clear ? Array.from({ length: clear.length / 2 }, (_, index) => (clear[index * 2] << 8) | clear[index * 2 + 1]) : [];
-  return { ref: add(png.data, colours, depth, colours === 1 ? "DeviceGray" : "DeviceRGB", key.length === colours ? { Mask: key.flatMap((one) => [one, one]) } : {}), width, height };
+  return { ref: add(png.data, colours, depth, colours === 1 ? grey : colour, key.length === colours ? { Mask: key.flatMap((one) => [one, one]) } : {}), width, height };
 }

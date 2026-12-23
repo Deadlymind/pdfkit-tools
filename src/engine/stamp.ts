@@ -1,9 +1,10 @@
 // Printing on pages: numbers, words and pictures.
-import { concatTransformationMatrix, drawObject, type PDFDocument, type PDFFont, type PDFPage, type PDFRef, popGraphicsState, pushGraphicsState, setGraphicsState, StandardFonts } from "pdf-lib";
-import { notesInPicture, turnMatrix } from "./exif";
+import { concatTransformationMatrix, drawObject, type PDFDocument, type PDFFont, type PDFPage, type PDFRawStream, type PDFRef, popGraphicsState, pushGraphicsState, setGraphicsState, StandardFonts } from "pdf-lib";
+import { spaceFor } from "./colours";
+import { bare, notesInPicture, turnMatrix } from "./exif";
 import { after, type Matrix, type Size, toFile } from "./frame";
 import { frameOf } from "./page-frame";
-import { key } from "./low";
+import { key, nameAt } from "./low";
 import { embedPng } from "./png";
 import { brokenBy, type Tell, type Written } from "./pages";
 import { type Corner, type Face, heights, type Layout, numberAt, type PictureStamp, pictureStamps, stampSize, textStamps } from "./place";
@@ -162,9 +163,12 @@ export async function embed(doc: PDFDocument, picture: Picture, repaint?: Repain
   const seen = ({ ref, width, height }: { ref: PDFRef } & Size, turned: number): Upright => ({ ref, orientation: turned, size: turned > 4 ? { width: height, height: width } : { width, height } });
   try {
     if (picture.kind === "png") return seen(await embedPng(doc, picture.bytes), 1);
-    // A copy, because pdf-lib reads from the start of the memory and not from the start of these bytes.
-    const image = await doc.embedJpg(new Uint8Array(picture.bytes));
+    const { photo, profile } = bare(picture.bytes);
+    const image = await doc.embedJpg(photo);
     await image.embed();
+    const dict = (doc.context.lookup(image.ref) as PDFRawStream).dict;
+    const parts = { DeviceGray: 1, DeviceRGB: 3 }[nameAt(dict, "ColorSpace") ?? ""] as 1 | 3 | undefined;
+    if (parts) dict.set(key("ColorSpace"), spaceFor(doc, parts, profile));
     return seen(image, orientation);
   } catch {
     // What the browser paints is upright already.

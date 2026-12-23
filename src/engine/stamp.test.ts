@@ -1,9 +1,12 @@
+import { deflateSync } from "node:zlib";
+import { PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { form, insides, PDFDocument, PDFName, PDFNumber, photo, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
 import { png } from "../../e2e/samples";
 import { load } from "./document";
 import { notesInPicture } from "./exif";
 import { moved, toFile, toShown } from "./frame";
+import { dictAt, listAt, nameAt, numberAt, unpacked } from "./low";
 import { frameOf } from "./page-frame";
 import { pagesFromPictures } from "./pictures";
 import { inCorner, pictureStamps, tiles } from "./place";
@@ -119,6 +122,55 @@ describe("pictures", () => {
     expect(await sizes({ paper: "fit", way: "auto", margin: 18 })).toEqual([[48, 60], [276, 186]]);
     expect(await sizes({ paper: "a4", way: "auto", margin: 18 })).toEqual([[595, 842], [842, 595]]);
     expect(await sizes({ paper: "letter", way: "portrait", margin: 0 })).toEqual([[612, 792], [612, 792]]);
+  });
+  /** As much of a colour profile as its head tells. */
+  const profile = (name: string, colours = "RGB ") => {
+    const bytes = Buffer.alloc(200);
+    bytes.writeUInt32BE(200, 0);
+    bytes[8] = 4;
+    for (const [at, word] of [[12, "mntr"], [16, colours], [36, "acsp"], [140, name]] as const) bytes.write(word, at, "latin1");
+    return bytes;
+  };
+  /** A photo as phones write it: with a place, a profile in two parts, and a film behind its end. */
+  const phone = (colours: Buffer) => {
+    const part = (mark: number, ...inside: Buffer[]) => {
+      const body = Buffer.concat(inside);
+      return Buffer.concat([Buffer.of(255, mark, (body.length + 2) >> 8, (body.length + 2) & 255), body]);
+    };
+    const piece = (number: number, bytes: Buffer) => part(0xe2, Buffer.from("ICC_PROFILE\0"), Buffer.of(number, 2), bytes);
+    const whole = photo(6);
+    return Buffer.concat([whole.subarray(0, 2), part(0xe1, Buffer.from("http://ns.adobe.com/xap/1.0/\0SECRET PLACE")), piece(2, colours.subarray(100)), piece(1, colours.subarray(0, 100)), part(0xfe, Buffer.from("SECRET WORD")), whole.subarray(2), Buffer.from("SECRET FILM")]);
+  };
+  const fit = { paper: "fit", way: "auto", margin: 0 } as const;
+  it("leave the notes of the camera behind, and a film behind their end", async () => {
+    const { bytes } = await pagesFromPictures([{ name: "a.jpg", kind: "jpeg", bytes: phone(profile("Display P3")) }], fit);
+    const doc = await PDFDocument.load(bytes);
+    // It still stands upright, as the note said.
+    expect(Object.values(doc.getPage(0).getSize())).toEqual([12, 24]);
+    const [picture] = doc.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && nameAt(one.dict, "Subtype") === "Image" ? [Buffer.from(one.contents)] : []));
+    for (const word of ["SECRET", "Exif", "ICC_PROFILE"]) expect(picture.includes(word)).toBe(false);
+    expect(picture.subarray(-40).equals(photo(6).subarray(-40))).toBe(true);
+    expect(picture.length).toBeLessThan(photo(6).length);
+  });
+  it("say what their colours mean, when that is more than a PDF assumes", async () => {
+    const wide = profile("Display P3");
+    const drawn = png(4, 4).buffer;
+    const packed = Buffer.concat([Buffer.from("iCCPany name\0\0"), deflateSync(wide)]);
+    const size = Buffer.alloc(4);
+    size.writeUInt32BE(packed.length - 4);
+    const wideDrawing = Buffer.concat([drawn.subarray(0, 33), size, packed, Buffer.alloc(4), drawn.subarray(33)]);
+    // The same name with two bytes for each letter, as newer profiles write it.
+    const usual = profile([..."sRGB"].join("\0"));
+    const photos = [wide, wide, usual, profile("Grey", "GRAY"), wide.subarray(0, 190)].map((colours) => ({ name: "a.jpg", kind: "jpeg" as const, bytes: phone(colours) }));
+    const { bytes } = await pagesFromPictures([...photos, { name: "b.png", kind: "png", bytes: wideDrawing }], fit);
+    const doc = await PDFDocument.load(bytes);
+    const spaces = doc.getPages().map(({ node }) => (doc.context.lookup(dictAt(node.Resources(), "XObject")?.values()[0]) as PDFRawStream).dict);
+    expect(spaces.map((dict) => nameAt(dict, "ColorSpace") ?? listAt(dict, "ColorSpace")?.get(0).toString())).toEqual(["/ICCBased", "/ICCBased", "DeviceRGB", "DeviceRGB", "DeviceRGB", "/ICCBased"]);
+    // All three share one profile, and it is whole.
+    const profiles = spaces.flatMap((dict) => listAt(dict, "ColorSpace")?.get(1) ?? []);
+    expect(new Set(profiles.map(String)).size).toBe(1);
+    const stream = doc.context.lookup(profiles[0]) as PDFRawStream;
+    expect([numberAt(stream.dict, "N"), nameAt(stream.dict, "Alternate"), Buffer.from(unpacked(stream) ?? []).equals(wide)]).toEqual([3, "DeviceRGB", true]);
   });
   it("say which one is damaged", async () => {
     const broken = { name: "torn.png", kind: "png" as const, bytes: png().buffer.subarray(0, 60) };
