@@ -2064,7 +2064,7 @@ html:not([lang="en"]) .card-date > button {
   }
 }
 
-@media (min-width: 901px) and (max-width: 1100px) {
+@media (min-width: 901px) and (max-width: 1399px) {
   .bench-bar .bar-facts:only-child {
     line-height: 1.25;
     white-space: normal;
