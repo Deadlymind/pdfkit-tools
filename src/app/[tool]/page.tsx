@@ -48,7 +48,7 @@ export default async function ToolPage({ params }: PageProps<"/[tool]">) {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       name: `${tool.name} — ${SITE.name}`,
-      url: `${SITE.url}/${tool.slug}`,
+      url: `${SITE.url}/${tool.slug}/`,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Any (web browser)",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -74,7 +74,7 @@ export default async function ToolPage({ params }: PageProps<"/[tool]">) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
-        { "@type": "ListItem", position: 2, name: tool.name, item: `${SITE.url}/${tool.slug}` },
+        { "@type": "ListItem", position: 2, name: tool.name, item: `${SITE.url}/${tool.slug}/` },
       ],
     },
   ];

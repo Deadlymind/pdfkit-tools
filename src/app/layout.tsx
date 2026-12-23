@@ -1,3 +1,4 @@
+import { DesignArrives } from "@/design/arrive";
 import { LanguageRuntime } from "./language";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -59,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <DesignArrives here="classic" />
+      </head>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <TooltipProvider>

@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "Trình duyệt không thể mã hóa ảnh. Giảm độ phân giải.",
   "Your browser could not prepare the image.": "Trình duyệt không thể chuẩn bị ảnh.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Trình duyệt hết bộ nhớ. Thử tệp nhỏ hơn hoặc ít trang hơn.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Giao diện mới có lưu các tệp bạn mở, nhưng chỉ trong trình duyệt này. Bạn có thể xóa chúng trên trang quyền riêng tư của giao diện đó.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Trình duyệt lưu lựa chọn ngôn ngữ và giao diện của bạn. Tệp không được ghi vào bộ nhớ cục bộ, IndexedDB hoặc cookie.",
   "Your documents stay": "Tài liệu của bạn luôn",
   "Your documents stay yours.": "Tài liệu của bạn luôn thuộc về bạn.",

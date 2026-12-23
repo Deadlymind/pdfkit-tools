@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "ブラウザーで画像をエンコードできませんでした。解像度を下げてください。",
   "Your browser could not prepare the image.": "ブラウザーで画像を準備できませんでした。",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "ブラウザーのメモリが不足しました。ファイルサイズかページ数を減らしてください。",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "新しいデザインでは、開いたファイルがこのブラウザー内にのみ保存されます。新しいデザインのプライバシーページで消去できます。",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "ブラウザーには言語とテーマの設定が保存されます。ファイルはローカルストレージ、IndexedDB、Cookieに書き込みません。",
   "Your documents stay": "文書はいつでも",
   "Your documents stay yours.": "文書はあなたの手元に残ります。",

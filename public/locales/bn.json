@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "ব্রাউজার ছবিটি এনকোড করতে পারেনি। রেজোলিউশন কমান।",
   "Your browser could not prepare the image.": "ব্রাউজার ছবিটি প্রস্তুত করতে পারেনি।",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "ব্রাউজারের মেমোরি শেষ। ছোট ফাইল বা কম পৃষ্ঠা দিয়ে চেষ্টা করুন।",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "তবে নতুন ডিজাইন আপনার খোলা ফাইলগুলো রেখে দেয়, শুধু এই ব্রাউজারে। এর গোপনীয়তা পৃষ্ঠা থেকে আপনি সেগুলো মুছে ফেলতে পারেন।",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "ব্রাউজার আপনার ভাষা ও থিমের পছন্দ সংরক্ষণ করে। ফাইল স্থানীয় স্টোরেজ, IndexedDB বা কুকিতে লেখা হয় না।",
   "Your documents stay": "আপনার নথি",
   "Your documents stay yours.": "আপনার নথি আপনারই থাকে।",

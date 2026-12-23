@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // hosted anywhere (GitHub Pages, Netlify, S3, nginx...).
   output: isStaticExport ? "export" : undefined,
   basePath,
+  // The web server answers for both designs, and it looks for a folder with an index.html.
+  trailingSlash: true,
   poweredByHeader: false,
   turbopack: {
     rules: {

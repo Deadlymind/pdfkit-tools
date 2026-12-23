@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "Tarayıcınız görüntüyü kodlayamadı. Çözünürlüğü düşürün.",
   "Your browser could not prepare the image.": "Tarayıcınız görüntüyü hazırlayamadı.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Tarayıcı belleği tükendi. Daha küçük dosya veya daha az sayfa deneyin.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Yeni tasarım ise açtığınız dosyaları yalnızca bu tarayıcıda saklar. Bunları onun gizlilik sayfasından silebilirsiniz.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Tarayıcınız dil ve tema tercihlerinizi kaydeder. Dosyalarınız yerel depolamaya, IndexedDB’ye veya çerezlere yazılmaz.",
   "Your documents stay": "Belgeleriniz",
   "Your documents stay yours.": "Belgeleriniz size ait kalır.",

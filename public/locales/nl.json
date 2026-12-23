@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "De browser kon de afbeelding niet coderen. Verlaag de resolutie.",
   "Your browser could not prepare the image.": "De browser kon de afbeelding niet voorbereiden.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Onvoldoende browsergeheugen. Probeer een kleiner bestand of minder pagina’s.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Het nieuwe ontwerp bewaart de bestanden die je opent wel, maar alleen in deze browser. Je kunt ze wissen op de privacypagina van dat ontwerp.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Je browser bewaart je taal- en themavoorkeuren. Bestanden worden niet in lokale opslag, IndexedDB of cookies geschreven.",
   "Your documents stay": "Je documenten blijven",
   "Your documents stay yours.": "Je documenten blijven van jou.",

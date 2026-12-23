@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "تعذّر على المتصفح ترميز الصورة. جرّب دقة أقل.",
   "Your browser could not prepare the image.": "تعذّر على المتصفح تجهيز الصورة.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "نفدت ذاكرة المتصفح. جرّب ملفًا أصغر أو صفحات أقل.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "أما التصميم الجديد فيحتفظ بالملفات التي تفتحها، في هذا المتصفح فقط. ويمكنك محوها من صفحة الخصوصية فيه.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "يحفظ المتصفح تفضيلات اللغة والمظهر. لا تُكتب ملفاتك في التخزين المحلي أو IndexedDB أو ملفات تعريف الارتباط.",
   "Your documents stay": "مستنداتك تبقى",
   "Your documents stay yours.": "مستنداتك تبقى لك وحدك.",

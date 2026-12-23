@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "Peramban gagal mengodekan gambar. Turunkan resolusi.",
   "Your browser could not prepare the image.": "Peramban gagal menyiapkan gambar.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Memori peramban habis. Coba berkas lebih kecil atau kurangi halaman.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Desain baru memang menyimpan file yang Anda buka, hanya di browser ini. Anda dapat menghapusnya di halaman privasi desain tersebut.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Peramban menyimpan pilihan bahasa dan tema Anda. Berkas tidak ditulis ke penyimpanan lokal, IndexedDB, atau kuki.",
   "Your documents stay": "Dokumen Anda tetap",
   "Your documents stay yours.": "Dokumen Anda tetap milik Anda.",

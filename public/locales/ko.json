@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "브라우저에서 이미지를 인코딩할 수 없습니다. 해상도를 낮춰 보세요.",
   "Your browser could not prepare the image.": "브라우저에서 이미지를 준비할 수 없습니다.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "브라우저 메모리가 부족합니다. 더 작은 파일이나 적은 페이지로 시도하세요.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "새 디자인은 여는 파일을 이 브라우저에만 보관합니다. 새 디자인의 개인정보 보호 페이지에서 지울 수 있습니다.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "브라우저에 언어와 테마 설정이 저장됩니다. 파일은 로컬 저장소, IndexedDB, 쿠키에 기록하지 않습니다.",
   "Your documents stay": "내 문서는",
   "Your documents stay yours.": "내 문서는 내 기기에 그대로.",

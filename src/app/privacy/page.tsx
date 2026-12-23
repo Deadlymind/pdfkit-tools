@@ -1,6 +1,7 @@
 import { Check, Cpu, HardDrive, ShieldCheck, X } from "lucide-react";
 import type { Metadata } from "next";
 
+import { DesignNote } from "@/design/DesignSwitch";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -99,6 +100,10 @@ export default function PrivacyPage() {
             Your browser saves your language and theme preferences. Your files are not written to
             local storage, IndexedDB or cookies.
           </p>
+          <p className="mt-3 text-muted-foreground">
+            The new design does keep the files you open, in this browser only. You can clear them on its privacy page.
+          </p>
+          <DesignNote className="mt-3 text-muted-foreground" />
         </section>
 
         <section>

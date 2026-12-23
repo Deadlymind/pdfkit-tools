@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "ब्राउज़र इमेज एन्कोड नहीं कर सका। रिज़ॉल्यूशन घटाएँ।",
   "Your browser could not prepare the image.": "ब्राउज़र इमेज तैयार नहीं कर सका।",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "ब्राउज़र की मेमोरी भर गई। छोटी फ़ाइल या कम पेज आज़माएँ।",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "नया डिज़ाइन आपकी खोली हुई फ़ाइलें रखता है, लेकिन केवल इसी ब्राउज़र में। आप उन्हें उसके गोपनीयता पेज पर हटा सकते हैं।",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "ब्राउज़र आपकी भाषा और थीम की पसंद सेव करता है। फ़ाइलें लोकल स्टोरेज, IndexedDB या कुकी में नहीं लिखी जातीं।",
   "Your documents stay": "आपके दस्तावेज़",
   "Your documents stay yours.": "आपके दस्तावेज़ आपके ही रहते हैं।",

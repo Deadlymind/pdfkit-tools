@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "Le navigateur n’a pas pu encoder l’image. Réduisez la résolution.",
   "Your browser could not prepare the image.": "Le navigateur n’a pas pu préparer l’image.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Mémoire du navigateur épuisée. Essayez un fichier plus petit ou moins de pages.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Le nouveau design, lui, conserve les fichiers que vous ouvrez, uniquement dans ce navigateur. Vous pouvez les effacer sur sa page de confidentialité.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Votre navigateur enregistre vos préférences de langue et de thème. Vos fichiers ne sont écrits ni dans le stockage local, ni dans IndexedDB, ni dans les cookies.",
   "Your documents stay": "Vos documents restent",
   "Your documents stay yours.": "Vos documents restent à vous.",

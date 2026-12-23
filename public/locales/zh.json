@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "浏览器无法编码图片。请降低分辨率。",
   "Your browser could not prepare the image.": "浏览器无法准备图片。",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "浏览器内存不足。请尝试较小的文件或减少页数。",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "新版设计会保存你打开的文件，但只保存在此浏览器中。你可以在新版设计的隐私页面中清除它们。",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "浏览器会保存你的语言和主题偏好。文件不会写入本地存储、IndexedDB 或 Cookie。",
   "Your documents stay": "你的文档始终",
   "Your documents stay yours.": "你的文档始终属于你。",

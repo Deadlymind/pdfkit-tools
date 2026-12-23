@@ -954,6 +954,7 @@
   "Your browser could not encode the image. Try a lower resolution.": "Браузеру не вдалося закодувати зображення. Зменште роздільну здатність.",
   "Your browser could not prepare the image.": "Браузеру не вдалося підготувати зображення.",
   "Your browser ran out of memory while processing this file. Try a smaller file or fewer pages.": "Браузеру забракло пам’яті. Спробуйте менший файл або менше сторінок.",
+  "The new design does keep the files you open, in this browser only. You can clear them on its privacy page.": "Новий дизайн зберігає відкриті файли, але лише в цьому браузері. Видалити їх можна на його сторінці про конфіденційність.",
   "Your browser saves your language and theme preferences. Your files are not written to local storage, IndexedDB or cookies.": "Браузер зберігає вибрані мову й тему. Файли не записуються в локальне сховище, IndexedDB або cookie.",
   "Your documents stay": "Ваші документи залишаються",
   "Your documents stay yours.": "Ваші документи залишаються вашими.",
