@@ -40,6 +40,14 @@ function torn(head: HTMLElement): boolean {
 
 function fit(language: string): void {
   const page = document.documentElement;
+  // A size that glides to its new value would be measured on the way there.
+  page.dataset.wholeStill = "";
+  measure(page, language);
+  void page.offsetWidth;
+  delete page.dataset.wholeStill;
+}
+
+function measure(page: HTMLElement, language: string): void {
   for (const head of document.querySelectorAll<HTMLElement>("[data-whole-size], [data-whole-room]")) {
     head.style.removeProperty("--whole-size");
     head.style.removeProperty("--whole-room");

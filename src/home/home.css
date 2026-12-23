@@ -496,9 +496,10 @@
   }
   .desk-open {
     justify-self: start;
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 8px 14px;
   }
   .desk-field {
     display: block;
