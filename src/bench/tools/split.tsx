@@ -12,7 +12,7 @@ import { fileName, readableSize, save, toast } from "@/kit";
 import { useLocale } from "@/use-locale";
 import { Bench } from "../Bench";
 import { Choices, Group, Slider, TextField } from "../fields";
-import { type BodyProps, LeftOver, lightEnough, named, pagesNamed, Stage, stemOf, usePageWidth, usePdfIntake } from "../parts";
+import { type BodyProps, LeftOver, lightEnough, named, pagesNamed, Stage, stemOf, usePageWidth, usePdfIntake, useTwice } from "../parts";
 import { everything } from "../pick";
 import { useResult } from "../result";
 import { Slip } from "../Slip";
@@ -52,8 +52,9 @@ export default function Split({ desk, paper }: BodyProps) {
   const set = (change: Partial<State>, label?: string) => work.set((now) => ({ ...now, ...change }), label);
   const partOf = everything(count).map((page) => parts.findIndex(({ start, end }) => page >= start && page <= end));
 
+  const twice = useTwice();
   const saveOne = async (index: number) => {
-    if (single !== null) return;
+    if (single !== null || twice(String(index))) return;
     setSingle(index);
     try {
       const { files } = await result.get();

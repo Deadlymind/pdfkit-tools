@@ -1,7 +1,7 @@
 "use client";
 // The first thing people see: a PDF lies on the desk with its pages spread out, beside it the tools that fit it, and
 // each one shows on the pages what it would do. The pages can be sorted right here.
-import { FileText, FolderOpen } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -9,19 +9,20 @@ import { insetOf, none } from "@/bench/frames";
 import { PasswordForm, pdfs } from "@/bench/parts";
 import { Crossed } from "@/bench/tools/Crossed";
 import { Order } from "@/bench/tools/Order";
+import { pagesAndSize, Tray } from "@/bench/Tray";
 import { layDown, layPictures } from "@/bench/work";
 import { type Facts, factOf, factsOf, sampleFacts } from "@/desk/facts";
 import { looks as faceLooks } from "@/desk/letters";
-import { pictureEndings } from "@/desk/open";
+import { isPdf, pictureEndings } from "@/desk/open";
 import { Ghost } from "@/desk/Pages";
 import { Marks, Sheet } from "@/desk/Sheet";
 import { movedTo, useSort } from "@/desk/sort";
-import { type Paper, samples, sampleSeal, workOf } from "@/desk/desk";
+import { type Paper, samples, sampleSeal, together, workOf } from "@/desk/desk";
 import { deskNow, keepWork, onDesk, putAway, useDesk } from "@/desk/store";
 import { widthOf as letters } from "@/engine/widths";
 import { textsOf } from "@/engine/texts";
 import { plural, t } from "@/i18n";
-import { readableSize, useCommands, useIntake } from "@/kit";
+import { readableSize, toast, useCommands, useIntake } from "@/kit";
 import { pathOf, toolOf, type ToolSlug } from "@/tools/list";
 import { Pictogram } from "@/tools/Pictogram";
 import { useLocale } from "@/use-locale";
@@ -29,8 +30,10 @@ import { actOf, type Pose, shown, widthOf } from "./acts";
 
 /** Those with something to say about the file come first, in this order. */
 const telling: readonly ToolSlug[] = ["rotate-pdf", "split-pdf", "booklet-pdf", "crop-pdf", "pdf-to-text", "edit-metadata"];
-const always: readonly ToolSlug[] = ["merge-pdf", "text-watermark", "organize-pdf", "extract-pages", "delete-pages", "add-page-numbers", "pdf-to-image"];
+const always: readonly ToolSlug[] = ["merge-pdf", "split-pdf", "text-watermark", "organize-pdf", "extract-pages", "delete-pages", "add-page-numbers", "pdf-to-image"];
 const readers: readonly ToolSlug[] = ["pdf-to-image", "pdf-to-text"];
+/** They have nothing to do in a file with one page. */
+const several: readonly ToolSlug[] = ["split-pdf", "organize-pdf", "extract-pages", "delete-pages", "booklet-pdf"];
 const most = 8;
 
 function useFacts(paper: Paper): Facts | undefined {
@@ -81,16 +84,24 @@ export function Desk() {
     multiple: true,
     dropText: t("Drop a PDF or pictures here"),
     onFiles: (files) => {
-      const isPdf = (one: File) => /\.pdf$/i.test(one.name) || one.type === "application/pdf";
       const documents = files.filter(isPdf);
-      if (documents.length) return void layDown(documents);
+      const others = files.length - documents.length;
+      if (documents.length) {
+        void layDown(documents);
+        if (others) toast(plural(others, "{count} picture was left out", "{count} pictures were left out"), { description: t("Open pictures without a PDF, and each of them becomes a page.") });
+        return;
+      }
       void layPictures(files).then((good) => good && router.push(pathOf("jpg-to-pdf")));
     },
   });
   useCommands([{ id: "open", title: t("Open a PDF"), group: t("File"), keys: "mod+o", run: intake.pick }]);
 
   const telled = new Map(telling.map((tool) => [tool, factOf(tool, paper, facts)]));
-  const suited: ToolSlug[] = [...telling.filter((tool) => telled.get(tool)), ...always, ...telling.filter((tool) => !telled.get(tool))];
+  // Whoever opens several files at once most likely wants one of them.
+  const group = together(desk, paper);
+  const puts = group.length > 1 ? plural(group.length, "Puts your {count} file together", "Puts your {count} files together") : undefined;
+  const all = new Set<ToolSlug>([...(puts ? ["merge-pdf" as const] : []), ...telling.filter((tool) => telled.get(tool)), ...always, ...telling]);
+  const suited = [...all].filter((tool) => paper.pages.length > 1 || !several.includes(tool));
   // Pages that were sorted right here have to have somewhere to go.
   const fitting = paper.locked ? readers : (order ? ["organize-pdf" as const, ...suited.filter((tool) => tool !== "organize-pdf")] : suited).slice(0, most);
   const tool = pointed && fitting.includes(pointed) ? pointed : order ? "organize-pdf" : (fitting[0] ?? null);
@@ -99,6 +110,7 @@ export function Desk() {
   const now = order ?? paper.pages.slice(0, count).map((_, page) => page);
   /** Pages in the order in which they lie there. */
   const lying = own ? now : now.map((_, page) => page);
+  const guest = group.find(({ id }) => id !== paper.id) ?? samples.letter;
   const sort = useSort({
     list,
     keys: lying.map(String),
@@ -171,23 +183,20 @@ export function Desk() {
                 })}
                 {sort.gap ? <li className="gap" aria-hidden="true" style={{ insetBlockStart: sort.gap.y, left: sort.gap.x, blockSize: sort.gap.height }} /> : null}
               </ol>
-              {act.guest?.map((one, index) => (
-                <span key={index} className="lying guest" style={pose(one, samples.letter.pages[0])} aria-hidden="true">
-                  <Sheet paper={samples.letter} page={index} />
+              {act.guest?.slice(0, guest.pages.length).map((one, index) => (
+                <span key={index} className="lying guest" style={pose(one, guest.pages[index])} aria-hidden="true">
+                  <Sheet paper={guest} page={index} />
                 </span>
               ))}
               {act.lines?.map(({ x, from, to }, index) => <span key={`${tool} ${index}`} className="pencil" aria-hidden="true" style={{ left: `${x}cqw`, top: `${from}cqw`, height: `${to - from}cqw` }} />)}
             </div>
           )}
-          <p className="mat-name">
-            <FileText size={18} aria-hidden="true" />
-            <strong data-user-content="">{paper.name}</strong>
+          <div className="mat-name">
+            <Tray paper={paper} onPick={intake.pick} />
             {paper.sample ? <em>Sample</em> : null}
-            <span data-user-content="">
-              {paper.pages.length ? t("{pages}, {size}", { pages: plural(paper.pages.length, "{count} page", "{count} pages"), size: readableSize(paper.size) }) : readableSize(paper.size)}
-            </span>
+            <span data-user-content="">{paper.pages.length ? pagesAndSize(paper.pages.length, paper.size) : readableSize(paper.size)}</span>
             {paper.pages.length > shown ? <span data-user-content="">{t("The first {count} are shown.", { count: shown })}</span> : null}
-          </p>
+          </div>
         </div>
         <div className="fitting">
           <h2>{paper.locked ? "What works with this file" : "What fits this file"}</h2>
@@ -195,7 +204,7 @@ export function Desk() {
           <ul ref={links}>
             {fitting.map((slug) => {
               const one = toolOf(slug);
-              const fact = slug === "organize-pdf" && order ? t("Sorted on the desk, ready to be saved") : (telled.get(slug) ?? factOf(slug, paper, facts));
+              const fact = slug === "organize-pdf" && order ? t("Sorted on the desk, ready to be saved") : slug === "merge-pdf" && puts ? puts : (telled.get(slug) ?? factOf(slug, paper, facts));
               return (
                 <li key={slug} data-tool={slug}>
                   <Link

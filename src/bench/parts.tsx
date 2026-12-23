@@ -3,7 +3,7 @@
 import { KeyRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { Desk, Paper } from "@/desk/desk";
 import { keepOpen, keepWide, openLocked } from "@/desk/store";
 import type { Job } from "@/engine/jobs";
@@ -28,6 +28,16 @@ export const pdfs = ".pdf,application/pdf";
 /** Takes PDFs for the tools that work on one at a time. */
 export function usePdfIntake(): Intake {
   return useIntake({ accept: pdfs, multiple: true, dropText: t("Drop a PDF file here"), onFiles: (files) => void layDown(files) });
+}
+
+/** Tells the second half of a double click, which would save the same file again. `what` names the button. */
+export function useTwice(): (what: string) => boolean {
+  const last = useRef({ what: "", at: Number.NEGATIVE_INFINITY });
+  return useCallback((what) => {
+    const before = last.current;
+    last.current = { what, at: performance.now() };
+    return before.what === what && last.current.at - before.at < 600;
+  }, []);
 }
 
 /* Names */

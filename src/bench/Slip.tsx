@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { isStopped } from "@/desk/work";
 import type { Note } from "@/engine/copy";
 import type { Made } from "@/engine/jobs";
-import { said, troubleOf } from "@/engine/say";
+import { said, told, troubleOf } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
 import { fileName, readableSize, save, SendMenu, toast, useCommands } from "@/kit";
 import { useArriving } from "@/desk/store";
@@ -13,6 +13,7 @@ import { tools, type ToolSlug } from "@/tools/list";
 import { Pictogram } from "@/tools/Pictogram";
 import { useLocale } from "@/use-locale";
 import { Popup } from "./fields";
+import { useTwice } from "./parts";
 import type { Result } from "./result";
 import { useCarry } from "./work";
 
@@ -58,17 +59,18 @@ export type SlipProps = {
 export function Slip({ tool, before, after, result, name, suggested, onName, ending, blocked: missing, pack, children }: SlipProps) {
   useLocale();
   const arriving = useArriving();
-  const blocked = arriving ? t("Opening {name}…", { name: arriving }) : missing;
+  const blocked = arriving ? t("Opening {name}…", { name: told(arriving) }) : missing;
   const [saved, setSaved] = useState<{ of: Made; at: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const carry = useCarry(tool);
+  const twice = useTwice();
   const full = fileName(name.trim() || suggested, ending);
   const { made, size, busy, done, trouble } = result;
   const { type, words } = endings[ending];
   const packed = (files: Made): Blob => pack?.(files) ?? new Blob([new Uint8Array(files.files[0].bytes)], { type });
 
   const download = async () => {
-    if (blocked || waiting) return;
+    if (blocked || waiting || twice("save")) return;
     setWaiting(true);
     try {
       const files = await result.get();
@@ -107,7 +109,7 @@ export function Slip({ tool, before, after, result, name, suggested, onName, end
               <th scope="row">{before ? "After" : "Result"}</th>
               <td data-user-content="">{blocked || !after ? "–" : after}</td>
               <td data-user-content="" aria-live="polite">
-                {blocked ? "" : size !== undefined ? readableSize(size) : busy ? `${Math.round(done * 100)} %` : ""}
+                {blocked ? "" : size !== undefined ? readableSize(size) : busy ? done.toLocaleString(locale(), { style: "percent" }) : ""}
               </td>
             </tr>
           </tbody>

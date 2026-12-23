@@ -1,13 +1,14 @@
 "use client";
 import { ImageUp } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
-import { openAll, pictureEndings, pictureFrom } from "@/desk/open";
+import { isPdf, openAll, pictureEndings, pictureFrom } from "@/desk/open";
 import { Pages } from "@/desk/Pages";
 import { Marks } from "@/desk/Sheet";
 import { type Look, type PictureItem, sampleSeal } from "@/desk/desk";
 import { usePicture } from "@/desk/usePicture";
 import type { Job } from "@/engine/jobs";
 import { type PicturePlace, pictureStamps } from "@/engine/place";
+import { told } from "@/engine/say";
 import { t } from "@/i18n";
 import { toast, useIntake } from "@/kit";
 import { useLocale } from "@/use-locale";
@@ -48,10 +49,9 @@ export default function Seal({ desk, paper }: BodyProps) {
     tellAll(bad);
     if (good[0]) {
       set({ picture: good[0] });
-      toast.success(t("“{name}” is the stamp now", { name: good[0].name }), { id: "open" });
+      toast.success(t("“{name}” is the stamp now", { name: told(good[0].name) }), { id: "open", description: files.length > 1 ? t("There is one stamp at a time, so the other pictures were left out.") : undefined });
     }
   };
-  const isPdf = (one: File) => /\.pdf$/i.test(one.name) || one.type === "application/pdf";
   const intake = useIntake({
     accept: `${pdfs},${pictureEndings}`,
     multiple: true,
@@ -77,7 +77,9 @@ export default function Seal({ desk, paper }: BodyProps) {
             <div className="stamp-picture">
               <span className="stamp-thumb">{url ? <img src={url} alt="" /> : null}</span>
               <div>
-                <p data-user-content="">{picture.name}</p>
+                <p data-user-content="">
+                  <bdi>{picture.name}</bdi>
+                </p>
                 <p className="hint" data-user-content="">
                   {t("{width} × {height} pixels", { width: picture.width, height: picture.height })}
                 </p>

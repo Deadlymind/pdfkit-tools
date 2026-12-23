@@ -1,5 +1,5 @@
 "use client";
-import { Check as Tick } from "lucide-react";
+import { Check as Tick, Download, LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { Pages } from "@/desk/Pages";
 import { paintPage } from "@/desk/pdfjs";
@@ -15,7 +15,7 @@ import { fileName, picture, readableSize, save, toast, useCommands } from "@/kit
 import { useLocale } from "@/use-locale";
 import { Bench } from "../Bench";
 import { Choices, Group, Slider } from "../fields";
-import { type BodyProps, named, Stage, stemOf, usePageWidth, usePdfIntake } from "../parts";
+import { type BodyProps, named, Stage, stemOf, usePageWidth, usePdfIntake, useTwice } from "../parts";
 import { PickButtons } from "../PickButtons";
 import { everything, others, pressed } from "../pick";
 import { useMaking } from "../result";
@@ -78,8 +78,9 @@ export default function Images({ desk, paper }: BodyProps) {
     { id: "none", title: t("Deselect all"), group: t("Pages"), keys: "escape", run: () => pick([]), when: picked.length > 0 },
     { id: "invert", title: t("Invert selection"), group: t("Pages"), run: () => pick(others(picked, count)) },
   ]);
+  const twice = useTwice();
   const saveOne = async (page: number) => {
-    if (one !== null) return;
+    if (one !== null || twice(String(page))) return;
     setOne(page);
     try {
       const at = result.made ? picked.indexOf(page) : -1;
@@ -181,8 +182,9 @@ export default function Images({ desk, paper }: BodyProps) {
               <span>
                 <strong data-user-content="">{page + 1}</strong>
               </span>
-              <button type="button" className="btn small" disabled={one !== null} aria-label={t("Download {name}", { name: `${nameOf(page)}.${kind}` })} onClick={() => void saveOne(page)}>
-                {one === page ? "Working…" : "Download"}
+              <button type="button" className="btn small foot-save" disabled={one !== null} aria-label={t("Download {name}", { name: `${nameOf(page)}.${kind}` })} onClick={() => void saveOne(page)}>
+                {one === page ? <LoaderCircle size={17} className="turning" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+                <span>{one === page ? "Working…" : "Download"}</span>
               </button>
             </>
           )}

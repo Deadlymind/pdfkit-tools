@@ -36,8 +36,20 @@ export function inCorner(page: Size, thing: Size, corner: Corner, margin: number
 /** Where a number stands on its page, as its lower left corner. `index` counts the pages of the document from 0. */
 export const numberAt = (page: Size, text: Size, index: number, { corner, mirror, margin }: { corner: Corner; mirror?: boolean; margin: number }): Spot => inCorner(page, text, mirror && index % 2 ? mirrored(corner) : corner, margin);
 
+export type Layout = "center" | "tiled";
 /** The size of a text stamp: chosen for A4, and the same share of any other page. */
-export const stampSize = (page: Size, size: number): number => (size * Math.min(page.width, page.height)) / 595;
+const chosenSize = (page: Size, size: number): number => (size * Math.min(page.width, page.height)) / 595;
+/** A single stamp is set smaller when some of its words would run off the page. `words` is measured in sizes of the type. */
+export function stampSize(page: Size, words: Size, { size, angle, layout }: { size: number; angle: number; layout: Layout }): number {
+  const chosen = chosenSize(page, size);
+  if (layout === "tiled") return chosen;
+  const turn = (angle * Math.PI) / 180;
+  const [along, across] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+  const room = 0.96;
+  return Math.min(chosen, (page.width * room) / (words.width * along + words.height * across), (page.height * room) / (words.width * across + words.height * along));
+}
+/** Whether a stamp had to be set smaller than it was chosen. */
+export const wasShrunk = (page: Size, words: Size, look: { size: number; angle: number; layout: Layout }): boolean => stampSize(page, words, look) < chosenSize(page, look.size) - 0.01;
 
 /** At most this many copies of a stamp on one page. */
 const most = 400;
@@ -59,7 +71,6 @@ export function tiles(page: Size, tile: Size): Spot[] {
   return found.slice(0, most);
 }
 
-export type Layout = "center" | "tiled";
 /** Centres of a text stamp whose capitals are `text.height` high. */
 export const textStamps = (page: Size, text: Size, layout: Layout): Spot[] =>
   layout === "tiled" ? tiles(page, { width: text.width * 1.6, height: text.height * 5 }) : [{ x: page.width / 2, y: page.height / 2 }];

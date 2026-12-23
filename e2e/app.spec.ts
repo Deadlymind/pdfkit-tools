@@ -96,7 +96,7 @@ test.describe("the desk", () => {
   test("takes a file of one's own and says what fits it", async ({ page }) => {
     await open(page, "/");
     await put(page, [pdfOf("Letters of a harbour.pdf", await turned())]);
-    await expect(page.locator(".mat-name strong")).toHaveText("Letters of a harbour.pdf");
+    await expect(page.locator(".mat-name .tray-name")).toHaveText("Letters of a harbour.pdf");
     await expect(page.locator(".mat li.lying")).toHaveCount(5);
     // Pages 2, 3 and 4 were drawn upright and then turned.
     await expect(tool(page, "rotate-pdf").locator("small")).toHaveText("3 pages do not stand upright");
@@ -111,6 +111,49 @@ test.describe("the desk", () => {
     await expect(page).toHaveURL(/\/jpg-to-pdf\/$/);
     await expect(page.locator(".cell")).toHaveCount(2);
     await expect(page.locator(".cell").first()).toContainText("quay.jpg");
+  });
+
+  test("puts files together that were opened at once, and names what it left out", async ({ page }) => {
+    await open(page, "/");
+    await put(page, [pdfOf("second.pdf", await plain(2)), pdfOf("first.pdf", await plain(3)), jpgOf("quay.jpg", photo(1))]);
+    await expect(page.locator(".k-toast").filter({ hasText: "1 picture was left out" })).toBeVisible();
+    const merge = page.locator(".fitting li").first();
+    await expect(merge).toContainText("Merge PDF");
+    await expect(merge).toContainText("Puts your 2 files together");
+    // The other file waits in the list beside the name.
+    await expect(page.locator(".mat li.lying")).toHaveCount(2);
+    await page.locator(".mat-name .tray-button").click();
+    await page.locator(".popup .tray-file").filter({ hasText: "first.pdf" }).click();
+    await expect(page.locator(".mat li.lying")).toHaveCount(3);
+    await merge.getByRole("link").click();
+    await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf"]);
+    expect(await pages((await saved(page)).bytes)).toHaveLength(5);
+
+    // Two more, after the list has got an own life: nobody's files are mixed without a question.
+    await page.locator(".brand").click();
+    await put(page, [pdfOf("third.pdf", await plain(1)), pdfOf("fourth.pdf", await plain(1))]);
+    await expect(merge).toContainText("Puts your 2 files together");
+    await merge.getByRole("link").click();
+    await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf"]);
+    await expect(page.locator(".left-over")).toContainText("2 files lie on the desk, but not in this list.");
+    await page.getByRole("button", { name: "Start a new list" }).click();
+    await expect(page.locator(".bundle h2")).toHaveText(["third.pdf", "fourth.pdf"]);
+    await undo(page).click();
+    await page.getByRole("button", { name: "Add them" }).click();
+    await expect(page.locator(".bundle h2")).toHaveText(["second.pdf", "first.pdf", "third.pdf", "fourth.pdf"]);
+    // What somebody takes out is not offered again.
+    await page.getByRole("button", { name: "Remove fourth.pdf" }).click();
+    await expect(page.locator(".bundle")).toHaveCount(3);
+    await expect(page.locator(".left-over")).toHaveCount(0);
+  });
+
+  test("tells what a PDF is good for in the tool for pictures", async ({ page }) => {
+    await open(page, "/jpg-to-pdf/");
+    await put(page, [pdfOf("ready.pdf", await plain(2))]);
+    await expect(page.locator(".k-toast").filter({ hasText: "“ready.pdf” is on the desk" })).toContainText("It is a PDF already.");
+    await put(page, [pdfOf("ready.pdf", await plain(2)), jpgOf("quay.jpg", photo(1))]);
+    await expect(page.locator(".k-toast").filter({ hasText: "1 PDF was left out" })).toBeVisible();
+    await expect(page.locator(".cell")).toHaveCount(1);
   });
 
   test("finds a tool under the names people have for it", async ({ page }) => {
@@ -711,6 +754,39 @@ test.describe("work goes on", () => {
     await page.locator(".rail").getByRole("link", { name: "Merge PDF" }).click();
     await expect(page).toHaveURL(/\/merge-pdf\/$/);
     await expect.poll(() => filesOnDevice(page), { timeout: 15_000 }).toBe(1);
+  });
+
+  test("two tabs with different files leave each other's alone", async ({ page, context }) => {
+    const other = await context.newPage();
+    for (const one of [page, other]) await open(one, "/rotate-pdf/");
+    await put(page, [pdfOf("folds.pdf", await plain(2))]);
+    await put(other, [pdfOf("letters.pdf", await plain(3))]);
+    // Files are put away a moment after a tool closes.
+    for (const one of [page, other]) await one.locator(".rail").getByRole("link", { name: "Crop Pages" }).click();
+    await page.waitForTimeout(7500);
+    expect(await filesOnDevice(page)).toBe(2);
+    await other.close();
+    await page.goto("/rotate-pdf/");
+    await settle(page);
+    await expect(fileName(page)).toHaveText("letters.pdf");
+    await page.getByRole("button", { name: "Show the other one" }).click();
+    await expect(fileName(page)).toHaveText("folds.pdf");
+    await page.getByRole("button", { name: "Right 90°" }).click();
+    expect((await pages((await saved(page)).bytes)).map((one) => one.getRotation().angle)).toEqual([90, 90]);
+  });
+
+  test("a double click saves one file", async ({ page }) => {
+    let count = 0;
+    page.on("download", () => {
+      count += 1;
+    });
+    await open(page, "/rotate-pdf/");
+    await page.getByRole("button", { name: "Right 90°" }).click();
+    await page.getByRole("button", { name: "Download PDF", exact: true }).dblclick();
+    await page.waitForTimeout(1500);
+    expect(count).toBe(1);
+    await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+    await expect.poll(() => count).toBe(2);
   });
 
   test("no file and no name leaves the browser", async ({ page }) => {

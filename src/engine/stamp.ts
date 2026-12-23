@@ -142,7 +142,7 @@ export async function stampText(doc: PDFDocument, job: TextJob, tell = quiet): P
   const look = glass(doc, job.opacity);
   chosen.forEach((index, done) => {
     const frame = frameOf(pages[index]);
-    const size = stampSize(frame, job.size);
+    const size = stampSize(frame, mark.size, job);
     const words = { width: mark.size.width * size, height: mark.size.height * size };
     print(pages[index], mark.ref, textStamps(frame, words, job.layout).map((spot) => around(spot, words, job.angle, size / 100)), look);
     if (done % 20 === 0) tell(done / chosen.length);

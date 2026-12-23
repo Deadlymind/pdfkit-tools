@@ -617,6 +617,11 @@ input.swatch::-webkit-color-swatch {
   display: grid;
   grid-template-columns: repeat(2, minmax(min-content, 1fr));
 }
+/* A column is never narrower than its longest word. */
+.row.even > .btn {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
 
 /* The slip: the only paper in the drawer */
 .slip {
@@ -745,7 +750,8 @@ input.swatch::-webkit-color-swatch {
 }
 .slip-progress {
   position: absolute;
-  inset: auto auto 0 0;
+  inset-block-end: 0;
+  inset-inline-start: 0;
   block-size: 4px;
   background: var(--slip-on-act);
   transition: inline-size var(--quick);
@@ -855,6 +861,7 @@ input.swatch::-webkit-color-swatch {
   background: var(--blue-soft);
 }
 .tray-file > span {
+  text-align: match-parent;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1287,7 +1294,8 @@ input.swatch::-webkit-color-swatch {
   grid-template-columns: auto minmax(120px, 232px) minmax(0, 1fr) 172px auto;
   align-items: center;
   gap: 6px 18px;
-  padding: 14px 12px 14px 4px;
+  padding-block: 14px;
+  padding-inline: 4px 12px;
   background: var(--drawer);
   border-radius: 6px;
 }
@@ -1412,7 +1420,8 @@ input.swatch::-webkit-color-swatch {
     grid-area: 2 / 2;
   }
   .bundle-text {
-    grid-area: 1 / 2;
+    grid-area: 1 / 1 / 2 / 3;
+    padding-inline-start: 10px;
   }
   .bundle-range {
     grid-area: 3 / 2 / 4 / 4;
@@ -1422,7 +1431,7 @@ input.swatch::-webkit-color-swatch {
     flex-direction: column;
   }
   .bundle-grip {
-    grid-row: 1 / span 3;
+    grid-row: 2 / span 2;
   }
   .fan {
     --wide: 54px;
@@ -1528,6 +1537,16 @@ html[dir="rtl"] .flips {
 .ghost .sheet img {
   inline-size: 100%;
   block-size: 100%;
+}
+/* The word goes when a page is too narrow for it. The button keeps its full name for screen readers. */
+.cell-foot:has(.foot-save) {
+  inline-size: 100%;
+  container-type: inline-size;
+}
+@container (max-width: 200px) {
+  .foot-save > span {
+    display: none;
+  }
 }
 .foot-name {
   flex: 1;

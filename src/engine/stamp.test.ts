@@ -61,6 +61,25 @@ describe("text stamps", () => {
     }
     expect(await placesIn(bytes, 3)).toHaveLength(1);
   });
+  it("are set smaller when words would run off the page", async () => {
+    const text = "Confidential until the shareholders have met in February";
+    for (const angle of [45, 0, -90]) {
+      const { bytes } = await stampText(await open(await turned()), words({ text, size: 160, angle, pages: [0, 1] }));
+      for (const page of [1, 2]) {
+        const mark = (await placesIn(bytes, page)).find((one) => one.text === text);
+        if (!mark) throw new Error("no stamp");
+        const turn = (angle * Math.PI) / 180;
+        const end = { x: mark.x + mark.width * Math.cos(turn), y: mark.y + mark.width * Math.sin(turn) };
+        for (const { x, y } of [mark, end]) {
+          expect(Math.min(x, y)).toBeGreaterThan(0);
+          expect(x).toBeLessThan(mark.page.width);
+          expect(y).toBeLessThan(mark.page.height);
+        }
+        // Not smaller than they have to be.
+        expect(Math.max(Math.abs(end.x - mark.x) / mark.page.width, Math.abs(end.y - mark.y) / mark.page.height)).toBeGreaterThan(0.9);
+      }
+    }
+  });
   it("cover the page as tiles", async () => {
     const { bytes } = await stampText(await open(await plain(1)), words({ layout: "tiled", size: 20 }));
     const marks = (await placesIn(bytes)).filter(({ text }) => text === "Draft");

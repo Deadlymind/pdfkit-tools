@@ -7,10 +7,10 @@ import { Gap, Ghost } from "@/desk/Pages";
 import { useFlip } from "@/desk/flip";
 import { Sheet } from "@/desk/Sheet";
 import { movedTo, placeAmong, useSort } from "@/desk/sort";
-import { isSample, type Paper, samples, untouched } from "@/desk/desk";
+import { isSample, type Paper, samples, together, untouched } from "@/desk/desk";
 import { addPapers, deskNow, layOnDesk, newId } from "@/desk/store";
 import type { Job } from "@/engine/jobs";
-import { said } from "@/engine/say";
+import { said, told } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
 import { readableSize, toast, useIntake } from "@/kit";
 import { pathOf, tools } from "@/tools/list";
@@ -25,7 +25,7 @@ import { Slip } from "../Slip";
 import { tellAll, useBegun, useWork } from "../work";
 
 type Entry = { key: string; id: string; paper: Paper; /** Empty means all pages. */ text: string };
-type State = { files: Entry[]; marks: boolean; odd: boolean; name: string };
+type State = { files: Entry[]; marks: boolean; odd: boolean; name: string; /** Files that somebody took out of the list. They are not offered again. */ out?: string[] };
 const slug = "merge-pdf";
 const entryOf = (paper: Paper): Entry => ({ key: newId(), id: paper.id, paper, text: "" });
 const start: Entry[] = [
@@ -36,8 +36,8 @@ const chosen = ({ paper, text }: Entry) => pagesOf({ all: !text.trim(), text }, 
 
 export default function Merge({ desk, paper }: BodyProps) {
   useLocale();
-  const own = !paper.sample && !paper.locked;
-  const work = useWork<State>(slug, "", desk, () => ({ files: own ? [entryOf(paper)] : start, marks: true, odd: false, name: "" }));
+  const opened = together(desk, paper);
+  const work = useWork<State>(slug, "", desk, () => ({ files: opened.length ? opened.map(entryOf) : start, marks: true, odd: false, name: "" }));
   const { files, marks, odd, name } = work.value;
   const begun = useBegun(paper);
   const list = useRef<HTMLOListElement>(null);
@@ -45,7 +45,7 @@ export default function Merge({ desk, paper }: BodyProps) {
 
   const add = async (found: readonly File[]) => {
     if (!found.length) return;
-    toast(t("Opening {name}…", { name: found[0].name }), { id: "open", duration: Number.POSITIVE_INFINITY });
+    toast(t("Opening {name}…", { name: told(found[0].name) }), { id: "open", duration: Number.POSITIVE_INFINITY });
     const { good, bad } = await openAll(found, paperFrom);
     const open = good.filter(({ locked }) => !locked);
     const shut = good.filter(({ locked }) => locked);
@@ -56,8 +56,7 @@ export default function Merge({ desk, paper }: BodyProps) {
       set((now) => ({ files: [...now.files.filter((one) => !one.paper.sample), ...open.map(entryOf)] }));
       toast.success(plural(open.length, "{count} file added", "{count} files added"), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
     }
-    if (wrong.length && !open.length) tellAll(wrong);
-    else for (const one of wrong) toast.error(said(one));
+    tellAll(wrong, !open.length);
   };
   const intake = useIntake({ accept: pdfs, multiple: true, dropText: t("Drop PDF files here"), onFiles: (found) => void add(found) });
 
@@ -75,7 +74,7 @@ export default function Merge({ desk, paper }: BodyProps) {
   useOpenWork(slug, paper.id, job, `${name || suggested}.pdf`, work.touched);
   const step = (index: number, by: number) => set((now) => ({ files: movedTo(now.files, ({ key }) => key, [now.files[index].key], index + by) }));
   const held = sort.drag && files.find(({ key }) => key === sort.drag?.keys[0]);
-  const missing = own && !files.some(({ id }) => id === paper.id);
+  const missing = opened.filter(({ id }) => !work.value.out?.includes(id) && !files.some((one) => one.id === id));
 
   return (
     <Bench
@@ -130,16 +129,23 @@ export default function Merge({ desk, paper }: BodyProps) {
           suggested={suggested}
           onName={(next) => work.amend((now) => ({ ...now, name: next }))}
           ending="pdf"
-          blocked={files.length < 2 ? t("Add at least two PDF files to merge.") : wrong >= 0 ? t("Check the pages of “{name}”.", { name: files[wrong].paper.name }) : undefined}
+          blocked={files.length < 2 ? t("Add at least two PDF files to merge.") : wrong >= 0 ? t("Check the pages of “{name}”.", { name: told(files[wrong].paper.name) }) : undefined}
         />
       }
     >
-      {missing ? (
+      {missing.length ? (
         <div className="left-over calm">
-          <p data-user-content="">{t("“{name}” lies on the desk, but not in this list.", { name: paper.name })}</p>
-          <button type="button" className="btn small main" onClick={() => set((now) => ({ files: [...now.files.filter((one) => !one.paper.sample), entryOf(paper)] }))}>
-            Add it
+          <p data-user-content="">
+            {missing.length > 1 ? plural(missing.length, "{count} file lies on the desk, but not in this list.", "{count} files lie on the desk, but not in this list.") : t("“{name}” lies on the desk, but not in this list.", { name: told(missing[0].name) })}
+          </p>
+          <button type="button" className="btn small main" onClick={() => set((now) => ({ files: [...now.files.filter((one) => !one.paper.sample), ...missing.map(entryOf)] }))}>
+            {missing.length > 1 ? "Add them" : "Add it"}
           </button>
+          {files.some((one) => !one.paper.sample) ? (
+            <button type="button" className="btn small" onClick={() => set({ files: opened.map(entryOf) })}>
+              Start a new list
+            </button>
+          ) : null}
         </div>
       ) : null}
       <ol ref={list} className="bundles" onPointerDown={sort.onPointerDown} onKeyDown={sort.onKeyDown}>
@@ -160,7 +166,9 @@ export default function Merge({ desk, paper }: BodyProps) {
                 {shown.length > 7 ? <span className="fan-more" data-user-content="">{`+${shown.length - 7}`}</span> : null}
               </div>
               <div className="bundle-text">
-                <h2 data-user-content="">{one.paper.name}</h2>
+                <h2 data-user-content="">
+                  <bdi>{one.paper.name}</bdi>
+                </h2>
                 <p>
                   {one.paper.sample ? <em>Sample</em> : null}
                   <span data-user-content="">{pagesWord(one.paper.pages.length)}</span>
@@ -183,8 +191,8 @@ export default function Merge({ desk, paper }: BodyProps) {
                   aria-label={t("Remove {name}", { name: one.paper.name })}
                   title={t("Remove {name}", { name: one.paper.name })}
                   onClick={() => {
-                    set((now) => ({ files: now.files.filter(({ key }) => key !== one.key) }));
-                    toast(t("Removed {name}", { name: one.paper.name }), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
+                    set((now) => ({ files: now.files.filter(({ key }) => key !== one.key), out: [...(now.out ?? []), one.id] }));
+                    toast(t("Removed {name}", { name: told(one.paper.name) }), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
                   }}
                 >
                   <X size={18} aria-hidden="true" />
@@ -199,7 +207,7 @@ export default function Merge({ desk, paper }: BodyProps) {
         <FilePlus2 size={22} aria-hidden="true" />
         <span>{files.length ? "Add more PDF files" : "Add PDF files"}</span>
       </button>
-      <Ghost sort={sort} total={files.length} label={held ? (sort.drag?.to === placeAmong(files.map(({ key }) => key), [held.key]) ? t("“{name}” stays where it is", { name: held.paper.name }) : t("“{name}” becomes number {position}", { name: held.paper.name, position: (sort.drag?.to ?? 0) + 1 })) : ""}>
+      <Ghost sort={sort} total={files.length} label={held ? (sort.drag?.to === placeAmong(files.map(({ key }) => key), [held.key]) ? t("“{name}” stays where it is", { name: told(held.paper.name) }) : t("“{name}” becomes number {position}", { name: told(held.paper.name), position: (sort.drag?.to ?? 0) + 1 })) : ""}>
         {held ? <Sheet paper={held.paper} page={0} /> : null}
       </Ghost>
     </Bench>

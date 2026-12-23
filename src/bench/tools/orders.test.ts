@@ -92,7 +92,9 @@ describe("what is said about a file", () => {
     expect([3, 4, 5, 8, 9].map((count) => factOf("booklet-pdf", paper(count), undefined))).toEqual([1, 1, 2, 2, 3].map((count) => `Folds from ${count} ${count > 1 ? "sheets" : "sheet"} of paper`));
   });
   it("measures the narrowest margin: a tenth of an A4 page is 21 mm", () => {
-    expect(factOf("crop-pdf", paper(1), { ...facts, ink: { left: 0.1, top: 0.2, right: 0.8, bottom: 0.8 } })).toBe("White margins of 21 mm all around");
+    expect(factOf("crop-pdf", paper(1), { ...facts, ink: { left: 0.1, top: 0.2, right: 0.8, bottom: 0.8 } })).toBe("At least 21 mm of white all around");
+    // 17.8 mm at the top, and more at the other sides.
+    expect(factOf("crop-pdf", paper(1), { ...facts, ink: { left: 0.1, top: 0.06, right: 0.8, bottom: 0.8 } })).toBe("At least 17 mm of white all around");
     expect(factOf("crop-pdf", paper(1), { ...facts, ink: { left: 0.02, top: 0.2, right: 0.8, bottom: 0.8 } })).toBeUndefined();
   });
   it("offers nothing that a locked file does not allow", () => {

@@ -1,7 +1,7 @@
 "use client";
 import { ArrowLeft, ArrowRight, FilePlus2, X } from "lucide-react";
 import { useRef } from "react";
-import { openAll, pictureEndings, pictureFrom } from "@/desk/open";
+import { isPdf, openAll, pictureEndings, pictureFrom } from "@/desk/open";
 import { Ghost, Pages } from "@/desk/Pages";
 import { movedTo, placeAmong, useSort } from "@/desk/sort";
 import { type PictureItem, samplePictures } from "@/desk/desk";
@@ -10,12 +10,13 @@ import { usePicture } from "@/desk/usePicture";
 import { inchesPerDot } from "@/engine/exif";
 import type { Job } from "@/engine/jobs";
 import { type PicturePage, picturePage } from "@/engine/place";
+import { told } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
 import { toast, useIntake } from "@/kit";
 import { useLocale } from "@/use-locale";
 import { Bench } from "../Bench";
 import { Choices, Group } from "../fields";
-import { type BodyProps, lightEnough, pagesWord, stemOf, useOpenWork, usePageWidth } from "../parts";
+import { type BodyProps, lightEnough, pagesWord, pdfs, stemOf, useOpenWork, usePageWidth } from "../parts";
 import { useResult } from "../result";
 import { Slip } from "../Slip";
 import { layDown, tellAll, useBegun, useWork } from "../work";
@@ -42,24 +43,20 @@ export default function Pictures({ desk, paper: onDesk }: BodyProps) {
   const set = (change: Partial<State> | ((now: State) => Partial<State>), label?: string) => work.set((now) => ({ ...now, ...(typeof change === "function" ? change(now) : change) }), label);
 
   const add = async (found: readonly File[]) => {
-    const isPdf = (one: File) => /\.pdf$/i.test(one.name) || one.type === "application/pdf";
     const documents = found.filter(isPdf);
     const images = found.filter((one) => !isPdf(one));
-    if (documents.length && !images.length) {
-      // Somebody brought a PDF to the tool for pictures: it goes on the desk, and the message says where it is.
-      await layDown(documents);
-      return;
-    }
-    if (!images.length) return;
-    toast(t("Opening {name}…", { name: images[0].name }), { id: "open", duration: Number.POSITIVE_INFINITY });
+    // Somebody brought a PDF to the tool for pictures: it goes on the desk, and the message says where it is.
+    if (!images.length) return layDown(documents, t("It is a PDF already. The other tools can go on with it."));
+    if (documents.length) toast(plural(documents.length, "{count} PDF was left out", "{count} PDFs were left out"), { description: t("Only pictures become pages here. Merge PDF puts the new file and the others together.") });
+    toast(t("Opening {name}…", { name: told(images[0].name) }), { id: "open", duration: Number.POSITIVE_INFINITY });
     const { good, bad } = await openAll(images, pictureFrom);
     if (good.length) {
       set((now) => ({ files: [...now.files.filter(({ id }) => !id.startsWith("/samples/")), ...good.map((one) => ({ ...one, key: newId() }))] }));
       toast.success(plural(good.length, "{count} image added", "{count} images added"), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
     }
-    tellAll(bad);
+    tellAll(bad, !good.length);
   };
-  const intake = useIntake({ accept: pictureEndings, multiple: true, paste: true, dropText: t("Drop images here"), onFiles: (found) => void add(found) });
+  const intake = useIntake({ accept: `${pictureEndings},${pdfs}`, multiple: true, paste: true, dropText: t("Drop images here"), onFiles: (found) => void add(found) });
 
   const keys = files.map(({ key }) => key);
   const sort = useSort({ list, keys, onMove: (moving, to) => set((now) => ({ files: movedTo(now.files, ({ key }) => key, moving, to) })) });
@@ -77,7 +74,7 @@ export default function Pictures({ desk, paper: onDesk }: BodyProps) {
   const drop = (key: string) => {
     const gone = files.find((one) => one.key === key);
     set((now) => ({ files: now.files.filter((one) => one.key !== key) }));
-    toast(t("Removed {name}", { name: gone?.name ?? "" }), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
+    toast(t("Removed {name}", { name: told(gone?.name ?? "") }), { id: "open", action: { label: t("Undo"), onClick: work.undo } });
   };
   const held = files.find(({ key }) => key === sort.drag?.keys[0]);
 
@@ -171,7 +168,7 @@ export default function Pictures({ desk, paper: onDesk }: BodyProps) {
             <button type="button" className="icon-btn" disabled={index === 0} aria-label={t("Move {name} earlier", { name: files[index].name })} title={t("Move {name} earlier", { name: files[index].name })} onClick={() => step(index, -1)}>
               <ArrowLeft size={17} className="flips" aria-hidden="true" />
             </button>
-            <span className="foot-name" data-user-content="" title={files[index].name}>
+            <span className="foot-name" dir="auto" data-user-content="" title={files[index].name}>
               {files[index].name}
             </span>
             <button type="button" className="icon-btn" disabled={index === files.length - 1} aria-label={t("Move {name} later", { name: files[index].name })} title={t("Move {name} later", { name: files[index].name })} onClick={() => step(index, 1)}>
@@ -187,7 +184,7 @@ export default function Pictures({ desk, paper: onDesk }: BodyProps) {
         <FilePlus2 size={22} aria-hidden="true" />
         <span>{files.length ? "Add more images" : "Add images"}</span>
       </button>
-      <Ghost sort={sort} total={files.length} label={held ? (sort.drag?.to === placeAmong(keys, [held.key]) ? t("“{name}” stays where it is", { name: held.name }) : t("“{name}” becomes page {position}", { name: held.name, position: (sort.drag?.to ?? 0) + 1 })) : ""}>
+      <Ghost sort={sort} total={files.length} label={held ? (sort.drag?.to === placeAmong(keys, [held.key]) ? t("“{name}” stays where it is", { name: told(held.name) }) : t("“{name}” becomes page {position}", { name: held.name, position: (sort.drag?.to ?? 0) + 1 })) : ""}>
         {held ? (
           <span className="sheet" style={{ aspectRatio: `${held.width} / ${held.height}` }}>
             <Picture item={held} />

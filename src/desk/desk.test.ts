@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Desk, filesOn, laid, lastWork, type Paper, type PictureItem, samples, sampleSeal, untouched, withAgain, without, withPapers, withWork, workOf } from "./desk";
+import { type Desk, filesOn, laid, lastWork, type Paper, type PictureItem, samples, sampleSeal, together, untouched, withAgain, without, withPapers, withWork, workOf } from "./desk";
 
 const paper = (id: string, size = 1000): Paper => ({ id, name: `${id}.pdf`, size, pages: [{ width: 420, height: 595 }] });
 const photo: PictureItem = { id: "photo", name: "photo.jpg", kind: "jpeg", width: 300, height: 200, size: 5 };
@@ -20,6 +20,19 @@ describe("a desk", () => {
     expect(ids(heavy)).toBe("p1 p2 p3");
     expect(ids(withPapers(heavy, [paper("p4", 100_000_000)], "p4"))).toBe("p4 p1 p2");
     expect(ids(withPapers(heavy, [paper("huge", 900_000_000)], "huge"))).toBe("huge");
+  });
+
+  it("keeps files together that were opened together, however many they are", () => {
+    const twenty = many(20).map((one, place): Paper => ({ ...one, group: "g", place, ...(place === 3 ? { locked: "change" as const } : {}) }));
+    const desk = laid(withPapers(withPapers(untouched, [paper("old")], "old"), twenty, "p1"), "p7");
+    expect(desk.tray).toHaveLength(20);
+    // In the order in which they were opened, and without the one that is protected.
+    expect(together(desk, twenty[6]).map(({ id }) => id).join(" ")).toBe("p1 p2 p3 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20");
+    // They count like all others as soon as something else lies on the desk.
+    const next = withPapers(desk, [paper("new")], "new");
+    expect(next.tray).toHaveLength(12);
+    expect(together(next, paper("new")).map(({ id }) => id)).toEqual(["new"]);
+    expect(together(next, samples.book)).toEqual([]);
   });
 
   it("lets the papers go first that were not used for the longest time", () => {

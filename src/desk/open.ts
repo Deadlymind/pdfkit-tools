@@ -43,6 +43,7 @@ export async function paperFrom(file: File): Promise<Paper> {
 
 /* Pictures */
 
+export const isPdf = (file: File): boolean => /\.pdf$/i.test(file.name) || file.type === "application/pdf";
 export const pictureEndings = ".jpg,.jpeg,.png,.webp,.avif,.gif,image/jpeg,image/png,image/webp,image/avif,image/gif";
 const starts = (bytes: Uint8Array, ...mark: number[]) => mark.every((one, at) => bytes[at] === one);
 const kindOf = (bytes: Uint8Array): PictureRef["kind"] => (starts(bytes, 0xff, 0xd8, 0xff) ? "jpeg" : starts(bytes, 0x89, 0x50, 0x4e, 0x47) ? "png" : "other");

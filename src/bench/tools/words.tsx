@@ -3,7 +3,7 @@ import { looks, useLines } from "@/desk/letters";
 import { Pages } from "@/desk/Pages";
 import { Marks } from "@/desk/Sheet";
 import type { Job } from "@/engine/jobs";
-import { type Face, faces, type Layout, stampSize, textStamps } from "@/engine/place";
+import { type Face, faces, type Layout, stampSize, textStamps, wasShrunk } from "@/engine/place";
 import { t } from "@/i18n";
 import { useLocale } from "@/use-locale";
 import { Bench } from "../Bench";
@@ -33,6 +33,7 @@ export default function Words({ desk, paper }: BodyProps) {
   const lines = useLines(text ? [text] : [], face, colour);
   const line = lines?.get(text);
   const job: Job | null = text && line && pages.length ? { do: "words", file: paper.id, name: paper.name, look: { text, drawn: line.drawn, face, size, colour, opacity: opacity / 100, angle, layout, pages } } : null;
+  const shrunk = line !== undefined && pages.some((page) => wasShrunk(paper.pages[page], line, { size, angle, layout }));
   const result = useResult(job, begun && paper.size <= lightEnough);
   const suggested = named(paper, "watermarked.pdf");
   useOpenWork(slug, paper.id, job, `${name || suggested}.pdf`, work.touched);
@@ -63,17 +64,22 @@ export default function Words({ desk, paper }: BodyProps) {
               label="Layout"
               value={layout}
               choices={[
-                { value: "center", label: "Centered" },
+                { value: "center", label: "Centred" },
                 { value: "tiled", label: "Tiled" },
               ]}
               onChange={(next) => set({ layout: next })}
             />
             <Slider label="Size" value={size} min={12} max={160} unit="pt" onChange={(next) => set({ size: next }, "size")} />
+            {shrunk ? (
+              <p className="hint" role="status">
+                At this size some words would run off the page, so they are set smaller.
+              </p>
+            ) : null}
             <Slider label="Rotation" value={angle} min={-90} max={90} unit="°" onChange={(next) => set({ angle: next }, "angle")} />
           </Group>
           <Group title="Ink">
             <Slider label="Opacity" value={opacity} min={5} max={100} unit="%" onChange={(next) => set({ opacity: next }, "opacity")} />
-            <Colour label="Color" value={colour} presets={inks} onChange={(next) => set({ colour: next }, "colour")} />
+            <Colour label="Colour" value={colour} presets={inks} onChange={(next) => set({ colour: next }, "colour")} />
           </Group>
           <Group title="Pages to stamp" hint="Click a page to leave it out.">
             <ScopeField label="All pages" scope={scope} count={count} onChange={(next) => set({ scope: next }, "scope")} />
@@ -108,7 +114,7 @@ export default function Words({ desk, paper }: BodyProps) {
           over={({ page }) => {
             const look = paper.pages[page];
             if (!line || !look || !pages.includes(page)) return null;
-            const type = stampSize(look, size);
+            const type = stampSize(look, line, { size, angle, layout });
             const box = { width: line.width * type, height: line.height * type };
             return (
               <Marks look={look}>

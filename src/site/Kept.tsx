@@ -42,7 +42,9 @@ export function Kept() {
         <ul data-user-content="">
           {(more > 1 ? files.slice(0, most) : files).map(({ id, name, size }) => (
             <li key={id}>
-              <span>{name}</span>
+              <span>
+                <bdi>{name}</bdi>
+              </span>
               <span>{readableSize(size)}</span>
             </li>
           ))}

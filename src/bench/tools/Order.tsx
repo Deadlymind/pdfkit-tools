@@ -7,8 +7,9 @@ import type { PageText } from "@/engine/texts";
 export function Order({ look, page, texts, lit, at }: { look: Look; page?: PageText; texts?: string[]; lit?: string | null; at: number }) {
   if (!page) return null;
   const used = page.blocks.flatMap((block, index) => (texts?.[index] ? [{ ...block, index }] : []));
-  const size = Math.min(look.width, look.height) * 0.036;
-  const spots = used.map(({ left, top }) => ({ x: Math.max(size, left - size * 0.6), y: top + size * 0.7 }));
+  const size = Math.min(look.width, look.height) * 0.034;
+  // Off the corner of its block, so that neither the number nor the line to the next one covers a word.
+  const spots = used.map(({ left, top }) => ({ x: Math.max(size, left - 3 - size / 2), y: Math.max(size, top - 2 - size / 2) }));
   return (
     <Marks look={look} className="order">
       {used.map(({ left, top, right, bottom, index }) => (

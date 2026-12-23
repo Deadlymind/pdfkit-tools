@@ -23,6 +23,9 @@ export type Paper = {
   notes?: Note[];
   /** The tool that made it. */
   made?: ToolSlug;
+  /** Files that were opened together know their group, and their place in it. */
+  group?: string;
+  place?: number;
 };
 export type PictureItem = PictureRef & Look & { size: number; /** Dots per inch, when the picture says so. */ dpi?: number };
 
@@ -69,6 +72,12 @@ export function filesOn(desk: Desk): Named[] {
   return [...new Map(all.map((one) => [one.id, one])).values()];
 }
 
+/** What was opened together with this paper, itself included and in that order, without the files that cannot be changed. */
+export function together(desk: Desk, paper: Paper): Paper[] {
+  const all = paper.group ? desk.tray.filter(({ group }) => group === paper.group) : paper.sample ? [] : [paper];
+  return all.filter(({ locked }) => !locked).sort((a, b) => (a.place ?? 0) - (b.place ?? 0));
+}
+
 /** The desk without some papers, and without what the tools did to them. The next one in the tray takes their place. */
 export function without(desk: Desk, goes: (paper: Paper) => boolean): Desk {
   const tray = desk.tray.filter((one) => !goes(one));
@@ -96,13 +105,15 @@ export function laid(desk: Desk, id: string): Desk {
 }
 
 const most = { files: 12, bytes: 300_000_000, work: 40 };
-/** Too many papers, or too large together: the ones that nobody has used for the longest time go. The one on the desk stays. */
+/** Too many papers, or too large together: the ones that nobody has used for the longest time go. The one on the desk stays, with all that were opened together with it. */
 function tidied(desk: Desk): Desk {
+  const kept = desk.tray.find(({ id }) => id === desk.on)?.group;
   let [count, sum] = [0, 0];
-  return without(desk, ({ id, size }) => {
+  return without(desk, ({ id, size, group }) => {
     count += 1;
     sum += size;
-    return id !== desk.on && (count > most.files || sum > most.bytes);
+    const stays = id === desk.on || (kept !== undefined && group === kept);
+    return !stays && (count > most.files || sum > most.bytes);
   });
 }
 

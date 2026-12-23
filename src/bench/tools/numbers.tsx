@@ -75,7 +75,7 @@ export default function Numbers({ desk, paper }: BodyProps) {
             <Select label="Font" value={face} choices={faces.map((value) => ({ value, label: faceNames[value] }))} onChange={(next) => set({ face: next })} />
             <Slider label="Font size" value={size} min={6} max={36} unit="pt" onChange={(next) => set({ size: next }, "size")} />
             <Slider label="Margin" value={margin} min={6} max={96} unit="pt" onChange={(next) => set({ margin: next }, "margin")} />
-            <Colour label="Color" value={colour} presets={inks} onChange={(next) => set({ colour: next }, "colour")} />
+            <Colour label="Colour" value={colour} presets={inks} onChange={(next) => set({ colour: next }, "colour")} />
           </Group>
         </>
       }

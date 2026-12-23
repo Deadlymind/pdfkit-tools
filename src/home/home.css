@@ -148,10 +148,9 @@
   color: var(--soft);
   font-variant-numeric: tabular-nums;
 }
-.mat-name strong {
+.mat-name .tray-button {
+  max-inline-size: min(100%, 460px);
   color: var(--ink);
-  font-weight: 650;
-  overflow-wrap: anywhere;
 }
 .mat-name em {
   font-style: normal;

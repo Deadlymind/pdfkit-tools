@@ -4,6 +4,7 @@ import type { Info } from "@/engine/info";
 import { type Shares, together } from "@/engine/ink";
 import { impose } from "@/engine/impose";
 import { directionOf } from "@/engine/reading";
+import { told } from "@/engine/say";
 import { plural, t } from "@/i18n";
 import type { PageText } from "@/engine/texts";
 import { about } from "@/sample/about";
@@ -30,12 +31,11 @@ export type Facts = {
 /** Known without looking, because the sample is ours. */
 export const sampleFacts: Facts = { whole: true, sideways: about.book.sideways, words: about.book.words, text: true, author: about.book.author, second: samplePages("book")[1], ink: { left: 0.125, top: 0.091, right: 0.874, bottom: 0.913 } };
 
-export const millimetres = (points: number): number => Math.round((points / 72) * 25.4);
-
-/** The narrowest white margin of all four, in millimetres. */
-export function whiteMargin(ink: Shares | undefined, { width, height }: Size): number {
+/** The narrowest white margin of all four, in whole millimetres. Not rounded up, because it is said to be at least that. */
+function whiteMargin(ink: Shares | undefined, { width, height }: Size): number {
   if (!ink) return 0;
-  return millimetres(Math.min(ink.left * width, (1 - ink.right) * width, ink.top * height, (1 - ink.bottom) * height));
+  const points = Math.min(ink.left * width, (1 - ink.right) * width, ink.top * height, (1 - ink.bottom) * height);
+  return Math.floor((points / 72) * 25.4 + 0.05);
 }
 
 const paperFor = "a4" as const;
@@ -63,10 +63,10 @@ export function factOf(tool: ToolSlug, { pages, chapters = [], locked }: Paper, 
       if (facts?.words) return plural(facts.words, "{count} word to take out", "{count} words to take out");
       return undefined;
     case "edit-metadata":
-      return facts?.author ? t("Names {name} as the author", { name: facts.author }) : undefined;
+      return facts?.author ? t("Names {name} as the author", { name: told(facts.author) }) : undefined;
     case "crop-pdf": {
       const margin = whiteMargin(facts?.ink, first);
-      return margin >= 8 ? t("White margins of {size} mm all around", { size: margin }) : undefined;
+      return margin >= 8 ? t("At least {size} mm of white all around", { size: margin }) : undefined;
     }
     case "pdf-to-image":
       return t("{width} × {height} pixels a page at 150 DPI", { width: Math.round((first.width / 72) * 150), height: Math.round((first.height / 72) * 150) });

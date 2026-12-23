@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { paperFrom } from "@/desk/open";
 import { type Desk, filesIn, isSample, lastWork, type Paper, workOf } from "@/desk/desk";
 import { addPapers, deskNow, dropPaper, holdFiles, keepWork, layOnDesk, newId, onDesk, putAway } from "@/desk/store";
-import { type Say, said, troubleOf } from "@/engine/say";
-import { t } from "@/i18n";
+import { type Say, said, told, troubleOf } from "@/engine/say";
+import { plural, t } from "@/i18n";
 import { type History, toast, useHistory } from "@/kit";
 import { pathOf, type ToolSlug } from "@/tools/list";
 
@@ -50,26 +50,25 @@ export function useBegun(at: Paper): boolean {
   return begun || !at.sample;
 }
 
-const tellAll = (bad: readonly Say[]) => {
-  if (bad.length) toast.error(said(bad[0]), { id: "open", description: bad.length > 1 ? t("{count} more files could not be opened either.", { count: bad.length - 1 }) : undefined });
-};
-export { tellAll };
+/** Says which file could not be opened, and how many more. `alone` is false when another message says what was opened. */
+export function tellAll(bad: readonly Say[], alone = true): void {
+  if (bad.length) toast.error(said(bad[0]), { id: alone ? "open" : "not-open", description: bad.length > 1 ? plural(bad.length - 1, "{count} more file could not be opened either.", "{count} more files could not be opened either.") : undefined });
+}
 
 /** Opens PDFs and lays the first one on the desk. The one before goes into the tray, and Undo brings it back. */
-export async function layDown(files: readonly File[]): Promise<Paper | undefined> {
+export async function layDown(files: readonly File[], note?: string): Promise<void> {
   const { openAll } = await import("@/desk/open");
   const before = deskNow().on;
-  if (files.length) toast(t("Opening {name}…", { name: files[0].name }), { id: "open", duration: Number.POSITIVE_INFINITY });
+  if (files.length) toast(t("Opening {name}…", { name: told(files[0].name) }), { id: "open", duration: Number.POSITIVE_INFINITY });
   const { good, bad } = await openAll(files, paperFrom);
+  tellAll(bad, !good.length);
   const [first] = good;
-  if (!first) {
-    tellAll(bad);
-    return undefined;
-  }
-  addPapers(good, first.id);
-  toast.success(t("“{name}” is on the desk", { name: first.name }), {
+  if (!first) return;
+  const group = newId();
+  addPapers(good.length > 1 ? good.map((one, place) => ({ ...one, group, place })) : good, first.id);
+  toast.success(t("“{name}” is on the desk", { name: told(first.name) }), {
     id: "open",
-    description: good.length > 1 ? t("The other files wait in the list beside its name.") : undefined,
+    description: good.length > 1 ? t("The other files wait in the list beside its name.") : note,
     action: {
       label: t("Undo"),
       onClick: () => {
@@ -78,8 +77,6 @@ export async function layDown(files: readonly File[]): Promise<Paper | undefined
       },
     },
   });
-  if (bad.length) toast.error(said(bad[0]));
-  return first;
 }
 
 /** Puts pictures into the list of the tool that makes a PDF from them. Returns how many could be opened. */
@@ -112,7 +109,7 @@ export function useCarry(tool: ToolSlug): (make: () => Promise<{ bytes: Uint8Arr
         const { bytes, name } = await make();
         const paper = await keepMade(bytes, name, tool);
         router.push(pathOf(to));
-        toast.success(t("“{name}” is on the desk", { name }), {
+        toast.success(t("“{name}” is on the desk", { name: told(name) }), {
           id: "open",
           action: {
             label: t("Undo"),
