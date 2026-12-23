@@ -6,7 +6,8 @@
 // off. This copier is told beforehand which objects are out of bounds, and carries the rest over.
 import { type PDFContext, PDFArray, PDFBool, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNull, PDFNumber, type PDFObject, PDFPage, PDFPageLeaf, PDFPageTree, PDFRawStream, PDFRef, PDFStream, PDFString } from "pdf-lib";
 import { frameOf } from "./page-frame";
-import { dictAt, itemsOf, key, listAt, nameAt, numberAt, refAt, textAt, textOf } from "./low";
+import { drawingsIn, isShared, neededFrom } from "./lists";
+import { dictAt, drawingOf, itemsOf, key, listAt, nameAt, numberAt, refAt, textAt, textOf } from "./low";
 
 /** Things of the original that a new document cannot have, for people to know. */
 export type Note = "signature" | "tags" | "attachments" | "script-form";
@@ -19,6 +20,8 @@ export class Copier {
     private readonly to: PDFContext,
     /** Where a reference goes instead: to a page in its new place, or nowhere. */
     private readonly known: ReadonlyMap<PDFRef, PDFRef | null>,
+    /** Which lists of resources are cut down to what their owners name. */
+    private readonly trim: "none" | "shared" | "all" = "none",
   ) {}
 
   ref(ref: PDFRef): PDFRef | typeof PDFNull {
@@ -44,7 +47,7 @@ export class Copier {
       for (let index = 0; index < one.size(); index += 1) list.push(this.copy(one.get(index)));
       return list;
     }
-    if (one instanceof PDFRawStream) return PDFRawStream.of(this.dict(one.dict), one.contents);
+    if (one instanceof PDFRawStream) return PDFRawStream.of(this.dict(one.dict, one), one.contents);
     if (one instanceof PDFStream) {
       const stream = one.clone(this.to);
       for (const [name, value] of one.dict.entries()) stream.dict.set(name, this.copy(value));
@@ -52,10 +55,22 @@ export class Copier {
     }
     return one.clone(this.to);
   }
-  private dict(one: PDFDict): PDFDict {
+  private dict(one: PDFDict, owner: PDFObject = one): PDFDict {
     const dict = PDFDict.withContext(this.to);
-    for (const [name, value] of one.entries()) dict.set(name, this.copy(value));
+    for (const [name, value] of one.entries()) dict.set(name, name === key("Resources") ? this.list(value, () => drawingsIn(owner)) : this.copy(value));
     return dict;
+  }
+
+  /** A list of resources. When it also belongs to others, only what these drawings name comes along. */
+  list(value: PDFObject, drawings: () => Uint8Array[] | undefined, inherited = false): PDFObject {
+    const list = this.trim === "none" ? undefined : this.from.lookup(value);
+    if (!(list instanceof PDFDict) || !(this.trim === "all" || inherited || isShared(this.from, value))) return this.copy(value);
+    const read = drawings();
+    const needed = read && neededFrom(list, read);
+    if (!needed || needed.all) return this.copy(value);
+    const own = PDFDict.withContext(this.to);
+    for (const [kind, all] of list.entries()) own.set(kind, this.copy(needed.kinds.get(kind) ?? all));
+    return own;
   }
 
   /** Long chains of objects are copied one after the other, so that they cannot overflow the stack. */
@@ -141,6 +156,8 @@ export type Options = {
   attachments?: boolean;
   /** Each part begins on a right-hand page, for printing on both sides. */
   odd?: boolean;
+  /** Something was cut out of the pages: nothing may name more than it draws. */
+  strict?: boolean;
 };
 
 const maker = "PDFKit";
@@ -266,7 +283,7 @@ export class Binder {
     const { roots, hidden } = fieldsOf(doc, shown);
     for (const ref of hidden) known.set(ref, null);
 
-    const copier = new Copier(doc.context, context, known);
+    const copier = new Copier(doc.context, context, known, options.strict ? "all" : kept.size < source.length ? "shared" : "none");
     const targets = namedTargets(doc);
     const newRefs = new Map(source.map(({ ref }) => [ref, known.get(ref) ?? undefined]));
     /** A target in the new document, or nothing when its page is not there. */
@@ -295,11 +312,17 @@ export class Binder {
       const map = new Map<PDFName, PDFObject>();
       for (const name of PDFPageLeaf.InheritableEntries) {
         const value = node.getInheritableAttribute(key(name));
-        if (value) map.set(key(name), copier.copy(value));
+        if (value && name !== "Resources") map.set(key(name), copier.copy(value));
       }
+      const resources = node.getInheritableAttribute(key("Resources"));
+      const own = () => {
+        const drawing = drawingOf(node.Contents());
+        return drawing && [drawing];
+      };
+      if (resources) map.set(key("Resources"), copier.list(resources, own, !node.has(key("Resources"))));
       for (const [name, value] of node.entries()) {
         // Its place in the old tree, in articles and in the tags, and a small picture that may be out of date.
-        if (["Parent", "B", "StructParents", "Thumb", "PieceInfo", "Annots", "Type"].includes(name.decodeText())) continue;
+        if (["Parent", "B", "StructParents", "Thumb", "PieceInfo", "Annots", "Type", "Resources"].includes(name.decodeText())) continue;
         map.set(name, copier.copy(value));
       }
       map.set(key("Type"), key("Page"));
@@ -392,6 +415,8 @@ export class Binder {
       const mine = dictAt(dict, "DR") ?? PDFDict.withContext(context);
       dict.set(key("DR"), mine);
       for (const [kind, value] of fonts.entries()) {
+        // Pictures are no typefaces. They would only be there because a page uses the same list.
+        if (kind === key("XObject")) continue;
         const list = doc.context.lookup(value);
         if (!(list instanceof PDFDict)) {
           if (!mine.has(kind)) mine.set(kind, copier.copy(value));

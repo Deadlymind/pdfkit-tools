@@ -2,7 +2,7 @@
 // the rest is out of sight and still in the file. Here it is taken out, unless somebody wants it to come back.
 import { PDFArray, PDFDict, type PDFDocument, PDFName } from "pdf-lib";
 import { bind } from "./copy";
-import { Cutter } from "./cut";
+import { Cutter, nothingKnown } from "./cut";
 import { write } from "./document";
 import { short } from "./drawing";
 import { type Box, boxInFile } from "./frame";
@@ -33,6 +33,7 @@ export async function crop(doc: PDFDocument, { frames, hide = false, painted = {
   const pages = doc.getPages();
   if (!frames.some(Boolean)) throw new Trouble("Draw a frame first, or let the white margins be found.");
   const unsure: number[] = [];
+  const known = nothingKnown();
   for (const [index, page] of pages.entries()) {
     const shown = frames[index];
     if (!shown) continue;
@@ -57,7 +58,7 @@ export async function crop(doc: PDFDocument, { frames, hide = false, painted = {
       node.set(key("Resources"), context.obj({ XObject: { Page: ref } }));
       node.set(key("Contents"), context.register(context.flateStream(`q ${[box.width, 0, 0, box.height, box.x, box.y].map(short).join(" ")} cm /Page Do Q`)));
     } else if (contents) {
-      const cutter = new Cutter(context, box);
+      const cutter = new Cutter(context, box, known);
       const cut = await cutter.cut(contents, resources);
       if (cutter.unsure.size && !whole) unsure.push(index);
       node.set(key("Contents"), context.register(context.flateStream(cut.bytes)));
@@ -82,6 +83,6 @@ export async function crop(doc: PDFDocument, { frames, hide = false, painted = {
   }
   if (hide) return { bytes: await write(doc), pages: pages.length, notes: brokenBy(doc), unsure };
   // Written anew, so that nothing that belongs to a removed part comes along: fields, old versions, notes for screen readers.
-  const { doc: made, notes } = await bind([{ doc, pages: everyPage(doc) }], { info: true, attachments: true });
+  const { doc: made, notes } = await bind([{ doc, pages: everyPage(doc) }], { info: true, attachments: true, strict: true });
   return { bytes: await write(made), pages: pages.length, notes, unsure };
 }

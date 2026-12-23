@@ -10,7 +10,7 @@ import { fax, unfax } from "./fax";
 import { frameOf } from "./page-frame";
 import { headOf } from "./jpeg";
 import { dictAt, nameAt, numberAt, streamAt } from "./low";
-import { embedPng, plain as rows, unpack } from "./png";
+import { embedPng, filtered, plain as rows, unpack } from "./png";
 
 const open = (bytes: Uint8Array) => load(bytes, "file.pdf");
 const upper = { x: 0, y: 300, width: 420, height: 295 };
@@ -154,6 +154,80 @@ describe("cutting a page", () => {
   });
 });
 
+describe("drawings inside a drawing", () => {
+  const things = (doc: PDFDocument, kind: string) => doc.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && nameAt(one.dict, "Subtype") === kind ? [one] : []));
+  const picture = (doc: PDFDocument, bytes = 12) => doc.context.register(doc.context.stream(new Uint8Array(bytes).fill(9), { Type: "XObject", Subtype: "Image", Width: 2, Height: bytes / 6, BitsPerComponent: 8, ColorSpace: "DeviceRGB" }));
+  const drawn = (doc: PDFDocument, drawing: string, entries: Record<string, unknown>) => doc.context.register(doc.context.stream(drawing, { Type: "XObject", Subtype: "Form", ...entries } as never));
+  const words = (text: string) => `BT /F 12 Tf 10 10 Td (${text}) Tj ET`;
+
+  it("takes nothing along that only stands in the same list", async () => {
+    const doc = await PDFDocument.create();
+    const font = (await doc.embedFont(StandardFonts.Helvetica)).ref;
+    const list = doc.context.nextRef();
+    const [label, secret, lent] = [drawn(doc, words("Label"), { BBox: [0, 0, 100, 40], Resources: list }), drawn(doc, words("TOPSECRET"), { BBox: [0, 0, 100, 40], Resources: list }), drawn(doc, words("Without a list"), { BBox: [0, 0, 100, 40] })];
+    doc.context.assign(list, doc.context.obj({ Font: { F: font }, XObject: { Label: label, Secret: secret, Lent: lent, Photo: picture(doc) } }));
+    const page = written(doc, "q 1 0 0 1 60 300 cm /Label Do Q q 1 0 0 1 60 340 cm /Lent Do Q q 1 0 0 1 60 40 cm /Secret Do Q q 100 0 0 100 200 40 cm /Photo Do Q");
+    page.node.set(PDFName.of("Resources"), list);
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [{ x: 50, y: 250, width: 300, height: 200 }] });
+    expect(unsure).toEqual([]);
+    expect(await wordsIn(bytes)).toEqual(["Label Without a list"]);
+    expect(await insides(bytes)).not.toContain("TOPSECRET");
+    const made = await PDFDocument.load(bytes);
+    expect([things(made, "Image").length, things(made, "Form").length]).toEqual([0, 2]);
+  });
+  it("finds what a drawing hides behind its own edge", async () => {
+    const doc = await PDFDocument.create();
+    const font = (await doc.embedFont(StandardFonts.Helvetica)).ref;
+    const label = drawn(doc, `${words("Label")} BT /F 12 Tf 10 -200 Td (TOPSECRET) Tj ET q 100 0 0 100 0 -250 cm /Photo Do Q`, { BBox: [0, 0, 100, 40], Resources: { Font: { F: font }, XObject: { Photo: picture(doc) } } });
+    written(doc, "q 1 0 0 1 60 300 cm /Label Do Q", { XObject: { Label: label } });
+    const { bytes } = await crop(await open(await doc.save()), { frames: [{ x: 50, y: 250, width: 300, height: 200 }] });
+    expect(await wordsIn(bytes)).toEqual(["Label"]);
+    expect(await insides(bytes)).not.toContain("TOPSECRET");
+    expect(things(await PDFDocument.load(bytes), "Image")).toHaveLength(0);
+  });
+  it("leaves one alone that loses nothing, and cuts a letterhead once for all pages", async () => {
+    const doc = await PDFDocument.create();
+    const font = (await doc.embedFont(StandardFonts.Helvetica)).ref;
+    // The sign reaches over the edge, but nothing in it does. The letterhead loses its first line and half of its picture.
+    const sign = drawn(doc, words("Sign"), { BBox: [-200, 0, 100, 40], Resources: { Font: { F: font } } });
+    const head = drawn(doc, `${words("Second line")} BT /F 12 Tf 10 100 Td (First line) Tj ET q 20 0 0 100 200 0 cm /Photo Do Q`, { BBox: [0, 0, 300, 120], Resources: { Font: { F: font }, XObject: { Photo: picture(doc, 60) } } });
+    for (let page = 1; page <= 3; page += 1) written(doc, `q 1 0 0 1 60 400 cm /Head Do Q q 1 0 0 1 60 300 cm /Sign Do Q q 1 0 0 1 60 260 cm /Sign Do Q BT /F 12 Tf 200 300 Td (Page ${page}) Tj ET`, { Font: { F: font }, XObject: { Head: head, Sign: sign } });
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [1, 2, 3].map(() => ({ x: 50, y: 250, width: 300, height: 200 })) });
+    expect(unsure).toEqual([]);
+    expect(await wordsIn(bytes)).toEqual([1, 2, 3].map((page) => `Second line Sign Sign Page ${page}`));
+    expect(await insides(bytes)).not.toContain("First line");
+    const made = await PDFDocument.load(bytes);
+    expect([things(made, "Image").map(({ dict }) => numberAt(dict, "Height")), things(made, "Form").length]).toEqual([[5], 2]);
+  });
+  it("cuts the mask that says where a drawing can be seen", async () => {
+    const doc = await PDFDocument.create();
+    const mask = drawn(doc, "q 100 0 0 200 0 0 cm /Photo Do Q", { BBox: [0, 0, 100, 200], Group: { S: "Transparency", CS: "DeviceRGB" }, Resources: { XObject: { Photo: picture(doc, 60) } } });
+    written(doc, "q 1 0 0 1 60 150 cm /Soft gs 0 0 100 200 re f Q", { ExtGState: { Soft: { SMask: { S: "Luminosity", G: mask } } } });
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [{ x: 50, y: 250, width: 300, height: 200 }] });
+    expect(unsure).toEqual([]);
+    const made = await PDFDocument.load(bytes);
+    // Half of its ten rows are left.
+    expect(things(made, "Image").map(({ dict }) => numberAt(dict, "Height"))).toEqual([5]);
+    const [look] = dictAt(made.getPage(0).node.Resources(), "ExtGState")?.values() ?? [];
+    const soft = made.context.lookup(look) as PDFDict;
+    expect([nameAt(dictAt(soft, "SMask"), "S"), nameAt(streamAt(dictAt(soft, "SMask"), "G")?.dict, "Subtype")]).toEqual(["Luminosity", "Form"]);
+  });
+  it("comes to an end when a drawing draws itself", async () => {
+    const doc = await PDFDocument.create();
+    const own = doc.context.nextRef();
+    doc.context.assign(own, doc.context.stream("/Own Do /Own Do 0 0 10 10 re f", { Type: "XObject", Subtype: "Form", BBox: [0, 0, 100, 100], Resources: { XObject: { Own: own } } } as never));
+    written(doc, "q 1 0 0 1 60 200 cm /Own Do Q", { XObject: { Own: own } });
+    written(doc, "q 1 0 0 1 60 300 cm /Own Do Q", { XObject: { Own: own } });
+    const frame = { x: 50, y: 250, width: 300, height: 200 };
+    expect((await crop(await open(await doc.save()), { frames: [frame, frame] })).unsure).toEqual([0]);
+  });
+});
+
+/** The points of a picture as numbers, whichever way they are packed. */
+async function dotsOf(one: PDFRawStream, colours = 1): Promise<number[]> {
+  const raw = await unpack(new Uint8Array(one.contents));
+  return [...(one.dict.has(PDFName.of("DecodeParms")) ? rows(raw, (numberAt(one.dict, "Width") ?? 0) * colours, numberAt(one.dict, "Height") ?? 0, colours) : raw)];
+}
 describe("cutting pictures", () => {
   /** The pixels of the only picture of a file, and where it stands. */
   async function pictureIn(bytes: Uint8Array) {
@@ -180,10 +254,9 @@ describe("cutting pictures", () => {
     expect(unsure).toEqual([]);
     const { stream, width, height, drawing } = await pictureIn(bytes);
     expect([width, height]).toEqual([10, 20]);
-    const pixels = rows(await unpack(new Uint8Array(stream.contents)), 30, 20, 3);
+    const pixels = await dotsOf(stream, 3);
     // 80 units below the upper edge is row 30, and 100 units from the left is column 25.
-    expect([...pixels.subarray(0, 3)]).toEqual([25, 30, 7]);
-    expect([...pixels.subarray(-3)]).toEqual([34, 49, 7]);
+    expect([pixels.length, pixels.slice(0, 3), pixels.slice(-3)]).toEqual([600, [25, 30, 7], [34, 49, 7]]);
     expect(drawing).toContain("0.1 0 0 0.2 0.25 0.5 cm");
   });
   it("cuts the mask along with the picture", async () => {
@@ -192,7 +265,27 @@ describe("cutting pictures", () => {
     const { stream } = await pictureIn(bytes);
     const mask = streamAt(stream.dict, "SMask") as PDFRawStream;
     expect([numberAt(mask.dict, "Width"), numberAt(mask.dict, "Height")]).toEqual([10, 20]);
-    expect(rows(await unpack(new Uint8Array(mask.contents)), 10, 20, 1)[0]).toBe(25);
+    expect((await dotsOf(mask)).slice(0, 11)).toEqual([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 25]);
+  });
+  it("packs photos and drawings each in the way that suits them", async () => {
+    let seed = 7;
+    const rough = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % 7;
+    };
+    // Soft colours, and dots of two colours without any order.
+    const [soft, flat] = [png(200, 200, (x, y) => [x + rough(), y + rough(), (x + y) / 2 + rough(), 255]), png(200, 200, () => (rough() > 3 ? [255, 250, 240, 255] : [10, 60, 200, 255]))];
+    const sizes: boolean[] = [];
+    for (const picture of [soft, flat]) {
+      const { bytes } = await crop(await sheet(picture.buffer), { frames: [{ x: 100, y: 100, width: 200, height: 200 }] });
+      const { stream, width, height } = await pictureIn(bytes);
+      expect([width, height]).toEqual([100, 100]);
+      sizes.push(stream.dict.has(PDFName.of("DecodeParms")));
+      const pixels = await dotsOf(stream, 3);
+      const other = sizes.length === 1 ? deflateSync(Uint8Array.from(pixels)) : deflateSync(filtered(Uint8Array.from(pixels), 300, 100));
+      expect(stream.contents.length).toBeLessThan(other.length * 1.02);
+    }
+    expect(sizes).toEqual([true, false]);
   });
   it("cuts black and white scans, and leaves no pixel in the rest of a byte", async () => {
     const doc = await PDFDocument.create();
@@ -254,7 +347,7 @@ describe("cutting pictures", () => {
     const made = await PDFDocument.load(bytes);
     const pictures = made.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && nameAt(one.dict, "Subtype") === "Image" ? [one] : []));
     // The dots 2 to 5 of the lower row, and the right column of the grey one, which the frame cuts in the middle of a dot.
-    const inside = await Promise.all(pictures.map(async (one) => [numberAt(one.dict, "Width"), numberAt(one.dict, "Height"), ...rows(await unpack(new Uint8Array(one.contents)), numberAt(one.dict, "Width") ?? 0, numberAt(one.dict, "Height") ?? 0, 1)]));
+    const inside = await Promise.all(pictures.map(async (one) => [numberAt(one.dict, "Width"), numberAt(one.dict, "Height"), ...(await dotsOf(one))]));
     expect(inside).toEqual([[4, 1, 1, 1, 2, 2], [2, 2, 0x11, 0x22, 0x33, 0x44]]);
     const drawings = await Promise.all(made.getPages().map(async (page) => Buffer.from(await unpack(new Uint8Array((page.node.Contents() as PDFRawStream).contents))).toString("latin1")));
     expect(drawings.map((one) => one.split("BI").length - 1)).toEqual([0, 1]);

@@ -108,6 +108,28 @@ export async function inherited(): Promise<Uint8Array> {
   return doc.save();
 }
 
+/**
+ * Three pages with one list of typefaces, pictures and drawings for all of them, as many programs write it. Page 1 has
+ * a picture of 2 dots, page 2 one of 4 and a secret, page 3 one of 6 in a drawing that has no list of its own.
+ */
+export async function oneList(where: "pages" | "tree"): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  await doc.flush();
+  const picture = (dots: number) => context.register(context.stream(new Uint8Array(dots).fill(90), { Type: "XObject", Subtype: "Image", Width: 2, Height: dots / 2, BitsPerComponent: 8, ColorSpace: "DeviceGray" }));
+  const drawing = (text: string) => context.register(context.stream(text, { Type: "XObject", Subtype: "Form", BBox: [0, 0, 100, 100] }));
+  const list = context.register(context.obj({ Font: { F: font.ref }, XObject: { P1: picture(2), P2: picture(4), "Photo 3": picture(6), Secret: drawing("BT /F 12 Tf 10 10 Td (TOPSECRET) Tj ET"), Frame: drawing("q 100 0 0 100 0 0 cm /Photo#203 Do Q") } }));
+  for (const [index, more] of ["/P1 Do", "/P2 Do /Secret Do", "/Frame Do"].entries()) {
+    const { node } = doc.addPage(a5);
+    node.delete(PDFName.of("Resources"));
+    if (where === "pages") node.set(PDFName.of("Resources"), list);
+    node.set(PDFName.of("Contents"), context.register(context.stream(`BT /F 20 Tf 48 500 Td (Page ${index + 1}) Tj ET q ${more} Q`)));
+  }
+  if (where === "tree") doc.catalog.Pages().set(PDFName.of("Resources"), list);
+  return doc.save();
+}
+
 /** One page with two layers. The second is switched off. */
 export async function layers(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();

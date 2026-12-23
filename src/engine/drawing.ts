@@ -14,6 +14,18 @@ const escapes: Record<number, number> = { 110: 10, 114: 13, 116: 9, 98: 8, 102: 
 export const isName = (token: Token | undefined): token is { name: string } => typeof token === "object" && "name" in token;
 export const numbersIn = (tokens: readonly Token[]): number[] => tokens.filter((token) => typeof token === "number");
 
+/** Every name in a drawing. Quick, because it looks at nothing else. */
+export function namesIn(bytes: Uint8Array): Set<string> {
+  const found = new Set<string>();
+  for (let at = bytes.indexOf(47); at >= 0; at = bytes.indexOf(47, at)) {
+    const from = at + 1;
+    at = from;
+    while (at < bytes.length && plain(bytes[at])) at += 1;
+    found.add(String.fromCharCode(...bytes.subarray(from, Math.min(at, from + 200))));
+  }
+  return found;
+}
+
 export function* steps(bytes: Uint8Array): Generator<Step> {
   let at = 0;
   const end = bytes.length;

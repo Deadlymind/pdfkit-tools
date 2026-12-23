@@ -1,8 +1,8 @@
-import type { PDFDict, PDFPage } from "pdf-lib";
+import { type PDFDict, type PDFPage, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { damaged, form, inherited, insides, layers, locked, PDFDocument, PDFName, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
+import { damaged, form, inherited, insides, layers, locked, oneList, PDFDocument, PDFName, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
 import { load } from "./document";
-import { dictAt, itemsOf, listAt, nameAt, textAt } from "./low";
+import { dictAt, itemsOf, listAt, nameAt, numberAt, textAt } from "./low";
 import { merge, pick, rotate, split } from "./pages";
 
 const open = (bytes: Uint8Array, name = "file.pdf") => load(bytes, name);
@@ -49,6 +49,23 @@ describe("pages in a new order", () => {
     expect(inside).not.toContain("SECRET-41000");
     expect(inside).not.toContain("SECRET-COMMENT");
     expect(inside).not.toContain("Chapter 2");
+  });
+  it("leaves nothing behind that only stands in a list for all pages", async () => {
+    for (const where of ["pages", "tree"] as const) {
+      const file = await open(await oneList(where));
+      /** The words, and how high the pictures are. */
+      const seen = async ({ bytes }: { bytes: Uint8Array }) => {
+        const pictures = (await again(bytes)).context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && nameAt(one.dict, "Subtype") === "Image" ? [numberAt(one.dict, "Height")] : []));
+        return [await wordsIn(bytes), pictures.sort(), (await insides(bytes)).includes("TOPSECRET")];
+      };
+      expect(await seen(await pick(file, [0]))).toEqual([["Page 1"], [1], false]);
+      expect(await seen(await pick(file, [2]))).toEqual([["Page 3"], [3], false]);
+      expect(await seen(await pick(file, [2, 1]))).toEqual([["Page 3", "Page 2 TOPSECRET"], [2, 3], true]);
+      expect(await seen(await pick(file, [2, 1, 0]))).toEqual([["Page 3", "Page 2 TOPSECRET", "Page 1"], [1, 2, 3], true]);
+      expect(await seen(await merge([{ doc: file, pages: [2], title: "One" }, { doc: file, pages: [0], title: "Two" }]))).toEqual([["Page 3", "Page 1"], [1, 3], false]);
+      const parts = await split(file, [{ start: 0, end: 0 }, { start: 1, end: 2 }]);
+      expect(await Promise.all(parts.map(seen))).toEqual([[["Page 1"], [1], false], [["Page 2 TOPSECRET", "Page 3"], [2, 3], true]]);
+    }
   });
   it("refuses pages that do not exist, and none at all", async () => {
     const doc = await open(await plain(2));
