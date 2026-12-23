@@ -1,10 +1,10 @@
 // Takes a file that somebody brought, looks into it, and tells what is wrong with it before anybody works on it.
-import { looksLikePdf, protectedText } from "@/engine/document";
+import { looksLikePdf, protectedText } from "@/engine/before";
 import { notesInPicture } from "@/engine/exif";
 import type { PictureRef } from "@/engine/jobs";
 import { type Say, Trouble, troubleOf } from "@/engine/say";
 import { NeedsPassword, sizesOf } from "./pdfjs";
-import { forgetFiles, keepFile, type Paper, type PictureItem } from "./store";
+import { arrive, forgetFiles, keepFile, type Paper, type PictureItem } from "./store";
 import { runJob } from "./work";
 
 async function bytesIn(file: File): Promise<Uint8Array<ArrayBuffer>> {
@@ -63,16 +63,17 @@ export async function pictureFrom(file: File): Promise<PictureItem> {
 }
 
 /** Opens several files one after the other. What cannot be opened is told, and the others go on. */
-export async function openAll<T>(files: readonly File[], open: (file: File) => Promise<T>, tell?: (index: number) => void): Promise<{ good: T[]; bad: Say[] }> {
+export async function openAll<T>(files: readonly File[], open: (file: File) => Promise<T>): Promise<{ good: T[]; bad: Say[] }> {
   const good: T[] = [];
   const bad: Say[] = [];
-  for (const [index, file] of files.entries()) {
-    tell?.(index);
+  for (const file of files) {
+    arrive(file.name);
     try {
       good.push(await open(file));
     } catch (error) {
       bad.push(troubleOf(error));
     }
   }
+  arrive("");
   return { good, bad };
 }

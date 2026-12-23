@@ -141,13 +141,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  /* Pages far away are not drawn, and what sticks out of a cell is cut off. So it takes the shadow and the frame in. */
+  /* Pages far away are not drawn, and what sticks out of a cell is cut off. So it takes the shadow and the frame in.
+     That air lies over the neighbours, and must not catch what is meant for them. */
   --air: 14px;
+  --air-end: var(--air);
   padding: var(--air);
+  padding-inline-end: var(--air-end);
   margin: calc(-1 * var(--air));
+  margin-inline-end: calc(-1 * var(--air-end));
+  pointer-events: none;
   min-inline-size: 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 300px;
+}
+.cell > * {
+  pointer-events: auto;
 }
 /* A button that lies over a page. What is printed on the page is not its name. */
 .cover {
@@ -669,6 +677,9 @@ input.swatch::-webkit-color-swatch {
   color: inherit;
   font-weight: 500;
 }
+.slip-field input:not(:focus) {
+  text-overflow: ellipsis;
+}
 .slip-field input::placeholder {
   color: var(--slip-ink);
   opacity: 1;
@@ -950,6 +961,16 @@ input.swatch::-webkit-color-swatch {
   }
   .bench-bar .bar-facts:only-child {
     display: block;
+  }
+}
+@media (max-width: 560px) {
+  /* A tool with a list says how long it is above its buttons, because beside them there is no room. */
+  .bench-bar:has(.bar-facts:only-child) {
+    flex-wrap: wrap;
+  }
+  .bar-file:has(.bar-facts:only-child) {
+    flex: 1 0 100%;
+    padding-inline-start: 8px;
   }
 }
 @media (max-width: 900px) {
@@ -1278,20 +1299,27 @@ input.swatch::-webkit-color-swatch {
   color: var(--ink);
   background: var(--blue-soft);
 }
+/* Every page shows as much of itself as there is room for, the last one all of it. */
 .fan {
+  --wide: 66px;
+  --step: 26px;
   display: flex;
   align-items: flex-end;
   padding-block: 4px;
   min-block-size: 96px;
 }
-.fan .sheet {
-  flex: 0 0 66px;
-  inline-size: 66px;
+.fan-page {
+  flex: 0 1 var(--step);
+  min-inline-size: 6px;
 }
-.fan .sheet + .sheet {
-  margin-inline-start: -40px;
+.fan-page:not(:has(+ .fan-page)) {
+  flex: none;
+}
+.fan-page > .sheet {
+  inline-size: var(--wide);
 }
 .fan-more {
+  flex: none;
   align-self: center;
   margin-inline-start: 8px;
   font-weight: 650;
@@ -1387,12 +1415,9 @@ input.swatch::-webkit-color-swatch {
   .bundle-grip {
     grid-row: 1 / span 3;
   }
-  .fan .sheet {
-    flex-basis: 54px;
-    inline-size: 54px;
-  }
-  .fan .sheet + .sheet {
-    margin-inline-start: -36px;
+  .fan {
+    --wide: 54px;
+    --step: 18px;
   }
 }
 /* Split: the files alternate, and the scissors sit in the gap between two pages */
@@ -1400,10 +1425,13 @@ input.swatch::-webkit-color-swatch {
 .cell.first .cell-foot em {
   color: var(--ink);
 }
+.cell:has(> .cut-here) {
+  --air-end: 30px;
+}
 .cut-here {
   position: absolute;
-  inset-block: 0 42px;
-  inset-inline-end: -24px;
+  inset-block: var(--air) calc(var(--air) + 42px);
+  inset-inline-end: calc(var(--air-end) - 24px);
   inline-size: 24px;
   z-index: 2;
   display: grid;
@@ -1433,6 +1461,24 @@ input.swatch::-webkit-color-swatch {
 }
 .cut-here[data-cut]::before {
   border-color: var(--red);
+}
+/* A finger needs more room than there is between two pages: here they lie below the page they cut behind. */
+@media (max-width: 640px), (pointer: coarse) {
+  .cell:has(> .cut-here) {
+    --air-end: var(--air);
+  }
+  .cell:has(> .cut-here) .cell-foot {
+    padding-inline-end: 42px;
+  }
+  .cut-here {
+    inset-block: auto calc(var(--air) - 2px);
+    inset-inline-end: var(--air);
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .cut-here::before {
+    content: none;
+  }
 }
 .parts {
   list-style: none;
@@ -1480,6 +1526,16 @@ html[dir="rtl"] .flips {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .cell-foot:has(.foot-name) {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .foot-name {
+    order: -1;
+    flex: 1 0 100%;
+  }
 }
 /* The card of a document */
 .card-place {
@@ -1787,8 +1843,6 @@ html[dir="rtl"] .flips {
   grid-template-columns: var(--page) minmax(0, 1fr);
   gap: 30px;
   align-items: start;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 340px;
 }
 .text-page {
   display: grid;
@@ -1863,5 +1917,9 @@ html[dir="rtl"] .flips {
 @media (max-width: 900px) {
   :root:has(.bench) {
     --k-toast-bottom: 82px;
+  }
+  /* Over the pages, not over the settings somebody has just opened. */
+  :root:has(.drawer[data-open]) {
+    --k-toast-bottom: calc(100dvh - var(--head) - 78px);
   }
 }

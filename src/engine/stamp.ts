@@ -1,7 +1,8 @@
 // Printing on pages: numbers, words and pictures.
 import { concatTransformationMatrix, drawObject, type PDFDocument, type PDFFont, type PDFPage, type PDFRef, popGraphicsState, pushGraphicsState, setGraphicsState, StandardFonts } from "pdf-lib";
 import { notesInPicture, turnMatrix } from "./exif";
-import { after, frameOf, type Matrix, type Size, toFile } from "./frame";
+import { after, type Matrix, type Size, toFile } from "./frame";
+import { frameOf } from "./page-frame";
 import { key } from "./low";
 import { embedPng } from "./png";
 import { brokenBy, type Tell, type Written } from "./pages";

@@ -2,7 +2,8 @@
 import { degrees, type PDFDocument } from "pdf-lib";
 import { bind, type Note, notesOf, type Part } from "./copy";
 import { write } from "./document";
-import { frameOf, turnOf } from "./frame";
+import { turnOf } from "./frame";
+import { frameOf } from "./page-frame";
 import { key } from "./low";
 import type { PageRange } from "./ranges";
 import { Trouble } from "./say";

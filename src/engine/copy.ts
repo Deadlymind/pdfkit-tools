@@ -5,7 +5,7 @@
 // its pages stays behind: bookmarks, the list of form fields, named targets of links, layers that are switched
 // off. This copier is told beforehand which objects are out of bounds, and carries the rest over.
 import { type PDFContext, PDFArray, PDFBool, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNull, PDFNumber, type PDFObject, PDFPage, PDFPageLeaf, PDFPageTree, PDFRawStream, PDFRef, PDFStream, PDFString } from "pdf-lib";
-import { frameOf } from "./frame";
+import { frameOf } from "./page-frame";
 import { dictAt, itemsOf, key, listAt, nameAt, numberAt, refAt, textAt, textOf } from "./low";
 
 /** Things of the original that a new document cannot have, for people to know. */

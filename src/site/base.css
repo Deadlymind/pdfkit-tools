@@ -112,6 +112,11 @@ body {
   font: 400 16px / 1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
+/* Pages slide in from the side and move to new places when the window gets narrower. Until they are there, they must not
+   make the page itself wider than the screen. This does not make a box that scrolls, so what sticks still sticks. */
+main {
+  overflow-x: clip;
+}
 img,
 svg,
 canvas {

@@ -8,6 +8,7 @@ import type { Made } from "@/engine/jobs";
 import { said, troubleOf } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
 import { fileName, readableSize, save, SendMenu, toast, useCommands } from "@/kit";
+import { useArriving } from "@/desk/store";
 import { tools, type ToolSlug } from "@/tools/list";
 import { Pictogram } from "@/tools/Pictogram";
 import { useLocale } from "@/use-locale";
@@ -54,8 +55,10 @@ export type SlipProps = {
   children?: ReactNode;
 };
 
-export function Slip({ tool, before, after, result, name, suggested, onName, ending, blocked, pack, children }: SlipProps) {
+export function Slip({ tool, before, after, result, name, suggested, onName, ending, blocked: missing, pack, children }: SlipProps) {
   useLocale();
+  const arriving = useArriving();
+  const blocked = arriving ? t("Opening {name}…", { name: arriving }) : missing;
   const [saved, setSaved] = useState<{ of: Made; at: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const carry = useCarry(tool);
@@ -95,7 +98,8 @@ export function Slip({ tool, before, after, result, name, suggested, onName, end
             {before ? (
               <tr>
                 <th scope="row">Before</th>
-                <td data-user-content="">{plural(before.pages, "{count} page", "{count} pages")}</td>
+                {/* Without its password nobody knows how many pages a file has. */}
+                <td data-user-content="">{before.pages ? plural(before.pages, "{count} page", "{count} pages") : ""}</td>
                 <td data-user-content="">{readableSize(before.size)}</td>
               </tr>
             ) : null}

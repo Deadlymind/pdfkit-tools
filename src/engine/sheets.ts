@@ -3,7 +3,8 @@
 import { PDFArray, PDFDict, type PDFDocument, type PDFObject, PDFRawStream, type PDFRef, PDFStream } from "pdf-lib";
 import { type Copier, copierFor, newDocument } from "./copy";
 import { write } from "./document";
-import { type Frame, frameOf, type Matrix, moved, type Size, toShown } from "./frame";
+import { type Frame, type Matrix, moved, type Size, toShown } from "./frame";
+import { frameOf } from "./page-frame";
 import { type GridLook, impose, isTurned, type SheetLook } from "./impose";
 import { dictAt, drawingOf, itemsOf, key, listAt, nameAt, numberAt, numbersOf, streamAt } from "./low";
 import { notesOf } from "./copy";

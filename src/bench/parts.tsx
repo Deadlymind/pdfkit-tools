@@ -105,13 +105,27 @@ export function PasswordForm({ paper }: { paper: Paper }) {
 }
 
 const readers: readonly ToolSlug[] = ["pdf-to-image", "pdf-to-text"];
+const refusals = {
+  hurt: { title: "This PDF is damaged", why: "Its pages can still be shown, but the file is too broken to be changed and saved again.", rest: "You can still save its pages as images, or take its text out." },
+  change: {
+    title: "This PDF is protected against changes",
+    why: "The person who made it has locked it with a password. Remove the protection with the program that made it, then open it here again.",
+    rest: "You can still save its pages as images, or take its text out.",
+  },
+  open: {
+    title: "This PDF needs a password",
+    why: "A file that is protected like this cannot be changed here. Remove the protection with the program that made it, then open it here again.",
+    rest: "If you know the password, you can still save its pages as images, or take its text out.",
+  },
+} as const;
 /** For a file that a tool must not or cannot change: why, and what works instead. */
-export function Refusal({ paper }: { paper: Paper }) {
+function Refusal({ why: locked }: { why: keyof typeof refusals }) {
+  const { title, why, rest } = refusals[locked];
   return (
     <div className="refusal">
-      <h2>{paper.locked === "hurt" ? "This PDF is damaged" : "This PDF is protected against changes"}</h2>
-      <p>{paper.locked === "hurt" ? "Its pages can still be shown, but the file is too broken to be changed and saved again." : "The person who made it has locked it with a password. Remove the protection with the program that made it, then open it here again."}</p>
-      <p>You can still save its pages as images, or take its text out.</p>
+      <h2>{title}</h2>
+      <p>{why}</p>
+      <p>{rest}</p>
       <div className="row">
         {readers.map((slug) => (
           <Link key={slug} href={pathOf(slug)} prefetch={false} className="btn">
@@ -126,8 +140,8 @@ export function Refusal({ paper }: { paper: Paper }) {
 
 /** Shows the pages, or says why it cannot. */
 export function Stage({ paper, reads = false, children }: { paper: Paper; reads?: boolean; children: ReactNode }) {
+  if (paper.locked && !reads) return <Refusal why={paper.locked} />;
   if (paper.locked === "open") return <PasswordForm key={paper.id} paper={paper} />;
-  if (paper.locked && !reads) return <Refusal paper={paper} />;
   return children;
 }
 

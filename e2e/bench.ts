@@ -13,10 +13,14 @@ export async function open(page: Page, route: string): Promise<void> {
   await settle(page);
 }
 
-/** Presses the button that asks for files, and chooses these. */
+/** Presses the button that asks for files, and chooses these. Goes on when the page has them, or says why not. */
 export async function put(page: Page, files: Paper[] | string): Promise<void> {
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: /^(Open a PDF|Add PDF files|Add images)$/ }).first().click()]);
   await chooser.setFiles(files);
+  if (typeof files === "string") return;
+  // Two tools have a list, to which all of them are added. Elsewhere the first one is laid on the desk.
+  const { name } = files[/\/(merge-pdf|jpg-to-pdf)\//.test(page.url()) ? files.length - 1 : 0];
+  await expect(page.locator(".tray-name, .mat-name, .bundle h2, .cell, .stamp-picture, .k-toast").filter({ hasText: name, hasNotText: /Opening/ }).first()).toBeVisible();
 }
 
 export type Saved = { name: string; bytes: Uint8Array };
@@ -75,6 +79,12 @@ export async function drag(page: Page, from: Locator, to: Locator, where: "befor
   if (put) await page.mouse.up();
 }
 
+/** The words the app has for a size: from 10 on without a fraction. */
+export function sizeInWords({ length }: Uint8Array): string {
+  if (length < 1000) return `${length} B`;
+  const value = length / 1000;
+  return `${Number(value.toFixed(value < 10 ? 1 : 0))} KB`;
+}
 /** The slip says how large the new file is, once it has been worked out. */
 export const sizeSaid = (page: Page): Locator => page.locator(".slip-facts tr:last-child td").last();
 /** The name of the file on the desk. */

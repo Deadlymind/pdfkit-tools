@@ -89,7 +89,9 @@ export function Desk() {
   useCommands([{ id: "open", title: t("Open a PDF"), group: t("File"), keys: "mod+o", run: intake.pick }]);
 
   const telled = new Map(telling.map((tool) => [tool, factOf(tool, paper, facts)]));
-  const fitting = paper.locked ? readers : [...telling.filter((tool) => telled.get(tool)), ...always, ...telling.filter((tool) => !telled.get(tool))].slice(0, most);
+  const suited: ToolSlug[] = [...telling.filter((tool) => telled.get(tool)), ...always, ...telling.filter((tool) => !telled.get(tool))];
+  // Pages that were sorted right here have to have somewhere to go.
+  const fitting = paper.locked ? readers : (order ? ["organize-pdf" as const, ...suited.filter((tool) => tool !== "organize-pdf")] : suited).slice(0, most);
   const tool = pointed && fitting.includes(pointed) ? pointed : order ? "organize-pdf" : (fitting[0] ?? null);
   const own = tool === "organize-pdf" && order !== null;
   const act = actOf(own ? null : tool, paper.pages, { sideways: facts?.sideways ?? [], chapters: (paper.chapters ?? []).map(({ page }) => page) });

@@ -94,6 +94,23 @@ export function setDesk(change: (now: Desk) => Desk): void {
   tell();
 }
 
+/* What is being opened. Until it is here, nobody should save the paper that still lies on the desk by mistake. */
+
+let arriving = "";
+let begins: ReturnType<typeof setTimeout> | undefined;
+export const useArriving = (): string => useSyncExternalStore(listen, () => arriving, () => "");
+/** Most files are here in no time, and then nothing has to change its looks. */
+export function arrive(name: string): void {
+  clearTimeout(begins);
+  const now = () => {
+    if (arriving === name) return;
+    arriving = name;
+    tell();
+  };
+  if (name && !arriving) begins = setTimeout(now, 200);
+  else now();
+}
+
 /** Papers whose password somebody gave on this visit. Nothing of that is stored, so the next visit asks again. */
 const unlocked = new Map<string, Paper>();
 export function openLocked(id: string, pages: Look[]): void {

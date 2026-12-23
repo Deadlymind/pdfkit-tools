@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { damaged, form, locked, plain, turned, wordsIn } from "../../e2e/papers";
 import { makeSample } from "@/sample/make";
-import { filesOf, type Job, run } from "./jobs";
+import { filesOf } from "./before";
+import { type Job, run } from "./jobs";
 import { troubleOf } from "./say";
 
 const on = { file: "a", name: "map.pdf" };

@@ -152,7 +152,9 @@ export default function Merge({ desk, paper }: BodyProps) {
               </button>
               <div className="fan" aria-hidden="true">
                 {shown.slice(0, 7).map((page) => (
-                  <Sheet key={page} paper={one.paper} page={page} />
+                  <span key={page} className="fan-page">
+                    <Sheet paper={one.paper} page={page} />
+                  </span>
                 ))}
                 {shown.length > 7 ? <span className="fan-more" data-user-content="">{`+${shown.length - 7}`}</span> : null}
               </div>

@@ -3,7 +3,8 @@ import { form, insides, PDFDocument, PDFName, PDFNumber, photo, placesIn, plain,
 import { png } from "../../e2e/samples";
 import { load } from "./document";
 import { notesInPicture } from "./exif";
-import { frameOf, moved, toFile, toShown } from "./frame";
+import { moved, toFile, toShown } from "./frame";
+import { frameOf } from "./page-frame";
 import { pagesFromPictures } from "./pictures";
 import { inCorner, pictureStamps, tiles } from "./place";
 import { around, colourOf, embed, number, type NumberJob, pictureMatrix, stampPicture, stampText, type TextJob } from "./stamp";

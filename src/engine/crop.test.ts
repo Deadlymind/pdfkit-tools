@@ -5,7 +5,7 @@ import { png } from "../../e2e/samples";
 import { crop } from "./crop";
 import { load } from "./document";
 import { steps } from "./drawing";
-import { frameOf } from "./frame";
+import { frameOf } from "./page-frame";
 import { dictAt, numberAt, streamAt } from "./low";
 import { embedPng, plain as rows, unpack } from "./png";
 

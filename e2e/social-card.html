@@ -1,0 +1,122 @@
+<style>
+  .sc {
+    position: absolute;
+    inset: 0;
+    background: #dfe5f0;
+    color: #15203f;
+    font-family: var(--font-display), "Loadout Script", "Segoe UI", sans-serif;
+    font-weight: 800;
+  }
+  .sc-mat {
+    position: absolute;
+    inset-block: -30px;
+    inset-inline: 604px -60px;
+    background: #cbd5e7;
+  }
+  /* The leather corners of the blotter */
+  .sc-mat i {
+    position: absolute;
+    inset-inline-start: 0;
+    width: 104px;
+    height: 104px;
+    background: #24439e;
+  }
+  .sc-mat i:first-child {
+    top: 30px;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .sc-mat i:last-child {
+    bottom: 30px;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  [dir="rtl"] .sc-mat i:first-child {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  [dir="rtl"] .sc-mat i:last-child {
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  .sc-page {
+    position: absolute;
+    top: 122px;
+    width: 272px;
+    aspect-ratio: 420 / 595;
+    background: #ffffff;
+    box-shadow: 0 2px 3px rgb(21 32 63 / 0.2), 0 16px 30px rgb(21 32 63 / 0.16);
+  }
+  .sc-page:nth-of-type(2) {
+    left: 654px;
+    transform: rotate(-3.2deg);
+  }
+  .sc-page:nth-of-type(3) {
+    left: 972px;
+    transform: translateY(18px) rotate(3.6deg);
+  }
+  [dir="rtl"] .sc-page:nth-of-type(2) {
+    left: -44px;
+  }
+  [dir="rtl"] .sc-page:nth-of-type(3) {
+    left: 274px;
+  }
+  .sc-cut {
+    position: absolute;
+    top: 56px;
+    bottom: 48px;
+    left: 949px;
+    border-left: 6px dashed #c3263a;
+  }
+  [dir="rtl"] .sc-cut {
+    left: 251px;
+  }
+  .sc-name {
+    position: absolute;
+    top: 50px;
+    inset-inline-start: 58px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 35px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .sc-name img {
+    width: 62px;
+    height: 62px;
+  }
+  .sc-text {
+    position: absolute;
+    bottom: 54px;
+    inset-inline-start: 58px;
+    display: grid;
+    align-content: end;
+    width: 500px;
+    height: 440px;
+    padding-block-end: 12px;
+    font-size: 72px;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .sc-text:is(:lang(de), :lang(ru), :lang(uk), :lang(tr), :lang(pl), :lang(nl), :lang(id)) {
+    font-size: 57px;
+  }
+  .sc-text:is(:lang(fr), :lang(es), :lang(it), :lang(pt)) {
+    font-size: 62px;
+  }
+  .sc-text:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+    font-size: 58px;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  .sc-text:is(:lang(ja), :lang(ko), :lang(zh), :lang(vi)) {
+    font-size: 58px;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+</style>
+<div class="sc">
+  <div class="sc-mat"><i></i><i></i></div>
+  <div class="sc-page" dir="ltr"><svg viewBox="0 0 420 595" class="sample-page"><path d="M54 70L132 82V346L54 334z" fill="#24439e" /><path d="M132 82L210 70V334L132 346z" fill="#dbe4f7" /><path d="M210 70L288 82V346L210 334z" fill="#24439e" /><path d="M288 82L366 70V334L288 346z" fill="#dbe4f7" /><path d="M54 190C80 176 96 214 132 210S176 160 210 172 254 236 288 226 340 196 366 208V334L288 346 210 334 132 346 54 334z" fill="#7d97d8" /><path d="M54 190C80 176 96 214 132 210S176 160 210 172 254 236 288 226 340 196 366 208" fill="none" stroke="#ffffff" stroke-width="2.2" /><path d="M132 82V346" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M210 70V334" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M288 82V346" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M54 136L132 148L210 136L288 148L366 136" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M54 202L132 214L210 202L288 214L366 202" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M54 268L132 280L210 268L288 280L366 268" fill="none" stroke="#15203f" stroke-width="0.9" /><path d="M54 70L132 82L210 70L288 82L366 70V334L288 346L210 334L132 346L54 334z" fill="none" stroke="#15203f" stroke-width="1.4" /><path d="M78 116C112 150 150 104 178 142S232 150 256 118 300 110 322 142" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="6 5" /><path d="M314 134l18 18M332 134l-18 18" fill="none" stroke="#c3263a" stroke-width="5" /><text x="51" y="418" font-size="47" class="s-bold" fill="#15203f" textLength="298.64" lengthAdjust="spacingAndGlyphs">How to refold</text><text x="51" y="466" font-size="47" class="s-bold" fill="#15203f" textLength="135.83" lengthAdjust="spacingAndGlyphs">a map</text><text x="54" y="494" font-size="17" class="s-serif" fill="#15203f" textLength="188.05" lengthAdjust="spacingAndGlyphs">A field guide in eight pages</text><text x="54" y="541" font-size="11" class="s-serif s-slanted" fill="#15203f" textLength="106.33" lengthAdjust="spacingAndGlyphs">Second edition, now dry</text><text x="252.89" y="541" font-size="11" class="s-serif s-slanted" fill="#15203f" textLength="113.11" lengthAdjust="spacingAndGlyphs">Lintel &amp; Sons, Port Lintel</text></svg></div>
+  <div class="sc-page" dir="ltr"><svg viewBox="0 0 420 595" class="sample-page"><text x="53" y="92" font-size="27" class="s-bold" fill="#15203f" textLength="244.59" lengthAdjust="spacingAndGlyphs">Why it never works</text><text x="54" y="118" font-size="13.5" class="s-serif s-slanted" fill="#15203f" textLength="282.88" lengthAdjust="spacingAndGlyphs">A map leaves the printer folded. That is the last time</text><text x="54" y="136" font-size="13.5" class="s-serif s-slanted" fill="#15203f" textLength="134.62" lengthAdjust="spacingAndGlyphs">anybody sees it that way.</text><path d="M54 150H366" fill="none" stroke="#c3263a" stroke-width="2.5" /><text x="54" y="178" font-size="11.5" class="s-serif" fill="#15203f" textLength="122.45" lengthAdjust="spacingAndGlyphs">Every map has one correct</text><text x="220" y="178" font-size="11.5" class="s-serif" fill="#15203f" textLength="136.1" lengthAdjust="spacingAndGlyphs">None of this is your fault. Pa-</text><text x="54" y="193.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="127.75" lengthAdjust="spacingAndGlyphs">fold and some four hundred</text><text x="220" y="193.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="120.96" lengthAdjust="spacingAndGlyphs">per remembers how it was</text><text x="54" y="209" font-size="11.5" class="s-serif" fill="#15203f" textLength="126.45" lengthAdjust="spacingAndGlyphs">others. The correct one was</text><text x="220" y="209" font-size="11.5" class="s-serif" fill="#15203f" textLength="117.96" lengthAdjust="spacingAndGlyphs">folded first, and it holds a</text><text x="54" y="224.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="130.31" lengthAdjust="spacingAndGlyphs">found by a machine, and the</text><text x="220" y="224.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="142.6" lengthAdjust="spacingAndGlyphs">grudge. Every new crease is an</text><text x="54" y="240" font-size="11.5" class="s-serif" fill="#15203f" textLength="140.9" lengthAdjust="spacingAndGlyphs">machine has never said a word</text><text x="220" y="240" font-size="11.5" class="s-serif" fill="#15203f" textLength="120.21" lengthAdjust="spacingAndGlyphs">argument with an old one.</text><text x="54" y="255.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="37.7" lengthAdjust="spacingAndGlyphs">about it.</text><text x="220" y="263.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="135.01" lengthAdjust="spacingAndGlyphs">This guide will not make you</text><text x="54" y="279" font-size="11.5" class="s-serif" fill="#15203f" textLength="133.27" lengthAdjust="spacingAndGlyphs">People start with confidence.</text><text x="220" y="279" font-size="11.5" class="s-serif" fill="#15203f" textLength="136.31" lengthAdjust="spacingAndGlyphs">faster. It will show you which</text><text x="54" y="294.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="128.41" lengthAdjust="spacingAndGlyphs">They take the outer corners,</text><text x="220" y="294.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="121.75" lengthAdjust="spacingAndGlyphs">creases are worth keeping,</text><text x="54" y="310" font-size="11.5" class="s-serif" fill="#15203f" textLength="140.84" lengthAdjust="spacingAndGlyphs">bring them together and hear a</text><text x="220" y="310" font-size="11.5" class="s-serif" fill="#15203f" textLength="118.5" lengthAdjust="spacingAndGlyphs">which ones to ignore, and</text><text x="54" y="325.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="143.87" lengthAdjust="spacingAndGlyphs">small, dry sound. That sound is</text><text x="220" y="325.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="61.65" lengthAdjust="spacingAndGlyphs">when to stop.</text><text x="54" y="341" font-size="11.5" class="s-serif" fill="#15203f" textLength="76.64" lengthAdjust="spacingAndGlyphs">the first mistake.</text><text x="220" y="349" font-size="11.5" class="s-serif" fill="#15203f" textLength="140.04" lengthAdjust="spacingAndGlyphs">If there is wind, begin on page</text><text x="54" y="364.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="138.97" lengthAdjust="spacingAndGlyphs">By the third fold the title is on</text><text x="220" y="364.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="138.45" lengthAdjust="spacingAndGlyphs">six. If there is rain, begin with</text><text x="54" y="380" font-size="11.5" class="s-serif" fill="#15203f" textLength="131.28" lengthAdjust="spacingAndGlyphs">the inside. By the fourth, the</text><text x="220" y="380" font-size="11.5" class="s-serif" fill="#15203f" textLength="126.16" lengthAdjust="spacingAndGlyphs">a different map. If there are</text><text x="54" y="395.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="133.1" lengthAdjust="spacingAndGlyphs">sea is next to the railway sta-</text><text x="220" y="395.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="99.02" lengthAdjust="spacingAndGlyphs">both, welcome home.</text><text x="54" y="411" font-size="11.5" class="s-serif" fill="#15203f" textLength="142.99" lengthAdjust="spacingAndGlyphs">tion, and somebody says it was</text><text x="54" y="426.5" font-size="11.5" class="s-serif" fill="#15203f" textLength="122.41" lengthAdjust="spacingAndGlyphs">never like this with the old</text><text x="54" y="442" font-size="11.5" class="s-serif" fill="#15203f" textLength="22.68" lengthAdjust="spacingAndGlyphs">map.</text></svg></div>
+  <div class="sc-cut"></div>
+  <div class="sc-name"><img src="/kit/icons/pdfkit.svg" alt="" /><span>{{name}}</span></div>
+  <div class="sc-text" data-fit>{{text}}</div>
+</div>

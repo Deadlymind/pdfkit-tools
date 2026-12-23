@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { degrees, PDFName, PDFRawStream } from "pdf-lib";
-import { drag, dots, fileName, hue, jpgOf, open, pdfOf, put, saved, sheet, sizeSaid, unzip } from "./bench";
+import { drag, dots, fileName, hue, jpgOf, open, pdfOf, put, saved, sheet, sizeInWords, sizeSaid, unzip } from "./bench";
 import { a5, damaged, form, insides, layers, locked, PDFDocument, photo, placesIn, plain, turned, wordsIn } from "./papers";
 import { png } from "./samples";
 import { settle, watch } from "./site";
@@ -21,7 +21,27 @@ const tool = (page: Page, slug: string) => page.locator(`.fitting [data-tool="${
 const undo = (page: Page) => page.locator(".bench-bar").getByRole("button", { name: "Undo", exact: true });
 const redo = (page: Page) => page.locator(".bench-bar").getByRole("button", { name: "Redo", exact: true });
 const pages = (bytes: Uint8Array) => PDFDocument.load(bytes, { updateMetadata: false }).then((doc) => doc.getPages());
-const sizeInWords = (bytes: Uint8Array) => (bytes.length < 1000 ? `${bytes.length} B` : `${Math.round(bytes.length / 1000)} KB`);
+
+/** Everything that this browser has stored for the site. */
+const keptOnDevice = (page: Page) =>
+  page.evaluate(async () => {
+    const all: string[] = [JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie];
+    for (const { name } of await indexedDB.databases()) {
+      const base = await new Promise<IDBDatabase>((done) => {
+        const ask = indexedDB.open(name ?? "");
+        ask.onsuccess = () => done(ask.result);
+      });
+      for (const store of base.objectStoreNames)
+        all.push(
+          await new Promise<string>((done) => {
+            const ask = base.transaction(store).objectStore(store).getAll();
+            ask.onsuccess = () => done(JSON.stringify(ask.result));
+          }),
+        );
+      base.close();
+    }
+    return all.join("\n");
+  });
 
 test.describe("the desk", () => {
   test("shows what a tool would do, and the tool goes on from there", async ({ page }) => {
@@ -461,8 +481,12 @@ test.describe("difficult files", () => {
   });
 
   test("a password opens a file for reading, and is stored nowhere", async ({ page }) => {
-    await open(page, "/pdf-to-image/");
+    // A tool that cannot use the password does not ask for it.
+    await open(page, "/crop-pdf/");
     await put(page, [pdfOf("diary.pdf", locked("lintel-and-sons", "Dear diary"))]);
+    await expect(page.getByRole("heading", { name: "This PDF needs a password" })).toBeVisible();
+    await expect(page.getByLabel("Password")).toHaveCount(0);
+    await page.locator(".refusal").getByRole("link", { name: "PDF to Image" }).click();
     await page.getByLabel("Password").fill("wrong");
     await page.getByRole("button", { name: "Open the PDF" }).click();
     await expect(page.getByText("This password does not open the file.")).toBeVisible();
@@ -473,24 +497,7 @@ test.describe("difficult files", () => {
     expect(picture.name).toBe("diary_page-1.png");
     expect((await dots(page, picture.bytes, "image/png", [])).width).toBe(875);
     await page.waitForTimeout(800);
-    const kept = await page.evaluate(async () => {
-      const all: string[] = [JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie];
-      for (const { name } of await indexedDB.databases()) {
-        const base = await new Promise<IDBDatabase>((done) => {
-          const ask = indexedDB.open(name ?? "");
-          ask.onsuccess = () => done(ask.result);
-        });
-        for (const store of base.objectStoreNames)
-          all.push(
-            await new Promise<string>((done) => {
-              const ask = base.transaction(store).objectStore(store).getAll();
-              ask.onsuccess = () => done(JSON.stringify(ask.result));
-            }),
-          );
-        base.close();
-      }
-      return all.join("\n");
-    });
+    const kept = await keptOnDevice(page);
     expect(kept).toContain("diary.pdf");
     expect(kept).not.toContain("lintel-and-sons");
   });
@@ -545,6 +552,8 @@ test.describe("difficult files", () => {
       requestAnimationFrame(tick);
     });
     await put(page, file);
+    // Until it is here, the sample cannot be saved by mistake.
+    await expect(page.locator(".slip-why")).toHaveText("Opening atlas.pdf…");
     await expect(page.locator(".bar-facts")).toHaveText("300 pages, 102 MB", { timeout: 60_000 });
     await page.getByRole("button", { name: "Left 90°" }).click();
     const [download] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), page.getByRole("button", { name: "Download PDF", exact: true }).click()]);
@@ -584,17 +593,19 @@ test.describe("work goes on", () => {
   test("nothing is lost by a reload right after the last key", async ({ page }) => {
     await open(page, "/text-watermark/");
     await put(page, [pdfOf("folds.pdf", await plain(2))]);
-    await expect(fileName(page)).toHaveText("folds.pdf");
-    await page.getByLabel("Words of the stamp").fill("BY HAND");
-    await page.reload();
-    await settle(page);
-    await expect(fileName(page)).toHaveText("folds.pdf");
-    await expect(page.getByLabel("Words of the stamp")).toHaveValue("BY HAND");
-    expect((await wordsIn((await saved(page)).bytes))[1]).toContain("BY HAND");
+    const words = page.getByLabel("Words of the stamp");
+    for (const text of ["BY HAND", "BY FOOT", "BY EAR"]) {
+      await words.fill(text);
+      await page.reload();
+      await settle(page);
+      await expect(fileName(page)).toHaveText("folds.pdf");
+      if ((await words.inputValue()) !== text) console.log(`Lost ${text}: ${await keptOnDevice(page)}`);
+      await expect(words).toHaveValue(text);
+    }
+    expect((await wordsIn((await saved(page)).bytes))[1]).toContain("BY EAR");
     // The next file begins with the same words: they are remembered with the tool.
     await put(page, [pdfOf("other.pdf", await plain(1, "Other"))]);
-    await expect(fileName(page)).toHaveText("other.pdf");
-    await expect(page.getByLabel("Words of the stamp")).toHaveValue("BY HAND");
+    await expect(words).toHaveValue("BY EAR");
   });
 
   test("the desk can be cleared, and that can be taken back", async ({ page }) => {
@@ -696,7 +707,7 @@ test.describe("on a phone", () => {
     await expect(fileName(page)).toHaveText("folds.pdf");
     await page.getByRole("button", { name: "Settings" }).tap();
     await page.getByRole("radio", { name: "Page 1 of 3" }).tap();
-    await page.getByRole("button", { name: "Close" }).tap();
+    await page.locator(".drawer-button").tap();
     expect(await wordsIn((await saved(page)).bytes)).toEqual(["Sheet 1 Page 1 of 3", "Sheet 2 Page 2 of 3", "Sheet 3 Page 3 of 3"]);
   });
 
@@ -762,7 +773,7 @@ async function secret(): Promise<Uint8Array> {
   page.drawText("Secret", { x: 40, y: 540, size: 20 });
   page.drawText("Secret", { x: 330, y: 60, size: 20 });
   // Turned to the left by a quarter, so that its lower half, red and blue, lies at the right.
-  const picture = await doc.embedJpg(photo(1));
+  const picture = await doc.embedJpg(new Uint8Array(photo(1)));
   page.drawImage(picture, { x: 360, y: 200, width: 160, height: 160, rotate: degrees(90) });
   return doc.save();
 }

@@ -1,190 +1,101 @@
+![PDFKit: the eight pages of a small book spread out on a desk, and beside them the tools that fit the file](.github/screenshot.jpg)
+
 # PDFKit Tools
 
-**Live site: [pdfkit.deadlymind.com](https://pdfkit.deadlymind.com)**
+**[pdfkit.deadlymind.com](https://pdfkit.deadlymind.com)**
 
-Free, private PDF utilities that run entirely in the browser. Documents are never uploaded: every operation happens on the user's device with [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/).
-
-There is no backend, database, authentication or paid API. The site can be deployed as a Next.js app or exported as plain static files.
+A desk for PDF files. Put a PDF on it, and its pages spread out as real pages: they can be turned, sorted, cut, numbered and stamped, and every tool shows what it would do before anything is saved. Everything happens in the browser: there is no server, no account and no upload.
 
 ## Tools
 
-| Tool | Route | What it does |
+| Tool | Address | What it does |
 | --- | --- | --- |
-| Merge PDF | `/merge-pdf` | Combines several PDFs in drag-and-drop order |
-| Split PDF | `/split-pdf` | Splits by custom ranges (`1-3, 4, 8-`), every N pages, or every page |
-| Extract Pages | `/extract-pages` | Saves selected pages as one PDF or as one PDF per page |
-| Delete Pages | `/delete-pages` | Removes selected pages |
-| Reorder Pages | `/organize-pdf` | Reorders pages by drag and drop, keyboard or arrow buttons, and can reverse the order |
-| Rotate PDF | `/rotate-pdf` | Rotates single pages, a selection, or every page |
-| JPG & PNG to PDF | `/jpg-to-pdf` | Converts images to PDF with page size, orientation and margin options; respects JPEG EXIF orientation |
-| PDF to Image | `/pdf-to-image` | Renders pages to PNG or JPEG at 72, 150 or 300 DPI |
-| Add Page Numbers | `/add-page-numbers` | Adds page numbers with six positions, five formats, a start number and a page range |
-| Text Watermark | `/text-watermark` | Adds centered or tiled text with font, color, opacity and angle options |
-| Image Watermark | `/image-watermark` | Places a PNG or JPG logo using a 9-position grid or tiling, with size, opacity and rotation |
-| Edit Metadata | `/edit-metadata` | Views, edits or clears the title, author, subject, keywords, creator, producer and dates |
+| Merge PDF | `/merge-pdf/` | Puts several PDFs one after the other, with page ranges for each, a bookmark for every file and, if wanted, each file on a new sheet |
+| Split PDF | `/split-pdf/` | Cuts at ranges, every N pages, every page or at the bookmarks, or with the scissors between two pages |
+| Extract Pages | `/extract-pages/` | Saves chosen pages as one PDF or as one PDF each |
+| Delete Pages | `/delete-pages/` | Removes pages, and everything that only they used |
+| Reorder Pages | `/organize-pdf/` | Moves one or many pages with the mouse, a finger or the keyboard, and sorts double-sided scans |
+| Rotate PDF | `/rotate-pdf/` | Turns pages, and finds the ones that lie on their side by reading them |
+| Booklet | `/booklet-pdf/` | Arranges pages for folding, or 2 to 16 pages on one sheet |
+| Crop Pages | `/crop-pdf/` | Cuts pages to a frame or to what is on them, and takes the rest out of the file |
+| Add Page Numbers | `/add-page-numbers/` | Six places, five formats, inner and outer edge, any first number |
+| Text Watermark | `/text-watermark/` | Words in any script, once in the middle or all over the page |
+| Image Watermark | `/image-watermark/` | A picture in one of nine places, tiled, or dragged to its spot |
+| Edit Metadata | `/edit-metadata/` | Title, author, subject, keywords, programs, dates and entries that other programs left there |
+| JPG & PNG to PDF | `/jpg-to-pdf/` | One page for each picture, the way the camera was held |
+| PDF to Image | `/pdf-to-image/` | PNG, JPEG or WebP at 72, 150 or 300 DPI |
+| PDF to Text | `/pdf-to-text/` | Text in the order a person reads it, column by column |
 
-Every workspace includes:
+**What they share**
 
-- Drag-and-drop or click-to-browse upload, with multiple files where it makes sense
-- Lazily rendered page thumbnails
-- Visual page selection, including Shift+click ranges and typed ranges
-- File name, size and page count
-- A progress indicator
-- Single-file download or a ZIP of all outputs
-- Adjust and Start over buttons
-- Clear messages for invalid, damaged or password-protected files
+- A finished file goes on in the next tool without being saved in between, and the new file is shown with its real size before it is downloaded.
+- Undo and redo, also for sorting. The files on the desk and the settings of each tool are kept in this browser, and the privacy page has a button that clears them.
+- 20 languages, light and dark, phone and desktop, and it works offline once it has been opened.
+- Files can be handed to and taken from other [Loadout](https://loadout.deadlymind.com) apps, on the device.
 
-Number and watermark placement follows how a page is displayed, so results stay upright on pages that have a `/Rotate` value.
+**What they do not do**
 
-### What it does not do
+- No text recognition (OCR) and no compression.
+- No passwords are removed. A PDF that is protected against changes can only be turned into images and text, and one that needs a password to be opened asks for it. The password is never stored.
 
-The following features are not implemented, and the site does not claim them:
+## Two designs
 
-- OCR
-- PDF compression
-- Removing passwords or encryption
-
-Encrypted PDFs are rejected with an explanation. PDF to Image is the exception: it can render PDFs that open without a password.
-
-Tools that build a new document from pages (merge, split, extract, delete, reorder) copy page content and annotations, but document-level bookmarks and form fields may not carry over.
-
-## Tech stack
-
-- **Next.js 16** (App Router, Turbopack), **React 19**, **TypeScript**
-- **Tailwind CSS v4**, **shadcn/ui** (Radix), **lucide-react** icons, **next-themes** for light and dark modes
-- **pdf-lib** to create and modify PDFs
-- **pdfjs-dist** (legacy build, for wider browser support) for thumbnails, previews and image export
-- **JSZip** for ZIP downloads
-- **@dnd-kit** for accessible drag and drop
-
-## Getting started
-
-Requirements: Node.js ≥ 22.13 (the version pdfjs-dist requires) and npm.
-
-```bash
-npm install        # also copies PDF.js assets into public/pdfjs (postinstall)
-npm run dev        # http://localhost:3000
-```
-
-### Scripts
-
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build (`.next/`) |
-| `npm start` | Serve the production build |
-| `npm run build:static` | Fully static export to `out/` |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | Lint, typecheck and build |
-
-### Environment variables (all optional)
-
-| Variable | Default | Used for |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Canonical URLs, Open Graph, `sitemap.xml`, `robots.txt`, JSON-LD. **Set this in production.** |
-| `NEXT_PUBLIC_BASE_PATH` | *(empty)* | Hosting under a sub-path, e.g. `/pdfkit` for GitHub Pages project sites |
-| `STATIC_EXPORT` | *(unset)* | `1` switches `next build` to static export (`npm run build:static` sets it for you) |
-
-## How it works
-
-### Browser-only processing
-
-- Each tool page is a statically rendered server component with SEO content: title, intro, how-to steps, FAQ, related tools and JSON-LD. The interactive workspace is loaded with `next/dynamic` and `ssr: false` (`src/components/tools/tool-app.tsx`), so pdf-lib, PDF.js and canvas code only run in the browser, and each tool is its own chunk.
-- Uploaded files are checked by extension or MIME type and by their leading bytes (`%PDF-`, JPEG and PNG signatures) before parsing.
-- Tools that write PDFs (everything except PDF to Image) also parse the file with pdf-lib on upload, so encrypted or unreadable PDFs are rejected straight away rather than at download time.
-
-### PDF.js worker setup
-
-`scripts/copy-pdfjs-assets.mjs` runs on `postinstall`, `predev` and `prebuild`. It copies the following from the installed `pdfjs-dist` into `public/pdfjs/`:
-
-- The legacy worker (`pdf.worker.min.mjs`)
-- `cmaps/`, `standard_fonts/`, `wasm/` (JPEG 2000 and JBIG2 decoders) and `iccs/`
-
-`src/lib/pdf/pdfjs.ts` imports PDF.js lazily on the client and points `GlobalWorkerOptions.workerSrc` and the data URLs at those files. Because the worker is copied from the same installed package, its version always matches the library. `public/pdfjs` is generated and git-ignored.
-
-### Memory management
-
-- PDF.js documents are destroyed when a file is replaced, reset or unmounted (`closePdfjsDocument`).
-- Thumbnails render lazily with an IntersectionObserver, at most three at a time. Render tasks are cancelled on unmount, and canvases are released by zeroing their size.
-- Object URLs for image previews, merge thumbnails and watermark images are revoked when items are removed or the tool unmounts. Download URLs are revoked shortly after the download starts.
-- Image export guards against browser canvas size limits by scaling oversized pages down. It also renders with PDF.js's `print` intent, which is not paced by `requestAnimationFrame`, so long exports keep running in background tabs.
-- Long jobs yield with a `MessageChannel` rather than `setTimeout`, because timers are throttled in background tabs.
-
-## Project structure
-
-```
-scripts/                    PDF.js asset copy + static export helpers
-src/app/                    Routes: home, [tool], faq, privacy, sitemap, robots, icon
-src/components/tools/       One client component per tool + dynamic loader
-src/components/workspace/   Shared workspace UI (dropzone, page grid, thumbnails,
-                            selection toolbar, previews, progress/results)
-src/components/ui/          shadcn/ui components
-src/hooks/                  usePdfFile, useTask, usePageSelection
-src/lib/pdf/                pdf-lib operations, PDF.js helpers, page ranges,
-                            rotation-aware placement, EXIF orientation
-src/lib/tools.ts            Tool registry: names, SEO copy, steps, FAQs
-```
-
-To add a tool:
-
-1. Add an entry to `src/lib/tools.ts`.
-2. Create its component in `src/components/tools/`.
-3. Register the component in `tool-app.tsx`.
-
-The route, sitemap entry and navigation links are generated from the registry.
-
-## Deployment
-
-### Vercel (simplest)
-
-1. Push the repository to GitHub, GitLab or Bitbucket and import it in Vercel. The framework is detected automatically.
-2. Add `NEXT_PUBLIC_SITE_URL=https://your-domain.com` under **Settings → Environment Variables**.
-3. Deploy. Vercel runs `npm install` (the postinstall copies the PDF.js assets) and `npm run build`.
-
-The security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and `Permissions-Policy`) are applied automatically.
-
-### Any Node.js host
-
-```bash
-npm ci
-NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build
-npm start            # PORT=8080 npm start to change the port
-```
-
-### Static hosting (Netlify, Cloudflare Pages, GitHub Pages, S3, nginx…)
-
-```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build:static
-# upload the contents of ./out
-```
-
-`scripts/fix-export.mjs` runs after every `npm run build` (npm `postbuild`), which includes `npm run build:static`. Next.js 16 writes the per-segment link-prefetch files into nested folders when the build runs on Windows, which makes in-site link clicks request files that are not there. The script renames them to the file names the browser asks for. It does nothing on macOS and Linux, where the export is already correct, and nothing after a server build.
-
-- **Netlify / Cloudflare Pages:** build command `npm run build:static`, publish directory `out`. Set `NEXT_PUBLIC_SITE_URL` in the dashboard.
-- **GitHub Pages (project site):** build with `NEXT_PUBLIC_BASE_PATH=/<repo-name>` and `NEXT_PUBLIC_SITE_URL=https://<user>.github.io/<repo-name>`, then publish `out/`. Add an empty `out/.nojekyll` so the `_next/` folder is served.
-- **nginx / S3:** serve `out/` as the document root. Routes are exported as `merge-pdf.html` and similar files, so enable extensionless URLs. For nginx, use `try_files $uri $uri.html $uri/ =404;`.
-
-Static hosts must serve `.mjs` files as JavaScript, because the PDF.js worker is `pdfjs/pdf.worker.min.mjs`. Netlify, Vercel, Cloudflare and GitHub Pages already do this. For nginx, add:
-
-```nginx
-types { application/javascript mjs; }
-```
-
-Custom headers aren't part of a static export. Add them in your host's config if you want them, for example in Netlify's `_headers` file:
-
-```
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: SAMEORIGIN
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-```
+Two designs of this app live at the same address: the classic one, which visitors see first, and this new one. The button in the header changes between them, and a cookie remembers the choice. The branch `new-design` holds the finished state of the new design, [`main`](https://github.com/Deadlymind/pdfkit-tools/tree/main) the classic one. `.github/workflows/publish.yml` on `main` builds both and publishes them together, and `src/design/` explains how the change works.
 
 ## Privacy
 
-There is no upload endpoint, analytics or tracking code. The only value saved in the browser is the theme preference. The `/privacy` page explains this to users, including how to check it with the browser's Network tab.
+Documents never leave the device. They are read with the File API, changed in a worker and saved as a download. The files on the desk, the settings, the language and the theme are kept in this browser until they are cleared. The one cookie there is remembers the design if you change it. There are no analytics, no advertising and no tracking cookies.
 
-## Browser support
+## How it is built
 
-Recent Chrome, Edge, Firefox and Safari on desktop and mobile. Very large documents are limited by the memory available to the browser tab.
+Next.js 16 as a static export, React 19, TypeScript and plain CSS. [pdf-lib](https://pdf-lib.js.org/) writes PDFs, [PDF.js](https://mozilla.github.io/pdf.js/) paints and reads them. There is no component library.
+
+- **Jobs in a worker.** Every tool describes what it wants as a job (`src/engine/jobs.ts`), and one worker does it. The page stays free, and the same functions run in the tests. A new job stops the one before it.
+- **Pages keep what belongs to them.** `copy.ts` copies pages with their form fields, links, comments, bookmarks and layers, and points links at the new places. What only the left-out pages used is not in the new file.
+- **Shown is what is written.** `place.ts` works out where a number or a stamp goes, for the preview and for the file. Text is measured letter by letter as PDF viewers draw it (`widths.ts`), and words that the built-in typefaces cannot write are painted by the browser and placed as a picture.
+- **Cropping removes.** `crop.ts` takes a page apart, throws away what lies outside the frame and cuts text, shapes and pictures at its edge. A page that cannot be cut that way is painted, and the tool says which one. "Only hide it" sets the frame without removing anything.
+- **Reading order.** `reading.ts` looks at the white between the pieces of text: gutters make columns, short cells in line make a table, and what runs across divides the page.
+- **Booklets.** `impose.ts` lists which page goes where on each side of each sheet. The home page, the preview and the file all use that list.
+- **The sample.** "How to refold a map" is drawn from one list of shapes and words, on the page as SVG and in the file with pdf-lib, so the desk has something on it before any library is loaded.
+
+```
+src/
+  app/         Pages: home, one per tool, FAQ, privacy
+  home/        The desk, what each tool shows on it, and the sections below
+  bench/       The bench all tools share: rail, pages, drawer, slip
+    tools/     One file for each tool
+  desk/        Files on the desk, thumbnails, dragging, PDF.js
+  engine/      What reads and writes PDFs, without any page around it
+  sample/      The sample documents
+  tools/       Names, texts and drawings of the tools
+  site/        Header, footer, styles, saved work
+  kit/         Parts shared by all Loadout apps
+e2e/           Browser tests, and made-up PDFs with everything that is difficult
+```
+
+A new tool needs an entry in `src/tools/list.ts`, a drawing in `src/tools/Pictogram.tsx`, a file in `src/bench/tools/` and a line in `src/bench/Tool.tsx`. Its page, its place in the lists and in the sitemap follow from that.
+
+## Development
+
+Node.js 22.13 or newer.
+
+```bash
+npm ci             # also copies the worker and data of PDF.js into public/
+npm run dev        # http://localhost:3000
+npm run lint
+npm run typecheck
+npm test           # unit tests: files are written and opened again
+npm run build      # static site in out/
+npm run e2e        # browser tests against out/
+```
+
+Set `NEXT_PUBLIC_SITE_URL` when you build for another address. `out/` can be served by any static host from the root of a domain. The host has to send `.mjs` files as JavaScript, because the worker of PDF.js is one.
+
+`scripts/fix-export.mjs` runs after every build. On Windows, Next.js writes the files for link previews into nested folders, and the script puts them where the browser asks for them.
+
+## Limits
+
+- The browser's memory is the limit. Up to 25 MB the new file is worked out while you change things, above that when you press the button.
+- The desk keeps the last twelve files, up to 300 MB together.
+- A digital signature becomes invalid when a file changes, and structure notes for screen readers are not carried over when pages are copied. The slip says so when a file has them.
+- Pages far beyond poster size are painted smaller when they become images, and the tool names them.

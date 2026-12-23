@@ -89,6 +89,8 @@ test("pictures of files that cannot be changed", async ({ page }) => {
   await expect(page.locator(".refusal")).toBeVisible();
   await shoot(page, "work-refused");
   await put(page, [pdfOf("diary.pdf", locked("lintel"))]);
+  await expect(page.locator(".refusal")).toContainText("If you know the password");
+  await page.locator(".refusal").getByRole("link", { name: "PDF to Image" }).click();
   await expect(page.getByLabel("Password")).toBeVisible();
   await page.getByLabel("Password").fill("no");
   await page.keyboard.press("Enter");

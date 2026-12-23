@@ -7,7 +7,8 @@ import type { CutPhoto } from "./cut";
 import { crop, type CropJob } from "./crop";
 import { type Note, notesOf } from "./copy";
 import { load } from "./document";
-import { frameOf, type Size } from "./frame";
+import type { Size } from "./frame";
+import { frameOf } from "./page-frame";
 import { type Info, readInfo, writeInfo } from "./info";
 import type { SheetLook } from "./impose";
 import { merge, pick, rotate, split, type Tell, type Written } from "./pages";
@@ -50,14 +51,6 @@ export type Made = {
 };
 /** What the engine needs from outside: files by their id, and a browser that can paint. */
 export type Hands = { bytes: (id: string) => Promise<Uint8Array>; repaint?: Repaint; cutPhoto?: CutPhoto; tell?: Tell };
-
-/** The ids of all files a job works with. */
-export function filesOf(job: Job): string[] {
-  if (job.do === "sample") return [];
-  if (job.do === "merge") return job.parts.map(({ file }) => file);
-  if (job.do === "pictures") return job.pictures.map(({ id }) => id);
-  return job.do === "seal" ? [job.file, job.picture.id] : [job.file];
-}
 
 const one = ({ bytes, pages, notes }: Written): Made => ({ files: [{ bytes, pages }], notes });
 

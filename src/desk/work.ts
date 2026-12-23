@@ -1,6 +1,7 @@
 // The page's side of the engine. Jobs go to the worker one after the other, each file is handed over once,
 // and a job that nobody waits for any more is stopped.
-import { filesOf, type Job, type Made } from "@/engine/jobs";
+import { filesOf } from "@/engine/before";
+import type { Job, Made } from "@/engine/jobs";
 import { Trouble } from "@/engine/say";
 import type { Answer, Order } from "@/engine/worker";
 import { bytesOf, setSampleMaker } from "./store";

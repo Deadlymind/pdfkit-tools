@@ -26,6 +26,9 @@ const tilts = [-1.6, 0.9, -0.7, 1.5, 1.1, -1.2, 0.8, -1.4];
 /** The width of a page so that it keeps to its place. */
 export const widthOf = ({ width, height }: Look): number => Math.min(place.width, (place.height * width) / height);
 
+/** A page that lies on its side takes less room than the others. Once it stands, it is as large as they are. */
+const risen = (look: Look): number => Math.max(1, (widthOf({ width: look.height, height: look.width }) * look.width) / (widthOf(look) * look.height));
+
 const rows = (count: number) => (count > 4 ? 2 : 1);
 /** Pages in one or two rows, as somebody would spread them out. */
 function spread(count: number): Pose[] {
@@ -56,7 +59,8 @@ export function actOf(tool: ToolSlug | null, looks: readonly Look[], { sideways,
       const all = turned.length ? turned : [{ page: Math.min(1, count - 1), turn: 90 }];
       return { poses: rest.map((pose, page) => {
         const found = all.find((one) => one.page === page);
-        return found ? { ...pose, turn: found.turn > 180 ? found.turn - 360 : found.turn, z: 5 } : { ...pose, dim: turned.length > 0 };
+        if (!found) return { ...pose, dim: turned.length > 0 };
+        return { ...pose, turn: found.turn > 180 ? found.turn - 360 : found.turn, scale: found.turn % 180 ? risen(looks[page]) : 1, z: 5 };
       }) };
     }
     case "merge-pdf": {

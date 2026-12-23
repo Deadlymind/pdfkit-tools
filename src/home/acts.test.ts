@@ -36,6 +36,14 @@ describe("what the pages on the home page do", () => {
     const { poses } = actOf("rotate-pdf", files[0][1], known);
     expect(poses.map(({ turn }) => Math.abs(turn) > 45)).toEqual([false, false, false, false, true, false, false, false]);
   });
+  it("makes a page that lay on its side as large as those that always stood", () => {
+    const looks = [a5, { width: a5.height, height: a5.width }, a5];
+    const { poses } = actOf("rotate-pdf", looks, { sideways: [{ page: 1, turn: 90 }], chapters: [] });
+    // Turned by a quarter, its height is what was its width.
+    expect(widthOf(looks[1]) * poses[1].scale).toBeCloseTo((widthOf(a5) * a5.height) / a5.width, 5);
+    // Upside down is as large as upright.
+    expect(actOf("rotate-pdf", looks, { sideways: [{ page: 1, turn: 180 }], chapters: [] }).poses[1].scale).toBe(1);
+  });
   it("lays the pages of a booklet in the order of the printer: 8 and 1, 2 and 7, 6 and 3, 4 and 5", () => {
     const { poses, lines } = actOf("booklet-pdf", files[0][1], known);
     const pairs = lines?.map(({ x, from, to }) => poses.flatMap((pose, page) => (Math.abs(pose.x - x) < 12 && Math.abs(pose.y - (from + to) / 2) < 1 ? [page + 1] : [])).sort((a, b) => poses[a - 1].x - poses[b - 1].x));

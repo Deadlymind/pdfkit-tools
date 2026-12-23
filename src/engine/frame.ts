@@ -1,8 +1,6 @@
 // Pages as people see them. A PDF page can be turned (/Rotate), cut (/CropBox) and scaled (/UserUnit), and
 // its own coordinates know nothing of that. Everything that is put on a page is worked out in the page as it
 // is shown, in points from its lower left corner, and one matrix takes it to the coordinates of the file.
-import type { PDFPage } from "pdf-lib";
-import { numberAt, numbersOf } from "./low";
 
 /** A size in points, as shown. */
 export type Size = { width: number; height: number };
@@ -59,28 +57,6 @@ export function visibleBox(media: number[] | undefined, crop: number[] | undefin
 export function frameFrom(box: Box, turn: Turn, unit = 1): Frame {
   const [width, height] = turn % 180 ? [box.height, box.width] : [box.width, box.height];
   return { box, turn, unit, width: width * unit, height: height * unit };
-}
-
-const boxNamed = (page: PDFPage, name: "MediaBox" | "CropBox"): number[] | undefined => {
-  try {
-    return numbersOf(name === "MediaBox" ? page.node.MediaBox() : page.node.CropBox());
-  } catch {
-    // Missing, or no list of numbers.
-    return undefined;
-  }
-};
-/** The whole sheet of a page in the coordinates of the file, also what its crop box hides. */
-export const sheetOf = (page: PDFPage): Box => visibleBox(boxNamed(page, "MediaBox"), undefined);
-
-export function frameOf(page: PDFPage): Frame {
-  let turn = 0;
-  try {
-    turn = page.node.Rotate()?.asNumber() ?? 0;
-  } catch {
-    // Something that is no number: the page is not turned.
-  }
-  const unit = numberAt(page.node, "UserUnit") ?? 1;
-  return frameFrom(visibleBox(boxNamed(page, "MediaBox"), boxNamed(page, "CropBox")), turnOf(turn), unit > 0 ? unit : 1);
 }
 
 /** From the page as shown to the coordinates of the file. */
