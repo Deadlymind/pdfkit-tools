@@ -568,7 +568,7 @@
   }
 }
 /* The sample stays out of sight until the desk of the last visit is back. */
-:root[data-desk="own"] :is(.mat, .fitting ul, .bench-pages, .bar-file, .drawer) {
+:root[data-desk="own"] :is(.mat, .fitting ul) {
   visibility: hidden;
 }
 @media (min-width: 901px) {

@@ -66,6 +66,11 @@
   color: var(--on-blue);
 }
 
+/* The sample stays out of sight until the desk of the last visit is back. What somebody pressed before would count for the sample, and then be gone. */
+:root[data-desk="own"] :is(.bench-bar, .bench-pages, .drawer) {
+  visibility: hidden;
+}
+
 /* The bar above the pages */
 .bench-bar {
   position: sticky;

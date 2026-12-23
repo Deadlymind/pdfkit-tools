@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { degrees, PDFName, PDFRawStream } from "pdf-lib";
 import { drag, dots, fileName, hue, jpgOf, open, pdfOf, put, saved, sheet, sizeInWords, sizeSaid, unzip } from "./bench";
-import { a5, damaged, form, insides, layers, locked, PDFDocument, photo, placesIn, plain, turned, wordsIn } from "./papers";
+import { a5, damaged, form, insides, layers, locked, PDFDocument, photo, placesIn, plain, turned, wide, wordsIn } from "./papers";
 import { png } from "./samples";
 import { settle, watch } from "./site";
 
@@ -427,17 +427,32 @@ test.describe("each tool gives back the right file", () => {
     const [first, second] = await pages(bytes);
     expect(first.getWidth() / first.getHeight()).toBeCloseTo(1.5, 2);
     expect(second.getWidth() / second.getHeight()).toBeCloseTo(0.5, 2);
-    // The photo is in there exactly as it was, not written anew.
+    // The photo is in there exactly as it was, not written anew. Only the note of the camera stays out, 36 bytes behind the first two.
+    const taken = photo(6);
     const doc = await PDFDocument.load(bytes);
     const whole = doc.context.enumerateIndirectObjects().flatMap(([, one]) => (one instanceof PDFRawStream && String(one.dict.get(PDFName.of("Filter"))) === "/DCTDecode" ? [Buffer.from(one.contents)] : []));
     expect(whole).toHaveLength(1);
-    expect(photo(6).subarray(-300).equals(whole[0].subarray(-300))).toBe(true);
+    expect(whole[0].equals(Buffer.concat([taken.subarray(0, 2), taken.subarray(38)]))).toBe(true);
     await open(page, "/pdf-to-image/");
     await put(page, [pdfOf("photos.pdf", bytes)]);
     await expect(fileName(page)).toHaveText("photos.pdf");
     const picture = await saved(page, page.getByRole("button", { name: "Download photos_page-2.png" }));
     const { colours } = await dots(page, picture.bytes, "image/png", [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]);
     expect(colours.map(hue)).toEqual(["red", "green", "blue", "yellow"]);
+  });
+
+  test("a photo keeps the wide range of colours it was taken with", async ({ page }) => {
+    await open(page, "/jpg-to-pdf/");
+    await put(page, [jpgOf("sunset.jpg", wide()), jpgOf("one.jpg", photo(1))]);
+    await expect(page.locator(".cell")).toHaveCount(2);
+    const { bytes } = await saved(page);
+    await open(page, "/pdf-to-image/");
+    await put(page, [pdfOf("photos.pdf", bytes)]);
+    await expect(fileName(page)).toHaveText("photos.pdf");
+    const picture = await saved(page, page.getByRole("button", { name: "Download photos_page-1.png" }));
+    const [colour] = (await dots(page, picture.bytes, "image/png", [[0.5, 0.5]])).colours;
+    // Without the profile the bare numbers were shown, 231, 60, 40, and that is pale.
+    for (const [index, part] of [251, 31, 16].entries()) expect(Math.abs(colour[index] - part), `${colour}`).toBeLessThanOrEqual(4);
   });
 
   test("pages become images of exactly the size that was announced", async ({ page }) => {
@@ -745,6 +760,27 @@ test.describe("work goes on", () => {
     // The next file begins with the same words: they are remembered with the tool.
     await put(page, [pdfOf("other.pdf", await plain(1, "Other"))]);
     await expect(words).toHaveValue("BY EAR");
+  });
+
+  test("after a reload nobody sees the sample before the own file is back", async ({ page }) => {
+    await open(page, "/organize-pdf/");
+    await put(page, [pdfOf("folds.pdf", await plain(2))]);
+    await expect(fileName(page)).toHaveText("folds.pdf");
+    // Every file whose name or settings were in view, looked at in each frame. What is pressed for the sample is gone a moment later.
+    await page.addInitScript(() => {
+      const seen = new Set<string>();
+      const look = () => {
+        const parts = [...document.querySelectorAll(".tray-name, .drawer")];
+        if (parts.some((one) => one.checkVisibility({ visibilityProperty: true }))) seen.add(document.querySelector(".tray-name")?.textContent ?? "");
+        requestAnimationFrame(look);
+      };
+      look();
+      Object.assign(window, { seen });
+    });
+    await page.reload();
+    await page.getByRole("button", { name: "Reverse" }).click();
+    expect(await wordsIn((await saved(page)).bytes)).toEqual(["Sheet 2", "Sheet 1"]);
+    expect(await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toEqual(["folds.pdf"]);
   });
 
   test("the desk can be cleared, and that can be taken back", async ({ page }) => {
