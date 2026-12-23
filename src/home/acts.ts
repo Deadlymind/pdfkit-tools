@@ -85,7 +85,7 @@ export function actOf(tool: ToolSlug | null, looks: readonly Look[], { sideways,
     case "split-pdf": {
       const starts = new Set(chapters.length > 1 ? chapters : [Math.ceil(count / 2)]);
       const lines: Act["lines"] = [];
-      const poses = rest.map((pose, page) => ({ ...pose, turn: 0 }) as Pose);
+      const poses = rest.map((pose) => ({ ...pose, turn: 0 }) as Pose);
       poses.forEach((pose, page) => {
         const next = poses[page + 1];
         if (!next || !starts.has(page + 1) || next.y !== pose.y) return;

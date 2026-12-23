@@ -13,7 +13,7 @@ async function full(): Promise<Uint8Array> {
   doc.setSubject("Folding");
   doc.setCreationDate(new Date("2026-02-03T04:05:06Z"));
   const list = context.lookup(context.trailerInfo.Info) as import("pdf-lib").PDFDict;
-  list.set(PDFName.of("Company"), context.obj(PDFName.of("Lintel & Sons")));
+  list.set(PDFName.of("Company"), PDFName.of("Lintel & Sons"));
   doc.catalog.set(PDFName.of("Metadata"), context.register(context.stream("<x:xmpmeta><dc:creator>Olive Marrow</dc:creator></x:xmpmeta>", { Type: "Metadata", Subtype: "XML" })));
   return doc.save();
 }

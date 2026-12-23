@@ -128,7 +128,7 @@ export const Gap = ({ at }: { at: { x: number; y: number; width?: number; height
 /** What hangs on the pointer while something is moved, and the same told to those who listen. */
 export function Ghost({ sort, children, label, total }: { sort: Sort; children: ReactNode; label: string; total: number }) {
   useLocale();
-  const { drag, ended } = sort;
+  const { drag, ended, ghost } = sort;
   const told =
     drag?.by === "keyboard"
       ? t("Moving item at position {position} of {total}.", { position: drag.to + 1, total })
@@ -143,7 +143,7 @@ export function Ghost({ sort, children, label, total }: { sort: Sort; children: 
         {told}
       </p>
       {drag ? (
-        <div ref={sort.ghost} className="ghost" data-by={drag.by} aria-hidden="true" data-user-content="">
+        <div ref={ghost} className="ghost" data-by={drag.by} aria-hidden="true" data-user-content="">
           {children}
           <span className="ghost-label">{label}</span>
         </div>

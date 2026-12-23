@@ -257,7 +257,7 @@ export function Popup({ button, className = "", label, title, children, wide, di
         {button}
       </button>
       <div ref={sheet} id={id} popover="auto" className={`popup${wide ? " wide" : ""}`} onToggle={(event) => setOpen(event.newState === "open")}>
-        {open ? children(() => sheet.current?.hidePopover()) : null}
+        {open ? children(() => document.getElementById(id)?.hidePopover()) : null}
       </div>
     </>
   );

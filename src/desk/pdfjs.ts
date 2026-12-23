@@ -56,7 +56,7 @@ async function read(id: string): Promise<PDFDocumentProxy> {
     throw error;
   }
 }
-async function withDoc<T>(id: string, use: (doc: PDFDocumentProxy) => Promise<T>): Promise<T> {
+async function withDoc<T>(id: string, work: (doc: PDFDocumentProxy) => Promise<T>): Promise<T> {
   let entry = open.get(id);
   if (!entry) {
     entry = { doc: read(id), busy: 0, used: 0 };
@@ -66,7 +66,7 @@ async function withDoc<T>(id: string, use: (doc: PDFDocumentProxy) => Promise<T>
   entry.busy += 1;
   entry.used = performance.now();
   try {
-    return await use(await entry.doc);
+    return await work(await entry.doc);
   } finally {
     entry.busy -= 1;
     const idle = [...open].filter(([, { busy }]) => !busy).sort(([, a], [, b]) => a.used - b.used);
