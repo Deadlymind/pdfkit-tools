@@ -197,3 +197,10 @@ html:not([lang="en"]) :is(h1, h2, h3, summary, [data-slot="badge"]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The name of a group of tools keeps its words whole, the sentence beside it gives way. */
+html:not([lang="en"]) .items-baseline > h3 {
+  min-width: min-content;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
