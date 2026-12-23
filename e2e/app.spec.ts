@@ -138,10 +138,11 @@ test.describe("the desk", () => {
     // And two more, after somebody has worked on the list: files are not mixed without a question.
     await page.locator(".bundle").first().getByLabel("Pages").fill("2");
     await page.locator(".brand").click();
-    await put(page, [pdfOf("fifth.pdf", await plain(5)), pdfOf("sixth.pdf", await plain(1))]);
+    await put(page, [pdfOf("fifth.pdf", await plain(5)), pdfOf("sixth.pdf", await plain(1)), pdfOf("contract.pdf", locked())]);
     await expect(page.locator(".mat li.lying")).toHaveCount(5);
     await merge.getByRole("link").click();
-    await expect(page.locator(".left-over")).toContainText("2 files lie on the desk, but not in this list.");
+    await expect(page.locator(".left-over").first()).toContainText("2 files lie on the desk, but not in this list.");
+    await expect(page.locator(".left-over").nth(1)).toContainText("“contract.pdf” is locked with a password and cannot be merged.");
     await expect(page.locator(".bundle h2")).toHaveText(["third.pdf", "fourth.pdf"]);
     await page.getByRole("button", { name: "Start a new list" }).click();
     await expect(page.locator(".bundle h2")).toHaveText(["fifth.pdf", "sixth.pdf"]);
@@ -151,7 +152,7 @@ test.describe("the desk", () => {
     // What somebody takes out is not offered again.
     await page.getByRole("button", { name: "Remove sixth.pdf" }).click();
     await expect(page.locator(".bundle")).toHaveCount(3);
-    await expect(page.locator(".left-over")).toHaveCount(0);
+    await expect(page.locator(".left-over")).toHaveCount(1);
   });
 
   test("tells what a PDF is good for in the tool for pictures", async ({ page }) => {

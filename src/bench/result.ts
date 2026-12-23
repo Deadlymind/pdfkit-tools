@@ -67,22 +67,25 @@ const idle: State = { key: "", busy: false, done: 0 };
 const nameOf = (job: Job | null): string => (job ? JSON.stringify(job, (_, value: unknown) => (value instanceof Uint8Array ? value.length : value)) : "");
 export const sizeOf = (made: Made): number => made.files.reduce((sum, { bytes }) => sum + bytes.length, 0);
 
-/** `eager` works the result out as soon as nothing has changed for a moment. */
-export function useResult(job: Job | null, eager: boolean): Result {
-  return useMaking(nameOf(job), (options) => (job ? makeJob(job, options) : nothing()), eager);
+/** `eager` works the result out as soon as nothing has changed for a moment. `soon` says that a part of the job is still being prepared, and whoever wants the file waits for it. */
+export function useResult(job: Job | null, eager: boolean, soon = false): Result {
+  return useMaking(nameOf(job), (options) => (job ? makeJob(job, options) : nothing()), eager, soon);
 }
 const nothing = (): Promise<never> => Promise.reject(new Trouble("There is nothing to save yet."));
 
 /** The same for files that something else makes than the engine. `key` stands for everything that goes into them, and is empty when there is nothing to make. */
-export function useMaking(key: string, make: (options: JobOptions) => Promise<Made>, eager: boolean): Result {
-  const now = useRef({ make, key });
+export function useMaking(key: string, make: (options: JobOptions) => Promise<Made>, eager: boolean, soon = false): Result {
+  const now = useRef({ make, key, soon });
+  const waiting = useRef<(() => void)[]>([]);
   const latest = useRef<{ key: string; made: Promise<Made>; stop: AbortController } | null>(null);
   const [state, setState] = useState<State>(idle);
   useEffect(() => {
-    now.current = { make, key };
+    now.current = { make, key, soon };
+    if (!soon) for (const go of waiting.current.splice(0)) go();
   });
 
-  const get = useCallback((): Promise<Made> => {
+  const get = useCallback(async (): Promise<Made> => {
+    while (now.current.soon) await new Promise<void>((go) => waiting.current.push(go));
     const { make: maker, key: name } = now.current;
     if (!name) return nothing();
     const old = latest.current;

@@ -47,7 +47,7 @@ export function Tray({ paper, onPick }: { paper: Paper; onPick: () => void }) {
                     {one.name}
                   </span>
                   <small>
-                    {one.sample ? <em>Sample</em> : one.made ? <em>{toolOf(one.made)?.name}</em> : null}
+                    {one.sample ? <em>Sample</em> : one.locked ? <em>{one.locked === "hurt" ? "Damaged" : "Protected"}</em> : one.made ? <em>{toolOf(one.made)?.name}</em> : null}
                     <span data-user-content="">{one.pages.length ? pagesAndSize(one.pages.length, one.size) : readableSize(one.size)}</span>
                   </small>
                 </button>

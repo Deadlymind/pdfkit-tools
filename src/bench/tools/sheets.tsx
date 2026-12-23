@@ -103,7 +103,7 @@ export default function Sheets({ desk, paper }: BodyProps) {
               <Group title="Paper and folding">
                 <Select label="Paper in your printer" value={booklet.paper} choices={[...paperNames, { value: "double" as const, label: "Two pages wide" }]} onChange={(next) => fold({ paper: next })} />
                 <Choices
-                  label="Bound at the"
+                  label="Binding"
                   value={booklet.binding}
                   choices={[
                     { value: "left", label: "Bound at the left" },
@@ -119,9 +119,9 @@ export default function Sheets({ desk, paper }: BodyProps) {
                 />
                 <Slider label="White around each page" value={booklet.margin} min={0} max={60} unit="pt" onChange={(next) => fold({ margin: next }, "margin")} />
               </Group>
-              <Group title="Printer flips on the" hint={booklet.flip === "short" ? "Print on both sides, at actual size, and choose “Flip on short edge”." : "Print on both sides, at actual size, and choose “Flip on long edge”. The backs lie upside down for that."}>
+              <Group title="Printer flips on" hint={booklet.flip === "short" ? "Print on both sides, at actual size, and choose “Flip on short edge”." : "Print on both sides, at actual size, and choose “Flip on long edge”. The backs lie upside down for that."}>
                 <Choices
-                  label="Printer flips on the"
+                  label="Printer flips on"
                   value={booklet.flip}
                   choices={[
                     { value: "short", label: "Short edge" },

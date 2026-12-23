@@ -34,7 +34,7 @@ export default function Words({ desk, paper }: BodyProps) {
   const line = lines?.get(text);
   const job: Job | null = text && line && pages.length ? { do: "words", file: paper.id, name: paper.name, look: { text, drawn: line.drawn, face, size, colour, opacity: opacity / 100, angle, layout, pages } } : null;
   const shrunk = line !== undefined && pages.some((page) => wasShrunk(paper.pages[page], line, { size, angle, layout }));
-  const result = useResult(job, begun && paper.size <= lightEnough);
+  const result = useResult(job, begun && paper.size <= lightEnough, !lines);
   const suggested = named(paper, "watermarked.pdf");
   useOpenWork(slug, paper.id, job, `${name || suggested}.pdf`, work.touched);
   const set = (change: Partial<State>, label?: string) => work.set((now) => ({ ...now, ...change }), label);

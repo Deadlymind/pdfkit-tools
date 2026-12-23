@@ -122,7 +122,7 @@ export function SelectPages({ desk, paper, mode }: BodyProps & { mode: "extract"
           foot={({ page }) => (
             <span data-user-content="">
               <strong>{page + 1}</strong>
-              {mode === "delete" && picked.includes(page) ? <em>{t("goes")}</em> : null}
+              {mode === "delete" && picked.includes(page) ? <em>{t("left out")}</em> : null}
             </span>
           )}
         />

@@ -154,14 +154,14 @@ export default function Crop({ desk, paper }: BodyProps) {
             </button>
             <Slider label="White that stays" value={Math.round(mm(white))} min={0} max={30} unit="mm" disabled={!inks} onChange={(next) => work.set((now) => ({ ...now, white: points(next) }), "white")} />
           </Group>
-          <Group title="One frame for">
+          <Group title="Frame">
             <Choices
-              label="One frame for"
+              label="Frame"
               value={same}
               choices={[
-                { value: "all", label: "All pages" },
-                { value: "sides", label: "Left and right pages" },
-                { value: "each", label: "Every page" },
+                { value: "all", label: "Same on all pages" },
+                { value: "sides", label: "One for left, one for right pages" },
+                { value: "each", label: "One for each page" },
               ]}
               onChange={change}
             />

@@ -37,7 +37,7 @@ export function Folding() {
         <p>A booklet is printed in a strange order: the last page lies beside the first. Tell how many pages you have, and see what goes on each sheet.</p>
         <Slider label="Pages in your PDF" value={count} min={4} max={64} onChange={setCount} />
         <Choices
-          label="Bound at the"
+          label="Binding"
           value={binding}
           choices={[
             { value: "left", label: "Bound at the left" },

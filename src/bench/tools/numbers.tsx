@@ -37,7 +37,7 @@ export default function Numbers({ desk, paper }: BodyProps) {
   const drawn: Record<string, Drawn> = {};
   for (const [text, line] of lines ?? []) if (line.drawn) drawn[text] = line.drawn;
   const job: Job | null = labels.length && lines ? { do: "number", file: paper.id, name: paper.name, look: { labels, drawn, corner, mirror, size, margin, colour, face } } : null;
-  const result = useResult(job, begun && paper.size <= lightEnough);
+  const result = useResult(job, begun && paper.size <= lightEnough, !lines);
   const suggested = named(paper, "numbered.pdf");
   useOpenWork(slug, paper.id, job, `${name || suggested}.pdf`, work.touched);
   const set = (change: Partial<State>, label?: string) => work.set((now) => ({ ...now, ...change }), label);

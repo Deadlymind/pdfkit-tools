@@ -77,7 +77,10 @@ export function useLines(texts: readonly string[], face: Face, colour: string): 
       (lines) => {
         if (wanted) setReady({ key, lines: new Map(lines) });
       },
-      () => undefined,
+      () => {
+        for (const name of key.split("\n")) painted.delete(name);
+        if (wanted) setReady({ key, lines: new Map() });
+      },
     );
     return () => {
       wanted = false;

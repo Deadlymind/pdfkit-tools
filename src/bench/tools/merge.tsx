@@ -10,7 +10,7 @@ import { movedTo, placeAmong, useSort } from "@/desk/sort";
 import { isSample, type Paper, samples, together, untouched } from "@/desk/desk";
 import { addPapers, deskNow, layOnDesk, newId } from "@/desk/store";
 import type { Job } from "@/engine/jobs";
-import { said, told } from "@/engine/say";
+import { type Say, said, told } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
 import { readableSize, toast, useIntake } from "@/kit";
 import { pathOf, tools } from "@/tools/list";
@@ -32,6 +32,8 @@ const start: Entry[] = [
   { key: "book", id: samples.book.id, paper: samples.book, text: "" },
   { key: "letter", id: samples.letter.id, paper: samples.letter, text: "" },
 ];
+/** Why a file cannot be part of a new one. */
+const refusal = ({ name, locked }: Paper): Say => ({ text: locked === "hurt" ? "“{name}” is damaged and cannot be merged." : "“{name}” is locked with a password and cannot be merged.", values: { name } });
 const chosen = ({ paper, text }: Entry) => pagesOf({ all: !text.trim(), text }, paper.pages.length, true);
 
 export default function Merge({ desk, paper }: BodyProps) {
@@ -49,7 +51,7 @@ export default function Merge({ desk, paper }: BodyProps) {
     const { good, bad } = await openAll(found, paperFrom);
     const open = good.filter(({ locked }) => !locked);
     const shut = good.filter(({ locked }) => locked);
-    const wrong = [...bad, ...shut.map(({ name: file, locked }) => ({ text: locked === "hurt" ? "“{name}” is damaged and cannot be merged." : "“{name}” is locked with a password and cannot be merged.", values: { name: file } }))];
+    const wrong = [...bad, ...shut.map(refusal)];
     if (good.length) addPapers(good, deskNow() === untouched || isSample(deskNow().on) ? (open[0] ?? good[0]).id : undefined);
     if (open.length) {
       // The samples were only there to show how it works.
@@ -74,6 +76,7 @@ export default function Merge({ desk, paper }: BodyProps) {
   useOpenWork(slug, paper.id, job, `${name || suggested}.pdf`, work.touched);
   const step = (index: number, by: number) => set((now) => ({ files: movedTo(now.files, ({ key }) => key, [now.files[index].key], index + by) }));
   const held = sort.drag && files.find(({ key }) => key === sort.drag?.keys[0]);
+  const shut = desk.tray.filter(({ group, locked }) => locked && group !== undefined && group === paper.group);
   const missing = opened.filter(({ id }) => !work.value.out?.includes(id) && !files.some((one) => one.id === id));
 
   return (
@@ -146,6 +149,11 @@ export default function Merge({ desk, paper }: BodyProps) {
               Start a new list
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {shut.length ? (
+        <div className="left-over">
+          <p data-user-content="">{shut.length > 1 ? plural(shut.length, "{count} file is locked or damaged and cannot be merged.", "{count} files are locked or damaged and cannot be merged.") : said(refusal(shut[0]))}</p>
         </div>
       ) : null}
       <ol ref={list} className="bundles" onPointerDown={sort.onPointerDown} onKeyDown={sort.onKeyDown}>
