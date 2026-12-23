@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — गुणवत्ता बरकरार, टेक्स्ट और ग्राफ़िक्स के लिए बेहतर। JPEG — छोटी फ़ाइलें, फ़ोटो और स्कैन के लिए बेहतर।",
   "PNG or JPEG?": "PNG या JPEG?",
   "Page": "पेज",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "पेज की सामग्री, टिप्पणियाँ और लिंक कॉपी होते हैं। दस्तावेज़ के बुकमार्क और इंटरैक्टिव फ़ॉर्म फ़ील्ड छूट सकते हैं।",
   "Page not found": "पेज नहीं मिला",
   "Page number options": "पेज नंबर के विकल्प",
   "Page numbers start at 1.": "पेज नंबर 1 से शुरू होते हैं।",
@@ -900,7 +899,6 @@
   "Title": "शीर्षक",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "फ़ाइल पर फ़ोकस करके स्पेस दबाएँ, तीर कुंजियों से खिसकाएँ और फिर स्पेस दबाएँ। स्पेस की जगह Enter भी चलेगा। रद्द करने के लिए Esc दबाएँ।",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "पेज पर फ़ोकस करके स्पेस दबाएँ, तीर कुंजियों से खिसकाएँ और फिर स्पेस दबाएँ। स्पेस की जगह Enter भी चलेगा। रद्द करने के लिए Esc दबाएँ।",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "घुमाने, नंबर या वॉटरमार्क लगाने और मेटाडेटा बदलने पर बाकी सब बना रहता है। जोड़ने, बाँटने, निकालने, हटाने या क्रम बदलने पर नई PDF बनती है। पेज की सामग्री, टिप्पणियाँ और लिंक कॉपी होते हैं। दस्तावेज़ के बुकमार्क और इंटरैक्टिव फ़ॉर्म फ़ील्ड छूट सकते हैं।",
   "Total size": "कुल आकार",
   "Total size {size}": "कुल आकार · {size}",
   "Try another PDF": "दूसरा PDF आज़माएँ",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” सही पेज नंबर नहीं है।",
   "” is not a valid page range.": "” — पेज रेंज गलत है।",
   "” is out of range — this document has": "” — रेंज से बाहर। दस्तावेज़ में कुल",
-  "” is reversed. Write the lower page number first.": "” — रेंज उलटी है। छोटा नंबर पहले लिखें।"
+  "” is reversed. Write the lower page number first.": "” — रेंज उलटी है। छोटा नंबर पहले लिखें।",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "हाँ। बुकमार्क, लिंक, टिप्पणियाँ और फ़ॉर्म के खाने साथ आते हैं। जब दो फ़ाइलों में एक ही नाम का खाना हो, तो दूसरे को एक नंबर मिल जाता है, ताकि दोनों में भरी जानकारी बनी रहे।",
+  "Is a deleted page really gone?": "क्या हटाया गया पेज सचमुच चला जाता है?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "हाँ। नई फ़ाइल उसके बिना लिखी जाती है: उसका टेक्स्ट, तस्वीरें, फ़ॉर्म के खाने और टिप्पणियाँ उसमें नहीं रहते, और उस तक ले जाने वाले लिंक हटा दिए जाते हैं।"
 }

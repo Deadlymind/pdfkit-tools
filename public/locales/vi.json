@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Không mất dữ liệu, phù hợp với văn bản và đồ họa. JPEG — Tệp nhỏ hơn, phù hợp với ảnh chụp và bản quét.",
   "PNG or JPEG?": "PNG hoặc JPEG?",
   "Page": "Trang",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Nội dung trang, chú thích và liên kết được sao chép. Dấu trang tài liệu và trường biểu mẫu tương tác có thể bị mất.",
   "Page not found": "Không tìm thấy trang",
   "Page number options": "Tùy chọn số trang",
   "Page numbers start at 1.": "Số trang bắt đầu từ 1.",
@@ -900,7 +899,6 @@
   "Title": "Tiêu đề",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Đặt tiêu điểm vào tệp, nhấn phím cách, di chuyển bằng phím mũi tên rồi nhấn phím cách lần nữa. Có thể dùng Enter thay phím cách. Nhấn Esc để hủy.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Đặt tiêu điểm vào trang, nhấn phím cách, di chuyển bằng phím mũi tên rồi nhấn phím cách lần nữa. Có thể dùng Enter thay phím cách. Nhấn Esc để hủy.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Xoay, đánh số, thêm hình mờ và sửa siêu dữ liệu giữ nguyên phần khác. Gộp, tách, trích xuất, xóa và sắp xếp lại tạo PDF mới. Nội dung trang, chú thích và liên kết được sao chép. Dấu trang tài liệu và trường biểu mẫu tương tác có thể bị mất.",
   "Total size": "Tổng dung lượng",
   "Total size {size}": "Tổng dung lượng · {size}",
   "Try another PDF": "Thử tệp PDF khác",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” không phải số trang hợp lệ.",
   "” is not a valid page range.": "” — Phạm vi trang không hợp lệ.",
   "” is out of range — this document has": "” — Ngoài phạm vi. Tài liệu có",
-  "” is reversed. Write the lower page number first.": "” — Phạm vi bị đảo. Nhập số nhỏ trước."
+  "” is reversed. Write the lower page number first.": "” — Phạm vi bị đảo. Nhập số nhỏ trước.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Có. Dấu trang, liên kết, chú thích và trường biểu mẫu được giữ theo. Khi hai tệp có trường trùng tên, trường thứ hai được thêm số để cả hai giữ nội dung đã điền.",
+  "Is a deleted page really gone?": "Trang đã xóa có thật sự mất không?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Có. Tệp mới được ghi mà không có trang đó: chữ, ảnh, trường biểu mẫu và chú thích của nó không còn trong tệp, các liên kết dẫn đến nó cũng bị xóa."
 }

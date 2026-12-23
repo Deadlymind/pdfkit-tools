@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Без потерь, оптимально для текста и графики. JPEG — Меньше размер, лучше для фото и сканов.",
   "PNG or JPEG?": "PNG или JPEG?",
   "Page": "Страница",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Содержимое страниц, аннотации и ссылки копируются. Закладки документа и интерактивные поля форм могут не сохраниться.",
   "Page not found": "Страница не найдена",
   "Page number options": "Параметры нумерации",
   "Page numbers start at 1.": "Нумерация страниц начинается с 1.",
@@ -900,7 +899,6 @@
   "Title": "Название",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Выделите файл, нажмите пробел, переместите стрелками и снова нажмите пробел. Вместо пробела можно нажимать Enter. Для отмены нажмите Esc.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Выделите страницу, нажмите пробел, переместите стрелками и снова нажмите пробел. Вместо пробела можно нажимать Enter. Для отмены нажмите Esc.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Поворот, нумерация, водяные знаки и метаданные не затрагивают остальное. Объединение, разделение, извлечение, удаление и перестановка создают новый PDF. Содержимое страниц, аннотации и ссылки копируются. Закладки документа и интерактивные поля форм могут не сохраниться.",
   "Total size": "Общий размер",
   "Total size {size}": "Общий размер · {size}",
   "Try another PDF": "Попробовать другой PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” — это недопустимый номер страницы.",
   "” is not a valid page range.": "” — Неверный диапазон страниц.",
   "” is out of range — this document has": "” — Вне диапазона. В документе",
-  "” is reversed. Write the lower page number first.": "” — Обратный диапазон. Сначала укажите меньший номер."
+  "” is reversed. Write the lower page number first.": "” — Обратный диапазон. Сначала укажите меньший номер.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Да. Закладки, ссылки, комментарии и поля форм переносятся. Если в двух файлах есть поля с одинаковым именем, второе получает номер, чтобы оба сохранили введённое.",
+  "Is a deleted page really gone?": "Удалённая страница действительно исчезает?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Да. Новый файл записывается без неё: её текста, картинок, полей форм и комментариев там больше нет, а ведущие на неё ссылки удаляются."
 }

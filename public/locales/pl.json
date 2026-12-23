@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Bez strat, idealny do tekstu i grafiki. JPEG — Mniejsze pliki, idealne do zdjęć i skanów.",
   "PNG or JPEG?": "PNG lub JPEG?",
   "Page": "Strona",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Treść stron, adnotacje i linki są kopiowane. Zakładki dokumentu i interaktywne pola formularzy mogą zniknąć.",
   "Page not found": "Nie znaleziono strony",
   "Page number options": "Opcje numeracji",
   "Page numbers start at 1.": "Numeracja stron zaczyna się od 1.",
@@ -900,7 +899,6 @@
   "Title": "Tytuł",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Ustaw fokus na pliku, naciśnij spację, przesuń strzałkami i ponownie naciśnij spację. Zamiast spacji możesz użyć Enter. Esc anuluje.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Ustaw fokus na stronie, naciśnij spację, przesuń strzałkami i ponownie naciśnij spację. Zamiast spacji możesz użyć Enter. Esc anuluje.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Obrót, numeracja, znaki wodne i edycja metadanych zachowują resztę. Łączenie, podział, wyodrębnianie, usuwanie i sortowanie tworzą nowy PDF. Treść stron, adnotacje i linki są kopiowane. Zakładki dokumentu i interaktywne pola formularzy mogą zniknąć.",
   "Total size": "Łączny rozmiar",
   "Total size {size}": "Łączny rozmiar · {size}",
   "Try another PDF": "Spróbuj innego PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” to nie prawidłowy numer strony.",
   "” is not a valid page range.": "” — Nieprawidłowy zakres stron.",
   "” is out of range — this document has": "” — Poza zakresem. Dokument ma",
-  "” is reversed. Write the lower page number first.": "” — Odwrócony zakres. Najpierw wpisz mniejszy numer."
+  "” is reversed. Write the lower page number first.": "” — Odwrócony zakres. Najpierw wpisz mniejszy numer.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Tak. Zakładki, linki, komentarze i pola formularzy przechodzą dalej. Gdy dwa pliki mają pole o tej samej nazwie, drugie dostaje numer, więc oba zachowują wpisaną treść.",
+  "Is a deleted page really gone?": "Czy usunięta strona naprawdę znika?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Tak. Nowy plik powstaje bez niej: jej tekstu, obrazów, pól formularzy i komentarzy już w nim nie ma, a prowadzące do niej linki są usuwane."
 }

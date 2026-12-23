@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — 무손실로 텍스트와 그래픽에 적합합니다. JPEG — 파일이 작아 사진과 스캔에 적합합니다.",
   "PNG or JPEG?": "PNG 또는 JPEG?",
   "Page": "페이지",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "페이지 내용, 주석, 링크는 복사됩니다. 문서 책갈피와 대화형 양식 필드는 유지되지 않을 수 있습니다.",
   "Page not found": "페이지를 찾을 수 없습니다",
   "Page number options": "페이지 번호 옵션",
   "Page numbers start at 1.": "페이지 번호는 1부터 시작합니다.",
@@ -900,7 +899,6 @@
   "Title": "제목",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "파일에 초점을 맞추고 스페이스바를 누른 뒤 화살표 키로 이동하고 다시 스페이스바를 누르세요. 스페이스바 대신 Enter도 가능합니다. Esc로 취소하세요.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "페이지에 초점을 맞추고 스페이스바를 누른 뒤 화살표 키로 이동하고 다시 스페이스바를 누르세요. 스페이스바 대신 Enter도 가능합니다. Esc로 취소하세요.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "회전, 번호, 워터마크, 메타데이터 편집은 나머지를 유지합니다. 병합, 분할, 추출, 삭제, 재정렬은 새 PDF를 만듭니다. 페이지 내용, 주석, 링크는 복사됩니다. 문서 책갈피와 대화형 양식 필드는 유지되지 않을 수 있습니다.",
   "Total size": "전체 크기",
   "Total size {size}": "전체 크기 · {size}",
   "Try another PDF": "다른 PDF 시도",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” 은(는) 올바른 페이지 번호가 아닙니다.",
   "” is not a valid page range.": "” — 페이지 범위가 잘못되었습니다.",
   "” is out of range — this document has": "” — 범위를 벗어났습니다. 전체 페이지 수",
-  "” is reversed. Write the lower page number first.": "” — 범위가 반대입니다. 작은 번호부터 입력하세요."
+  "” is reversed. Write the lower page number first.": "” — 범위가 반대입니다. 작은 번호부터 입력하세요.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "네. 책갈피, 링크, 주석, 양식 필드가 함께 옮겨집니다. 두 파일에 이름이 같은 필드가 있으면 두 번째 필드에 번호가 붙어 양쪽의 입력 내용이 모두 유지됩니다.",
+  "Is a deleted page really gone?": "삭제한 페이지는 정말 없어지나요?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "네. 새 파일은 그 페이지 없이 작성됩니다. 텍스트, 그림, 양식 필드, 주석은 더 이상 들어 있지 않으며, 그 페이지로 가던 링크도 제거됩니다."
 }

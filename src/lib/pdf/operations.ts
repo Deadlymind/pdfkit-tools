@@ -1,19 +1,24 @@
 import { t } from "@/i18n";
 import {
   degrees,
-  PDFArray,
   PDFDict,
   PDFDocument,
   type PDFFont,
+  PDFHexString,
   type PDFImage,
   PDFName,
-  PDFNull,
   PDFRef,
+  PDFStream,
+  PDFString,
   rgb,
   StandardFonts,
 } from "pdf-lib";
 
 import { type UiMessage, message, type ImageKind, type OutputFile, pdfBlob, UserFacingError, yieldToBrowser } from "@/lib/files";
+import { spaceFor } from "@/lib/pdf/engine/colours";
+import { Binder } from "@/lib/pdf/engine/copy";
+import { bare } from "@/lib/pdf/engine/exif";
+import { key, nameAt, sweep } from "@/lib/pdf/engine/low";
 import { orientationToRotation, readJpegOrientation } from "@/lib/pdf/exif";
 import { getPageFrame, hexToRgb01, placeAt, placeCentered } from "@/lib/pdf/placement";
 import { type PageRange, rangeLabel } from "@/lib/pdf/ranges";
@@ -51,83 +56,34 @@ function createDocument(): Promise<PDFDocument> {
   });
 }
 
+/** Writes the file. What nothing leads to any more, such as an earlier version of a page or an entry, is left out. */
 async function save(doc: PDFDocument): Promise<Uint8Array> {
   try {
+    await doc.flush();
+    sweep(doc);
     return await doc.save({ useObjectStreams: true });
   } catch {
     throw new UserFacingError("The PDF could not be saved. The document structure may be damaged.");
   }
 }
 
-/** Carries descriptive document properties over to a derived document. */
-function copyDocumentInfo(source: PDFDocument, out: PDFDocument) {
-  const read = (fn: () => string | undefined) => {
-    try {
-      return fn();
-    } catch {
-      return undefined;
-    }
-  };
-  const title = read(() => source.getTitle());
-  const author = read(() => source.getAuthor());
-  const subject = read(() => source.getSubject());
-  const keywords = read(() => source.getKeywords());
-  if (title) out.setTitle(title);
-  if (author) out.setAuthor(author);
-  if (subject) out.setSubject(subject);
-  if (keywords) out.setKeywords([keywords]);
-}
-
 /**
- * Takes the links that jump to a page outside `indices` off the pages that are kept, and returns a function
- * that puts them back. The page copier follows such a link and copies its target page, text and all, into
- * the new file as a hidden object: a page that was deleted could still be recovered from the result.
+ * A new document from pages of others. The binder brings along everything that belongs to these pages (typefaces,
+ * pictures, comments, links, bookmarks, form fields, layers) and nothing that only belongs to pages that stay out:
+ * what a person deletes must not be readable in the file any more.
  */
-function dropLinksToOtherPages(source: PDFDocument, indices: number[]): () => void {
-  const pages = source.getPages();
-  const kept = new Set<PDFRef>(indices.map((i) => pages[i].ref));
-  const removed: [PDFArray, number, ReturnType<PDFArray["get"]>][] = [];
-  for (const i of new Set(indices)) {
-    const annots = pages[i].node.Annots();
-    if (!annots) continue;
-    for (let a = annots.size() - 1; a >= 0; a--) {
-      const annot = annots.lookupMaybe(a, PDFDict);
-      if (!annot) continue;
-      const dest = annot.lookup(PDFName.of("Dest")) ?? annot.lookupMaybe(PDFName.of("A"), PDFDict)?.lookup(PDFName.of("D"));
-      const target = dest instanceof PDFArray ? dest.get(0) : undefined;
-      if (target instanceof PDFRef && !kept.has(target)) {
-        removed.push([annots, a, annots.get(a)]);
-        annots.remove(a);
-      }
-    }
-  }
-  return () => {
-    for (let k = removed.length - 1; k >= 0; k--) removed[k][0].insert(removed[k][1], removed[k][2]);
-  };
+async function binder(options: Parameters<typeof Binder.start>[0]) {
+  const made = await Binder.start(options);
+  made.out.setProducer(PRODUCER);
+  made.out.setCreator("PDFKit Tools");
+  return made;
 }
 
 async function copyToNewDocument(source: PDFDocument, indices: number[]): Promise<Uint8Array> {
-  const out = await createDocument();
-  copyDocumentInfo(source, out);
-  let restoreLinks: () => void = () => {};
-  try {
-    restoreLinks = dropLinksToOtherPages(source, indices);
-  } catch {
-    // An unusual annotation list: copy the pages as they are.
-  }
-  // Hide every page that is not kept while the copy runs. Whatever still points at one (a form field, an
-  // article thread, a page or chained action) then copies an empty object, not the page and its text.
-  const sourcePages = source.getPages();
-  const keptRefs = new Set(indices.map((i) => sourcePages[i].ref));
-  const hidden = sourcePages.filter((page) => !keptRefs.has(page.ref));
-  for (const page of hidden) source.context.assign(page.ref, PDFNull);
-  const restore = () => {
-    for (const page of hidden) source.context.assign(page.ref, page.node);
-    restoreLinks();
-  };
-  const pages = await out.copyPages(source, indices).finally(restore);
-  for (const page of pages) out.addPage(page);
-  return save(out);
+  const whole = new Set(indices).size === source.getPageCount();
+  const made = await binder({ info: true, attachments: whole });
+  made.add({ doc: source, pages: indices });
+  return save(made.finish().doc);
 }
 
 function assertPages(indices: number[], pageCount: number) {
@@ -150,18 +106,17 @@ export interface PdfSource {
 
 export async function mergePdfs(sources: PdfSource[], onProgress: ProgressFn = noop): Promise<Uint8Array> {
   if (sources.length < 2) throw new UserFacingError("Add at least two PDF files to merge.");
-  const out = await createDocument();
+  const made = await binder({ attachments: true });
   for (let i = 0; i < sources.length; i++) {
     const { name, bytes } = sources[i];
     onProgress(i / sources.length, message("Adding {name}", { name }));
     await yieldToBrowser();
     const src = await loadPdf(bytes, name);
-    const pages = await out.copyPages(src, src.getPageIndices());
-    for (const page of pages) out.addPage(page);
+    made.add({ doc: src, pages: src.getPageIndices() });
   }
   onProgress(0.95, "Saving merged PDF");
   await yieldToBrowser();
-  return save(out);
+  return save(made.finish().doc);
 }
 
 export async function splitPdf(
@@ -291,9 +246,26 @@ const MARGINS: Record<MarginOption, number> = { none: 0, small: 18, large: 42 };
 /** PDF pages are limited to 200 × 200 inches. */
 const MAX_PAGE_POINTS = 14_400;
 
+/**
+ * A photo goes into the document without the notes of the camera: the place and the time, the name of the phone, a small
+ * copy of the photo, a film behind it. Only what its colours mean is kept, in the way a PDF reads it.
+ */
+async function embedPhoto(doc: PDFDocument, bytes: Uint8Array): Promise<PDFImage> {
+  const { photo, profile } = bare(bytes);
+  const image = await doc.embedJpg(photo);
+  await image.embed();
+  const stream = doc.context.lookup(image.ref);
+  if (stream instanceof PDFStream) {
+    const space = nameAt(stream.dict, "ColorSpace");
+    const parts = space === "DeviceRGB" ? 3 : space === "DeviceGray" ? 1 : undefined;
+    if (parts) stream.dict.set(key("ColorSpace"), spaceFor(doc, parts, profile));
+  }
+  return image;
+}
+
 async function embedImage(doc: PDFDocument, image: ImageSource): Promise<PDFImage> {
   try {
-    return image.kind === "jpeg" ? await doc.embedJpg(image.bytes) : await doc.embedPng(image.bytes);
+    return image.kind === "jpeg" ? await embedPhoto(doc, image.bytes) : await doc.embedPng(image.bytes);
   } catch {
     // Some unusual encodings (e.g. CMYK progressive JPEG, exotic PNG variants)
     // are not supported natively by pdf-lib; re-encode them via a canvas.
@@ -676,7 +648,10 @@ export async function addImageWatermark(
   assertPages(options.pages, pages.length);
   onProgress(0.05, "Embedding image");
   const embedded = await embedImage(doc, image);
-  const aspect = embedded.height / embedded.width;
+  // A phone stores its photos lying and notes how it was held.
+  const turn = image.kind === "jpeg" ? orientationToRotation(readJpegOrientation(image.bytes)) : 0;
+  const lying = turn === 90 || turn === 270;
+  const aspect = lying ? embedded.width / embedded.height : embedded.height / embedded.width;
 
   const targets = [...new Set(options.pages)];
   for (let i = 0; i < targets.length; i++) {
@@ -710,12 +685,13 @@ export async function addImageWatermark(
     }
 
     for (const [cx, cy] of centres) {
-      const p = placeCentered(frame, cx, cy, w, h, options.angle);
+      const [width, height] = lying ? [h, w] : [w, h];
+      const p = placeCentered(frame, cx, cy, width, height, options.angle - turn);
       page.drawImage(embedded, {
         x: p.x,
         y: p.y,
-        width: w,
-        height: h,
+        width,
+        height,
         rotate: degrees(p.rotate),
         opacity: options.opacity,
       });
@@ -772,40 +748,31 @@ export async function writeMetadata(
 ): Promise<Uint8Array> {
   onProgress(0.1, "Reading PDF");
   const doc = await loadPdf(bytes);
-  const info = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFDict);
-  // Every field below is written again or removed, so the old value itself must go too: taking only the key
-  // away leaves the old text readable in the file.
-  const forget = (dict: PDFDict | undefined, key: string) => {
-    const old = dict?.get(PDFName.of(key));
-    if (old instanceof PDFRef) doc.context.delete(old);
-  };
-  for (const key of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer", "CreationDate", "ModDate"]) {
-    forget(info, key);
+  const { context } = doc;
+  const old = context.lookupMaybe(context.trailerInfo.Info, PDFDict);
+  // A new list instead of the old one: an entry that is only taken off the list can still be read in the file.
+  const next = PDFDict.withContext(context);
+  const texts = { Title: meta.title, Author: meta.author, Subject: meta.subject, Keywords: meta.keywords, Creator: meta.creator, Producer: meta.producer };
+  for (const [name, value] of Object.entries(texts)) {
+    if (value.trim()) next.set(key(name), PDFHexString.fromText(value.trim()));
   }
-
-  const setOrDelete = (key: string, value: string, setter: (v: string) => void) => {
-    const trimmed = value.trim();
-    if (trimmed) setter(trimmed);
-    else info?.delete(PDFName.of(key));
-  };
-
-  setOrDelete("Title", meta.title, (v) => doc.setTitle(v));
-  setOrDelete("Author", meta.author, (v) => doc.setAuthor(v));
-  setOrDelete("Subject", meta.subject, (v) => doc.setSubject(v));
-  // pdf-lib joins keyword arrays with spaces; pass one string to keep the
-  // user's own separators (usually commas) intact.
-  setOrDelete("Keywords", meta.keywords, (v) => doc.setKeywords([v]));
-  setOrDelete("Creator", meta.creator, (v) => doc.setCreator(v));
-  setOrDelete("Producer", meta.producer, (v) => doc.setProducer(v));
-
-  if (meta.creationDate) doc.setCreationDate(meta.creationDate);
-  else info?.delete(PDFName.of("CreationDate"));
-  if (meta.modificationDate) doc.setModificationDate(meta.modificationDate);
-  else info?.delete(PDFName.of("ModDate"));
+  if (meta.creationDate) next.set(key("CreationDate"), PDFString.fromDate(meta.creationDate));
+  if (meta.modificationDate) next.set(key("ModDate"), PDFString.fromDate(meta.modificationDate));
+  // Some programs add entries of their own, such as a company or who saved the file last. The form does not show them:
+  // they stay as they are, but when everything is cleared they go as well.
+  const all = next.keys().length === 0;
+  for (const [name, value] of old?.entries() ?? []) {
+    const shown = name.decodeText() in texts || ["CreationDate", "ModDate"].includes(name.decodeText());
+    if (!shown && !all) next.set(name, value);
+    else if (value instanceof PDFRef) context.delete(value);
+  }
+  if (context.trailerInfo.Info instanceof PDFRef) context.delete(context.trailerInfo.Info);
+  context.trailerInfo.Info = all ? undefined : context.register(next);
 
   // Readers often prefer the XMP packet over the info dictionary; drop it so
   // the edited values are what people actually see.
-  forget(doc.catalog, "Metadata");
+  const packet = doc.catalog.get(PDFName.of("Metadata"));
+  if (packet instanceof PDFRef) context.delete(packet);
   doc.catalog.delete(PDFName.of("Metadata"));
 
   onProgress(0.6, "Saving PDF");

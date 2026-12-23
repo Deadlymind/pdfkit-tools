@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — মান অক্ষুণ্ণ থাকে, লেখা ও গ্রাফিক্সের জন্য সেরা। JPEG — ছোট ফাইল, ফটো ও স্ক্যানের জন্য সেরা।",
   "PNG or JPEG?": "PNG অথবা JPEG?",
   "Page": "পৃষ্ঠা",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "পৃষ্ঠার বিষয়বস্তু, টীকা ও লিংক কপি হয়। নথির বুকমার্ক ও ইন্টারঅ্যাকটিভ ফর্মের ঘর হারাতে পারে।",
   "Page not found": "পৃষ্ঠা পাওয়া যায়নি",
   "Page number options": "পৃষ্ঠা নম্বরের বিকল্প",
   "Page numbers start at 1.": "পৃষ্ঠা নম্বর 1 থেকে শুরু হয়।",
@@ -900,7 +899,6 @@
   "Title": "শিরোনাম",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "ফাইলে ফোকাস করে স্পেস চাপুন, তীরচিহ্ন দিয়ে সরিয়ে আবার স্পেস চাপুন। স্পেসের বদলে Enter ব্যবহার করা যায়। বাতিল করতে Esc চাপুন।",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "পৃষ্ঠায় ফোকাস করে স্পেস চাপুন, তীরচিহ্ন দিয়ে সরিয়ে আবার স্পেস চাপুন। স্পেসের বদলে Enter ব্যবহার করা যায়। বাতিল করতে Esc চাপুন।",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "ঘোরানো, নম্বর, জলছাপ ও মেটাডেটা বদলালে বাকি অংশ অক্ষত থাকে। জোড়া, ভাগ, আলাদা, মুছে ফেলা ও সাজানোর সময় নতুন PDF তৈরি হয়। পৃষ্ঠার বিষয়বস্তু, টীকা ও লিংক কপি হয়। নথির বুকমার্ক ও ইন্টারঅ্যাকটিভ ফর্মের ঘর হারাতে পারে।",
   "Total size": "মোট আকার",
   "Total size {size}": "মোট আকার · {size}",
   "Try another PDF": "অন্য PDF চেষ্টা করুন",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” সঠিক পৃষ্ঠা নম্বর নয়।",
   "” is not a valid page range.": "” — পৃষ্ঠার পরিসর সঠিক নয়।",
   "” is out of range — this document has": "” — পরিসরের বাইরে। নথিতে মোট",
-  "” is reversed. Write the lower page number first.": "” — পরিসর উল্টো। ছোট নম্বরটি আগে লিখুন।"
+  "” is reversed. Write the lower page number first.": "” — পরিসর উল্টো। ছোট নম্বরটি আগে লিখুন।",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "হ্যাঁ। বুকমার্ক, লিংক, মন্তব্য ও ফর্মের ঘর সঙ্গে আসে। দুটি ফাইলে একই নামের ঘর থাকলে দ্বিতীয়টির নামে একটি নম্বর যোগ হয়, যাতে দুটিতেই যা লেখা ছিল তা থাকে।",
+  "Is a deleted page really gone?": "মুছে ফেলা পৃষ্ঠা কি সত্যিই চলে যায়?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "হ্যাঁ। নতুন ফাইলটি সেটি ছাড়াই লেখা হয়: তার লেখা, ছবি, ফর্মের ঘর ও মন্তব্য আর তাতে থাকে না, আর সেখানে যাওয়ার লিংকগুলো সরিয়ে ফেলা হয়।"
 }

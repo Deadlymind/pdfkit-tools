@@ -50,7 +50,7 @@ The following features are not implemented, and the site does not claim them:
 
 Encrypted PDFs are rejected with an explanation. PDF to Image is the exception: it can render PDFs that open without a password.
 
-Tools that build a new document from pages (merge, split, extract, delete, reorder) copy page content and annotations, but document-level bookmarks and form fields may not carry over.
+Tools that build a new document from pages (merge, split, extract, delete, reorder) bring along the comments, links, bookmarks, form fields and layers of these pages. Nothing of a page that is left out stays in the file. Photos go into a document without the notes of the camera (place, time, name of the phone).
 
 ## Tech stack
 
@@ -127,6 +127,8 @@ src/components/ui/          shadcn/ui components
 src/hooks/                  usePdfFile, useTask, usePageSelection
 src/lib/pdf/                pdf-lib operations, PDF.js helpers, page ranges,
                             rotation-aware placement, EXIF orientation
+src/lib/pdf/engine/         Copies pages with everything that belongs to them and
+                            nothing else. The same files as src/engine/ on new-design
 src/lib/tools.ts            Tool registry: names, SEO copy, steps, FAQs
 ```
 

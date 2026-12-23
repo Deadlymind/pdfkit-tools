@@ -34,7 +34,7 @@ export const GENERAL_FAQS = [
   },
   {
     q: "Are bookmarks, links and form fields preserved?",
-    a: "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.",
+    a: "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.",
   },
   {
     q: "Does PDFKit Tools do OCR or compression?",

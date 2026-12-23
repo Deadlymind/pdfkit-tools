@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Без втрат, найкраще для тексту й графіки. JPEG — Менші файли, найкраще для фото й сканів.",
   "PNG or JPEG?": "PNG або JPEG?",
   "Page": "Сторінка",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Вміст сторінок, анотації й посилання копіюються. Закладки документа та інтерактивні поля форм можуть не зберегтися.",
   "Page not found": "Сторінку не знайдено",
   "Page number options": "Параметри нумерації",
   "Page numbers start at 1.": "Нумерація сторінок починається з 1.",
@@ -900,7 +899,6 @@
   "Title": "Назва",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Перейдіть на файл, натисніть пробіл, перемістіть стрілками й знову натисніть пробіл. Замість пробілу можна натискати Enter. Esc скасовує дію.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Перейдіть на сторінку, натисніть пробіл, перемістіть стрілками й знову натисніть пробіл. Замість пробілу можна натискати Enter. Esc скасовує дію.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Поворот, нумерація, водяні знаки й метадані не змінюють решту. Об’єднання, поділ, витягнення, видалення та впорядкування створюють новий PDF. Вміст сторінок, анотації й посилання копіюються. Закладки документа та інтерактивні поля форм можуть не зберегтися.",
   "Total size": "Загальний розмір",
   "Total size {size}": "Загальний розмір · {size}",
   "Try another PDF": "Спробувати інший PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” — це не допустимий номер сторінки.",
   "” is not a valid page range.": "” — Хибний діапазон сторінок.",
   "” is out of range — this document has": "” — Поза діапазоном. У документі",
-  "” is reversed. Write the lower page number first.": "” — Зворотний діапазон. Спершу вкажіть менший номер."
+  "” is reversed. Write the lower page number first.": "” — Зворотний діапазон. Спершу вкажіть менший номер.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Так. Закладки, посилання, коментарі та поля форм переносяться. Якщо у двох файлах є поля з однаковою назвою, друге отримує номер, щоб обидва зберегли введене.",
+  "Is a deleted page really gone?": "Видалена сторінка справді зникає?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Так. Новий файл записується без неї: її тексту, картинок, полів форм і коментарів там більше немає, а посилання на неї видаляються."
 }

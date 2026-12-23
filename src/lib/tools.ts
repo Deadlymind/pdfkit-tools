@@ -91,7 +91,7 @@ export const TOOLS: ToolDefinition[] = [
       },
       {
         q: "Are bookmarks and form fields kept?",
-        a: "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.",
+        a: "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.",
       },
     ],
   },
@@ -178,6 +178,10 @@ export const TOOLS: ToolDefinition[] = [
       {
         q: "Can I delete every page?",
         a: "No — a PDF must contain at least one page, so at least one page has to remain.",
+      },
+      {
+        q: "Is a deleted page really gone?",
+        a: "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.",
       },
     ],
   },

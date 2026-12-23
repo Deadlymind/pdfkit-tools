@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Kayıpsız, metin ve grafikler için ideal. JPEG — Daha küçük dosyalar, fotoğraf ve taramalar için ideal.",
   "PNG or JPEG?": "PNG veya JPEG?",
   "Page": "Sayfa",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Sayfa içeriği, açıklamalar ve bağlantılar kopyalanır. Belge yer imleri ve etkileşimli form alanları kaybolabilir.",
   "Page not found": "Sayfa bulunamadı",
   "Page number options": "Sayfa numarası seçenekleri",
   "Page numbers start at 1.": "Sayfa numaraları 1’den başlar.",
@@ -900,7 +899,6 @@
   "Title": "Başlık",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Dosyaya odaklanın, boşluk tuşuna basın, oklarla taşıyıp tekrar boşluğa basın. Boşluk yerine Enter da olur. İptal için Esc.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Sayfaya odaklanın, boşluk tuşuna basın, oklarla taşıyıp tekrar boşluğa basın. Boşluk yerine Enter da olur. İptal için Esc.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Döndürme, numara, filigran ve üst veri düzenlemeleri diğer içeriği korur. Birleştirme, bölme, ayıklama, silme ve sıralama yeni PDF oluşturur. Sayfa içeriği, açıklamalar ve bağlantılar kopyalanır. Belge yer imleri ve etkileşimli form alanları kaybolabilir.",
   "Total size": "Toplam boyut",
   "Total size {size}": "Toplam boyut · {size}",
   "Try another PDF": "Başka PDF dene",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” geçerli bir sayfa numarası değil.",
   "” is not a valid page range.": "” — Sayfa aralığı geçersiz.",
   "” is out of range — this document has": "” — Aralık dışında. Belgedeki sayfa sayısı",
-  "” is reversed. Write the lower page number first.": "” — Aralık ters. Küçük numarayı önce yazın."
+  "” is reversed. Write the lower page number first.": "” — Aralık ters. Küçük numarayı önce yazın.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Evet. Yer imleri, bağlantılar, yorumlar ve form alanları da gelir. İki dosyada aynı adlı bir alan varsa ikincisine numara eklenir; böylece ikisinde de doldurulanlar korunur.",
+  "Is a deleted page really gone?": "Silinen sayfa gerçekten gider mi?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Evet. Yeni dosya onsuz yazılır: metni, resimleri, form alanları ve yorumları artık içinde yoktur, ona giden bağlantılar da kaldırılır."
 }

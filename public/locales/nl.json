@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Verliesvrij, ideaal voor tekst en afbeeldingen. JPEG — Kleinere bestanden, ideaal voor foto’s en scans.",
   "PNG or JPEG?": "PNG of JPEG?",
   "Page": "Pagina",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Pagina-inhoud, aantekeningen en links worden gekopieerd. Bladwijzers en interactieve formuliervelden kunnen verloren gaan.",
   "Page not found": "Pagina niet gevonden",
   "Page number options": "Opties voor paginanummers",
   "Page numbers start at 1.": "Paginanummers beginnen bij 1.",
@@ -900,7 +899,6 @@
   "Title": "Titel",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Focus op een bestand, druk op de spatiebalk, verplaats met de pijltjes en druk weer op de spatiebalk. Enter werkt ook in plaats van de spatiebalk. Esc annuleert.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Focus op een pagina, druk op de spatiebalk, verplaats met de pijltjes en druk weer op de spatiebalk. Enter werkt ook in plaats van de spatiebalk. Esc annuleert.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Draaien, nummeren, watermerken en metagegevens wijzigen laten de rest intact. Samenvoegen, splitsen, extraheren, verwijderen en herschikken maken een nieuwe PDF. Pagina-inhoud, aantekeningen en links worden gekopieerd. Bladwijzers en interactieve formuliervelden kunnen verloren gaan.",
   "Total size": "Totale grootte",
   "Total size {size}": "Totale grootte · {size}",
   "Try another PDF": "Andere PDF proberen",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” is geen geldig paginanummer.",
   "” is not a valid page range.": "” — Ongeldig paginabereik.",
   "” is out of range — this document has": "” — Buiten bereik. Het document heeft",
-  "” is reversed. Write the lower page number first.": "” — Omgekeerd bereik. Zet het laagste nummer vooraan."
+  "” is reversed. Write the lower page number first.": "” — Omgekeerd bereik. Zet het laagste nummer vooraan.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Ja. Bladwijzers, links, opmerkingen en formuliervelden komen mee. Hebben twee bestanden een veld met dezelfde naam, dan krijgt het tweede een nummer, zodat beide houden wat is ingevuld.",
+  "Is a deleted page really gone?": "Is een verwijderde pagina echt weg?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Ja. Het nieuwe bestand wordt zonder die pagina geschreven: de tekst, afbeeldingen, formuliervelden en opmerkingen zitten er niet meer in, en links ernaartoe worden verwijderd."
 }

@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — بلا فقدان للجودة، مثالي للنصوص والرسومات. JPEG — ملفات أصغر، مثالية للصور والمسح الضوئي.",
   "PNG or JPEG?": "PNG أو JPEG؟",
   "Page": "الصفحة",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "يُنسخ محتوى الصفحات وتعليقاتها وروابطها. قد تضيع إشارات المستند المرجعية وحقول النماذج التفاعلية.",
   "Page not found": "الصفحة غير موجودة",
   "Page number options": "خيارات ترقيم الصفحات",
   "Page numbers start at 1.": "تبدأ أرقام الصفحات من 1.",
@@ -900,7 +899,6 @@
   "Title": "العنوان",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "ركّز على ملف واضغط على المسافة، ثم حرّكه بالأسهم واضغط على المسافة مجددًا. يمكنك استخدام Enter بدل المسافة وEsc للإلغاء.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "ركّز على صفحة واضغط على المسافة، ثم حرّكها بالأسهم واضغط على المسافة مجددًا. يمكنك استخدام Enter بدل المسافة وEsc للإلغاء.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "التدوير والترقيم والعلامات المائية وتعديل البيانات الوصفية تترك الباقي كما هو. الدمج والتقسيم والاستخراج والحذف والترتيب تنشئ PDF جديدًا. يُنسخ محتوى الصفحات وتعليقاتها وروابطها. قد تضيع إشارات المستند المرجعية وحقول النماذج التفاعلية.",
   "Total size": "الحجم الإجمالي",
   "Total size {size}": "الحجم الإجمالي · {size}",
   "Try another PDF": "جرّب ملف PDF آخر",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” ليس رقم صفحة صالحًا.",
   "” is not a valid page range.": "” — نطاق الصفحات غير صالح.",
   "” is out of range — this document has": "” — خارج النطاق. عدد صفحات المستند",
-  "” is reversed. Write the lower page number first.": "” — نطاق معكوس. اكتب الرقم الأصغر أولًا."
+  "” is reversed. Write the lower page number first.": "” — نطاق معكوس. اكتب الرقم الأصغر أولًا.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "نعم. تنتقل الإشارات المرجعية والروابط والتعليقات وحقول النماذج. وإذا حمل حقلان في ملفين الاسم نفسه، يُضاف رقم إلى الثاني، كي يحتفظ كلاهما بما مُلئ فيه.",
+  "Is a deleted page really gone?": "هل تختفي الصفحة المحذوفة حقًا؟",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "نعم. يُكتب الملف الجديد دونها: لا يبقى فيه نصها ولا صورها ولا حقول نماذجها ولا تعليقاتها، وتُزال الروابط التي كانت تؤدي إليها."
 }

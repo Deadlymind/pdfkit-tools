@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Tanpa kehilangan kualitas, ideal untuk teks dan grafis. JPEG — Berkas lebih kecil, ideal untuk foto dan pindaian.",
   "PNG or JPEG?": "PNG atau JPEG?",
   "Page": "Halaman",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Isi halaman, anotasi, dan tautan disalin. Markah dokumen dan kolom formulir interaktif mungkin hilang.",
   "Page not found": "Halaman tidak ditemukan",
   "Page number options": "Opsi nomor halaman",
   "Page numbers start at 1.": "Nomor halaman dimulai dari 1.",
@@ -900,7 +899,6 @@
   "Title": "Judul",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Fokuskan berkas, tekan Spasi, pindahkan dengan tombol panah lalu tekan Spasi lagi. Enter juga dapat menggantikan Spasi. Esc untuk batal.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Fokuskan halaman, tekan Spasi, pindahkan dengan tombol panah lalu tekan Spasi lagi. Enter juga dapat menggantikan Spasi. Esc untuk batal.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Rotasi, nomor, tanda air, dan metadata tidak mengubah bagian lain. Penggabungan, pemisahan, ekstraksi, penghapusan, dan penyusunan ulang membuat PDF baru. Isi halaman, anotasi, dan tautan disalin. Markah dokumen dan kolom formulir interaktif mungkin hilang.",
   "Total size": "Ukuran total",
   "Total size {size}": "Ukuran total · {size}",
   "Try another PDF": "Coba PDF lain",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” bukan nomor halaman yang valid.",
   "” is not a valid page range.": "” — Rentang halaman tidak valid.",
   "” is out of range — this document has": "” — Di luar rentang. Dokumen ini berisi",
-  "” is reversed. Write the lower page number first.": "” — Rentang terbalik. Tulis angka kecil dahulu."
+  "” is reversed. Write the lower page number first.": "” — Rentang terbalik. Tulis angka kecil dahulu.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Ya. Markah, tautan, komentar, dan bidang formulir ikut dibawa. Jika dua berkas punya bidang bernama sama, yang kedua diberi nomor, sehingga isian keduanya tetap ada.",
+  "Is a deleted page really gone?": "Apakah halaman yang dihapus benar-benar hilang?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Ya. Berkas baru ditulis tanpa halaman itu: teks, gambar, bidang formulir, dan komentarnya tidak ada lagi di dalamnya, dan tautan yang menuju ke sana dibuang."
 }

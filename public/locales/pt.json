@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Sem perdas, ideal para textos e gráficos. JPEG — Arquivos menores, ideal para fotos e digitalizações.",
   "PNG or JPEG?": "PNG ou JPEG?",
   "Page": "Página",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Conteúdo, anotações e links das páginas são copiados. Favoritos do documento e campos interativos podem se perder.",
   "Page not found": "Página não encontrada",
   "Page number options": "Opções de numeração",
   "Page numbers start at 1.": "A numeração começa em 1.",
@@ -900,7 +899,6 @@
   "Title": "Título",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Foque um arquivo, pressione Espaço, mova com as setas e pressione Espaço de novo. Enter também funciona no lugar de Espaço. Esc cancela.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Foque uma página, pressione Espaço, mova com as setas e pressione Espaço de novo. Enter também funciona no lugar de Espaço. Esc cancela.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Girar, numerar, inserir marcas e alterar metadados preserva o restante. Juntar, dividir, extrair, excluir e reordenar gera outro PDF. Conteúdo, anotações e links das páginas são copiados. Favoritos do documento e campos interativos podem se perder.",
   "Total size": "Tamanho total",
   "Total size {size}": "Tamanho total · {size}",
   "Try another PDF": "Tentar outro PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” não é um número de página válido.",
   "” is not a valid page range.": "” — Intervalo de páginas inválido.",
   "” is out of range — this document has": "” — Fora do intervalo. O documento tem",
-  "” is reversed. Write the lower page number first.": "” — Intervalo invertido. Digite o menor número primeiro."
+  "” is reversed. Write the lower page number first.": "” — Intervalo invertido. Digite o menor número primeiro.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Sim. Marcadores, links, comentários e campos de formulário vêm junto. Se dois arquivos têm um campo com o mesmo nome, o segundo recebe um número, para que ambos mantenham o que foi preenchido.",
+  "Is a deleted page really gone?": "Uma página excluída some mesmo?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Sim. O novo arquivo é gravado sem ela: o texto, as imagens, os campos de formulário e os comentários não estão mais lá, e os links que levavam a ela são removidos."
 }

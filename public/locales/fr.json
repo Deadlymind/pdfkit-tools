@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Sans perte, idéal pour le texte et les graphiques. JPEG — Fichiers plus légers, idéal pour photos et scans.",
   "PNG or JPEG?": "PNG ou JPEG ?",
   "Page": "Page",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Contenu, annotations et liens des pages sont copiés. Les signets du document et les champs interactifs peuvent être perdus.",
   "Page not found": "Page introuvable",
   "Page number options": "Options de numérotation",
   "Page numbers start at 1.": "La numérotation commence à 1.",
@@ -900,7 +899,6 @@
   "Title": "Titre",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Placez le focus sur un fichier, appuyez sur Espace, déplacez-le avec les flèches puis appuyez de nouveau sur Espace. Les touches Espace et Entrée sont interchangeables. Échap annule.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Placez le focus sur une page, appuyez sur Espace, déplacez-la avec les flèches puis appuyez de nouveau sur Espace. Les touches Espace et Entrée sont interchangeables. Échap annule.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Rotation, numérotation, filigranes et métadonnées laissent le reste intact. La fusion, le découpage, l’extraction, la suppression et le tri recréent le PDF. Contenu, annotations et liens des pages sont copiés. Les signets du document et les champs interactifs peuvent être perdus.",
   "Total size": "Taille totale",
   "Total size {size}": "Taille totale · {size}",
   "Try another PDF": "Essayer un autre PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” n’est pas un numéro de page valide.",
   "” is not a valid page range.": "” — Plage de pages invalide.",
   "” is out of range — this document has": "” — Hors plage. Nombre de pages du document",
-  "” is reversed. Write the lower page number first.": "” — Plage inversée. Commencez par le plus petit numéro."
+  "” is reversed. Write the lower page number first.": "” — Plage inversée. Commencez par le plus petit numéro.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Oui. Les signets, liens, commentaires et champs de formulaire sont repris. Si deux fichiers ont un champ du même nom, le second reçoit un numéro, pour que les deux gardent leur saisie.",
+  "Is a deleted page really gone?": "Une page supprimée a-t-elle vraiment disparu ?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Oui. Le nouveau fichier est écrit sans elle : son texte, ses images, champs de formulaire et commentaires n’y sont plus, et les liens qui y menaient sont supprimés."
 }

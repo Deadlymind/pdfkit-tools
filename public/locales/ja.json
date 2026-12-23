@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG —劣化がなく、文字や図に最適です。JPEG —容量が小さく、写真やスキャンに最適です。",
   "PNG or JPEG?": "PNGまたはJPEG？",
   "Page": "ページ",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "ページの内容、注釈、リンクはコピーされます。文書のしおりや対話式フォーム欄は引き継がれないことがあります。",
   "Page not found": "ページが見つかりません",
   "Page number options": "ページ番号の設定",
   "Page numbers start at 1.": "ページ番号は1から始まります。",
@@ -900,7 +899,6 @@
   "Title": "タイトル",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "ファイルにフォーカスし、スペースキーを押して矢印キーで移動し、もう一度スペースキーを押します。スペースキーの代わりにEnterも使えます。Escでキャンセルします。",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "ページにフォーカスし、スペースキーを押して矢印キーで移動し、もう一度スペースキーを押します。スペースキーの代わりにEnterも使えます。Escでキャンセルします。",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "回転、番号、透かし、メタデータの編集では他の部分は変わりません。結合、分割、抽出、削除、並べ替えではPDFを新規作成します。ページの内容、注釈、リンクはコピーされます。文書のしおりや対話式フォーム欄は引き継がれないことがあります。",
   "Total size": "合計サイズ",
   "Total size {size}": "合計サイズ · {size}",
   "Try another PDF": "別のPDFを試す",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” は有効なページ番号ではありません。",
   "” is not a valid page range.": "”：ページ範囲が無効です。",
   "” is out of range — this document has": "”：範囲外です。総ページ数",
-  "” is reversed. Write the lower page number first.": "”：範囲が逆です。小さい番号を先に入力してください。"
+  "” is reversed. Write the lower page number first.": "”：範囲が逆です。小さい番号を先に入力してください。",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "はい。しおり、リンク、コメント、フォーム欄は引き継がれます。2つのファイルに同じ名前の欄がある場合は、2つ目に番号が付くため、どちらの入力内容も残ります。",
+  "Is a deleted page really gone?": "削除したページは本当に消えますか？",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "はい。新しいファイルはそのページ抜きで書き出されます。文字、画像、フォーム欄、コメントは残らず、そのページへのリンクも削除されます。"
 }

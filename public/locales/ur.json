@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — معیار برقرار، متن اور گرافکس کے لیے بہترین۔ JPEG — چھوٹی فائلیں، تصاویر اور اسکین کے لیے بہترین۔",
   "PNG or JPEG?": "PNG یا JPEG؟",
   "Page": "صفحہ",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "صفحات کا مواد، نوٹ اور لنکس نقل ہوتے ہیں۔ دستاویز کے بک مارک اور فارم کے تعاملی خانے ضائع ہو سکتے ہیں۔",
   "Page not found": "صفحہ نہیں ملا",
   "Page number options": "صفحہ نمبر کے اختیارات",
   "Page numbers start at 1.": "صفحہ نمبر 1 سے شروع ہوتے ہیں۔",
@@ -900,7 +899,6 @@
   "Title": "عنوان",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "فائل پر فوکس کر کے اسپیس دبائیں، تیر والے بٹنوں سے منتقل کریں اور دوبارہ اسپیس دبائیں۔ اسپیس کے بجائے Enter بھی استعمال کر سکتے ہیں۔ منسوخی کے لیے Esc دبائیں۔",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "صفحے پر فوکس کر کے اسپیس دبائیں، تیر والے بٹنوں سے منتقل کریں اور دوبارہ اسپیس دبائیں۔ اسپیس کے بجائے Enter بھی استعمال کر سکتے ہیں۔ منسوخی کے لیے Esc دبائیں۔",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "گھمانے، نمبر یا واٹر مارک لگانے اور میٹا ڈیٹا بدلنے سے باقی حصہ محفوظ رہتا ہے۔ جوڑنے، تقسیم، نکالنے، حذف یا ترتیب بدلنے پر نئی PDF بنتی ہے۔ صفحات کا مواد، نوٹ اور لنکس نقل ہوتے ہیں۔ دستاویز کے بک مارک اور فارم کے تعاملی خانے ضائع ہو سکتے ہیں۔",
   "Total size": "کل سائز",
   "Total size {size}": "کل سائز · {size}",
   "Try another PDF": "دوسری PDF آزمائیں",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” درست صفحہ نمبر نہیں ہے۔",
   "” is not a valid page range.": "” — صفحات کی حد غلط ہے۔",
   "” is out of range — this document has": "” — حد سے باہر۔ دستاویز میں کل",
-  "” is reversed. Write the lower page number first.": "” — حد الٹی ہے۔ پہلے چھوٹا نمبر لکھیں۔"
+  "” is reversed. Write the lower page number first.": "” — حد الٹی ہے۔ پہلے چھوٹا نمبر لکھیں۔",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "جی ہاں۔ بک مارک، لنکس، تبصرے اور فارم کے خانے ساتھ آتے ہیں۔ جب دو فائلوں میں ایک ہی نام کا خانہ ہو تو دوسرے کو نمبر دے دیا جاتا ہے، تاکہ دونوں میں بھرا ہوا مواد برقرار رہے۔",
+  "Is a deleted page really gone?": "کیا حذف شدہ صفحہ واقعی مٹ جاتا ہے؟",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "جی ہاں۔ نئی فائل اس کے بغیر لکھی جاتی ہے: اس کا متن، تصاویر، فارم کے خانے اور تبصرے اس میں نہیں رہتے، اور اس تک جانے والے لنکس ہٹا دیے جاتے ہیں۔"
 }

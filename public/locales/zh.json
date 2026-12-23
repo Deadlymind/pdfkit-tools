@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG —无损，适合文字和图形。JPEG —文件较小，适合照片和扫描件。",
   "PNG or JPEG?": "PNG或JPEG？",
   "Page": "页码",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "页面内容、批注和链接会复制。文档书签和交互式表单字段可能无法保留。",
   "Page not found": "找不到页面",
   "Page number options": "页码选项",
   "Page numbers start at 1.": "页码从 1 开始。",
@@ -900,7 +899,6 @@
   "Title": "标题",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "聚焦文件，按空格键，用方向键移动，再按空格键放下。也可用回车键代替空格键。按 Esc 取消。",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "聚焦页面，按空格键，用方向键移动，再按空格键放下。也可用回车键代替空格键。按 Esc 取消。",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "旋转、添加页码和水印、编辑元数据会保留其他内容。合并、拆分、提取、删除和重排会生成新 PDF。页面内容、批注和链接会复制。文档书签和交互式表单字段可能无法保留。",
   "Total size": "总大小",
   "Total size {size}": "总大小 · {size}",
   "Try another PDF": "尝试其他 PDF",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” 不是有效页码。",
   "” is not a valid page range.": "”：页码范围无效。",
   "” is out of range — this document has": "”：超出范围。本文档共有",
-  "” is reversed. Write the lower page number first.": "”：范围颠倒。请先输入较小的页码。"
+  "” is reversed. Write the lower page number first.": "”：范围颠倒。请先输入较小的页码。",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "会。书签、链接、批注和表单字段都会带过来。两个文件有同名字段时，第二个会加上编号，双方填写的内容都得以保留。",
+  "Is a deleted page really gone?": "删除的页面真的没有了吗？",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "是的。新文件写入时不包含它：其中的文字、图片、表单字段和批注都不在了，指向它的链接也会删除。"
 }

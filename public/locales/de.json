@@ -475,7 +475,6 @@
   "PNG is lossless and best for text and diagrams. JPEG produces much smaller files and suits photos and scans.": "PNG — Verlustfrei, ideal für Text und Grafiken. JPEG — Kleinere Dateien, ideal für Fotos und Scans.",
   "PNG or JPEG?": "PNG oder JPEG?",
   "Page": "Seite",
-  "Page content, annotations and links on the page are copied. Document-level bookmarks (outlines) and interactive form fields may not be preserved in the merged file.": "Seiteninhalt, Anmerkungen und Links werden kopiert. Lesezeichen des Dokuments und interaktive Formularfelder können verloren gehen.",
   "Page not found": "Seite nicht gefunden",
   "Page number options": "Seitenzahloptionen",
   "Page numbers start at 1.": "Seitenzahlen beginnen bei 1.",
@@ -900,7 +899,6 @@
   "Title": "Titel",
   "To pick up a file, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Datei fokussieren, Leertaste drücken, mit Pfeiltasten verschieben und erneut Leertaste drücken. Alternativ Eingabetaste statt Leertaste nutzen. Esc bricht ab.",
   "To pick up a page, press Space or Enter. Use the arrow keys to move it, then press Space or Enter again to drop it, or Escape to cancel.": "Seite fokussieren, Leertaste drücken, mit Pfeiltasten verschieben und erneut Leertaste drücken. Alternativ Eingabetaste statt Leertaste nutzen. Esc bricht ab.",
-  "Tools that edit pages in place (rotate, page numbers, watermarks, metadata) keep the rest of the document intact. Tools that build a new document from selected pages (merge, split, extract, delete, reorder) copy each page's content and annotations, but document-level bookmarks and interactive form fields may not carry over.": "Drehen, Nummerieren, Wasserzeichen und Metadatenänderungen lassen den Rest intakt. Zusammenfügen, Teilen, Extrahieren, Löschen und Sortieren erstellen eine neue PDF. Seiteninhalt, Anmerkungen und Links werden kopiert. Lesezeichen des Dokuments und interaktive Formularfelder können verloren gehen.",
   "Total size": "Gesamtgröße",
   "Total size {size}": "Gesamtgröße · {size}",
   "Try another PDF": "Andere PDF versuchen",
@@ -1084,5 +1082,8 @@
   "” is not a valid page number.": "” ist keine gültige Seitenzahl.",
   "” is not a valid page range.": "” — Ungültiger Seitenbereich.",
   "” is out of range — this document has": "” — Außerhalb des Bereichs. Das Dokument hat",
-  "” is reversed. Write the lower page number first.": "” — Bereich umgekehrt. Kleinere Zahl zuerst angeben."
+  "” is reversed. Write the lower page number first.": "” — Bereich umgekehrt. Kleinere Zahl zuerst angeben.",
+  "Yes. Bookmarks, links, comments and form fields come along. When two files have a field with the same name, the second one gets a number, so that both keep what was filled in.": "Ja. Lesezeichen, Links, Kommentare und Formularfelder kommen mit. Haben zwei Dateien ein Feld mit gleichem Namen, bekommt das zweite eine Nummer, sodass beide ihre Eingaben behalten.",
+  "Is a deleted page really gone?": "Ist eine gelöschte Seite wirklich weg?",
+  "Yes. The new file is written without it: its text, pictures, form fields and comments are not in there any more, and links that led to it are removed.": "Ja. Die neue Datei wird ohne sie geschrieben: Ihr Text, ihre Bilder, Formularfelder und Kommentare sind nicht mehr darin, und Links dorthin werden entfernt."
 }
