@@ -4,7 +4,7 @@ import { type Job, type Made, run } from "./jobs";
 import { type Say, troubleOf } from "./say";
 import type { Picture } from "./stamp";
 
-export type Order = { file: string; bytes: Uint8Array } | { forget: string[] } | { task: number; job: Job };
+export type Order = { file: string; bytes: Uint8Array } | { forget: string } | { task: number; job: Job };
 export type Answer = { task: number } & ({ done: number } | { made: Made } | { trouble: Say });
 
 const files = new Map<string, Uint8Array>();
@@ -47,7 +47,7 @@ function coloursOf(jpeg: Uint8Array): number {
 
 self.onmessage = async ({ data }: MessageEvent<Order>) => {
   if ("file" in data) return void files.set(data.file, data.bytes);
-  if ("forget" in data) return data.forget.forEach((id) => files.delete(id));
+  if ("forget" in data) return void files.delete(data.forget);
   const { task, job } = data;
   try {
     let last = 0;

@@ -964,13 +964,22 @@ input.swatch::-webkit-color-swatch {
   }
 }
 @media (max-width: 560px) {
-  /* A tool with a list says how long it is above its buttons, because beside them there is no room. */
+  /* A tool with a list has more buttons than fit beside each other: Undo and Redo go up to the words, the others stand below. */
   .bench-bar:has(.bar-facts:only-child) {
     flex-wrap: wrap;
+    row-gap: 0;
   }
   .bar-file:has(.bar-facts:only-child) {
-    flex: 1 0 100%;
+    flex: 1 0 calc(100% - 100px);
     padding-inline-start: 8px;
+  }
+  .bar-file:has(.bar-facts:only-child) ~ .bar-end {
+    order: 1;
+  }
+  .bar-file:has(.bar-facts:only-child) ~ .btn {
+    order: 2;
+    border-color: var(--edge);
+    background: var(--drawer);
   }
 }
 @media (max-width: 900px) {
@@ -1064,7 +1073,7 @@ input.swatch::-webkit-color-swatch {
   }
   .drawer[data-open] {
     display: block;
-    max-block-size: min(66dvh, 620px);
+    max-block-size: min(60dvh, 620px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0 16px;
@@ -1921,5 +1930,12 @@ html[dir="rtl"] .flips {
   /* Over the pages, not over the settings somebody has just opened. */
   :root:has(.drawer[data-open]) {
     --k-toast-bottom: calc(100dvh - var(--head) - 78px);
+  }
+}
+@media (max-width: 340px) {
+  .drawer:not([data-open]) :is(.drawer-button, .slip-save) {
+    gap: 7px;
+    padding-inline: 11px;
+    font-size: 16px;
   }
 }

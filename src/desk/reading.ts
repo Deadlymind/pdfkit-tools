@@ -2,7 +2,7 @@
 import { readPage } from "@/engine/reading";
 import type { PageText } from "@/engine/texts";
 import { piecesOn } from "./pdfjs";
-import type { Paper } from "./store";
+import type { Paper } from "./desk";
 
 export async function readPages(paper: Paper, signal: AbortSignal, tell: (pages: PageText[]) => void): Promise<void> {
   const read: PageText[] = [];

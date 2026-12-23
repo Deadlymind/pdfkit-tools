@@ -2,7 +2,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Sheet } from "@/desk/Sheet";
-import type { Paper } from "@/desk/store";
+import type { Paper } from "@/desk/desk";
 import { isStopped, runJob } from "@/desk/work";
 import type { Info, Word } from "@/engine/info";
 import type { Job } from "@/engine/jobs";

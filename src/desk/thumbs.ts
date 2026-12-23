@@ -1,5 +1,6 @@
 // Pictures of pages for the desk. Two are painted at a time, those on screen first, and the last ones are kept.
 import { paintPage } from "./pdfjs";
+import { whenGone } from "./store";
 
 type Wish = { key: string; id: string; page: number; width: number; points: number; done: (canvas: HTMLCanvasElement) => void; failed: (error: unknown) => void; signal: AbortSignal };
 const kept = new Map<string, HTMLCanvasElement>();
@@ -29,6 +30,13 @@ function keep(key: string, canvas: HTMLCanvasElement): void {
     one.width = 0;
   }
 }
+whenGone((id) => {
+  for (const [key, canvas] of kept) {
+    if (!key.startsWith(`${id} `)) continue;
+    kept.delete(key);
+    canvas.width = 0;
+  }
+});
 
 async function work(): Promise<void> {
   if (busy >= most.atOnce) return;

@@ -43,6 +43,21 @@ const keptOnDevice = (page: Page) =>
     return all.join("\n");
   });
 
+/** How many files lie in the storage of this browser. */
+const filesOnDevice = (page: Page) =>
+  page.evaluate(async () => {
+    const base = await new Promise<IDBDatabase>((done) => {
+      const ask = indexedDB.open("loadout");
+      ask.onsuccess = () => done(ask.result);
+    });
+    const keys = await new Promise<IDBValidKey[]>((done) => {
+      const ask = base.transaction("drafts").objectStore("drafts").getAllKeys();
+      ask.onsuccess = () => done(ask.result);
+    });
+    base.close();
+    return keys.filter((key) => String(key).startsWith("desk.file.")).length;
+  });
+
 test.describe("the desk", () => {
   test("shows what a tool would do, and the tool goes on from there", async ({ page }) => {
     await open(page, "/");
@@ -130,7 +145,8 @@ test.describe("each tool gives back the right file", () => {
     await expect(page.locator(".bundle h2")).toHaveText(["a turned.pdf", "b form.pdf", "c form.pdf"]);
     await page.locator(".bundle").nth(1).getByLabel("Pages").pressSequentially("3, 1");
     await page.getByRole("textbox", { name: "File name" }).fill("everything");
-    await expect(sizeSaid(page)).toHaveText(/\d/);
+    // Until the new file is there, a share of the work stands here.
+    await expect(sizeSaid(page)).toHaveText(/B$/);
     const said = await sizeSaid(page).innerText();
     const { name, bytes } = await saved(page);
     expect(name).toBe("everything.pdf");
@@ -147,6 +163,23 @@ test.describe("each tool gives back the right file", () => {
     const outline = await (await task.promise).getOutline();
     expect(outline.map(({ title, items }) => [title, items.map((item) => item.title)])).toEqual([["a turned", []], ["b form", ["Chapter 1", "Chapter 3"]], ["c form", ["Chapter 1", "Chapter 2", "Chapter 3"]]]);
     await task.destroy();
+  });
+
+  test("merging takes more files than the desk keeps, and still has them after a reload", async ({ page }) => {
+    await open(page, "/merge-pdf/");
+    const names = Array.from({ length: 16 }, (_, index) => `minutes ${index + 1}`);
+    await put(page, await Promise.all(names.map(async (name) => pdfOf(`${name}.pdf`, await plain(1, name)))));
+    await expect(page.locator(".bundle")).toHaveCount(16);
+    const all = names.map((name) => `${name} 1`);
+    expect(await wordsIn((await saved(page)).bytes)).toEqual(all);
+    // What is typed is written down after a moment.
+    await page.locator(".bundle").nth(15).getByLabel("Pages").fill("1, 1");
+    await expect(page.locator(".bundle").nth(15)).toContainText("2 pages, in this order");
+    await page.waitForTimeout(1500);
+    await page.reload();
+    await settle(page);
+    await expect(page.locator(".bundle")).toHaveCount(16);
+    expect(await wordsIn((await saved(page)).bytes)).toEqual([...all, "minutes 16 1"]);
   });
 
   test("splitting cuts where the scissors were, and every file is whole", async ({ page }) => {
@@ -630,14 +663,54 @@ test.describe("work goes on", () => {
     await open(page, "/rotate-pdf/");
     await put(page, [pdfOf("folds.pdf", await plain(2))]);
     await expect(fileName(page)).toHaveText("folds.pdf");
+    await expect.poll(() => filesOnDevice(page)).toBe(1);
     await page.locator(".tray-button").click();
     await page.getByRole("button", { name: "Remove folds.pdf" }).click();
     await page.keyboard.press("Escape");
     await expect(fileName(page)).toHaveText("how-to-refold-a-map.pdf");
+    // Taken off the desk is gone from this device, and not only out of sight.
+    await expect.poll(() => filesOnDevice(page)).toBe(0);
     await page.locator(".k-toast").getByRole("button", { name: "Undo" }).click();
     await expect(fileName(page)).toHaveText("folds.pdf");
+    await expect.poll(() => filesOnDevice(page)).toBe(1);
     await page.getByRole("button", { name: "Right 90°" }).click();
     expect(await pages((await saved(page)).bytes)).toHaveLength(2);
+  });
+
+  test("what is cleared is gone, also after a reload", async ({ page }) => {
+    await open(page, "/rotate-pdf/");
+    await put(page, [pdfOf("folds.pdf", await plain(2, "Quince"))]);
+    await expect(fileName(page)).toHaveText("folds.pdf");
+    await page.getByRole("button", { name: "Right 90°" }).click();
+    await page.goto("/privacy/");
+    await settle(page);
+    await expect(page.locator(".kept")).toContainText("folds.pdf");
+    await page.getByRole("button", { name: "Clear saved work" }).click();
+    await expect(page.locator(".kept")).toContainText("Nothing.");
+    await expect.poll(() => filesOnDevice(page)).toBe(0);
+    await page.reload();
+    await settle(page);
+    await expect(page.locator(".kept")).toContainText("Nothing.");
+    expect(await keptOnDevice(page)).not.toMatch(/folds|Quince/);
+    await page.goto("/rotate-pdf/");
+    await settle(page);
+    await expect(fileName(page)).toHaveText("how-to-refold-a-map.pdf");
+  });
+
+  test("a picture taken out of the list goes with the page, and Undo has it until then", async ({ page }) => {
+    await open(page, "/jpg-to-pdf/");
+    await put(page, [jpgOf("one.jpg", photo(1)), jpgOf("two.jpg", photo(1))]);
+    await expect(page.locator(".cell")).toHaveCount(2);
+    await page.getByRole("button", { name: "Remove two.jpg" }).click();
+    await expect(page.locator(".cell")).toHaveCount(1);
+    await undo(page).click();
+    await expect(page.locator(".cell")).toHaveCount(2);
+    expect(await pages((await saved(page)).bytes)).toHaveLength(2);
+    await page.getByRole("button", { name: "Remove two.jpg" }).click();
+    expect(await filesOnDevice(page)).toBe(2);
+    await page.locator(".rail").getByRole("link", { name: "Merge PDF" }).click();
+    await expect(page).toHaveURL(/\/merge-pdf\/$/);
+    await expect.poll(() => filesOnDevice(page), { timeout: 15_000 }).toBe(1);
   });
 
   test("no file and no name leaves the browser", async ({ page }) => {

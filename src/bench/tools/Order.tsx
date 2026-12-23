@@ -1,6 +1,6 @@
 "use client";
 import { Marks } from "@/desk/Sheet";
-import type { Look } from "@/desk/store";
+import type { Look } from "@/desk/desk";
 import type { PageText } from "@/engine/texts";
 
 /** The order in which a page is read, drawn on it: a number on each block and a line from one to the next. */

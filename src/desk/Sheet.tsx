@@ -2,7 +2,7 @@
 // One page as it lies on the desk: white paper with whatever a tool puts on it.
 import { type CSSProperties, memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { SamplePage } from "@/sample/Page";
-import type { Look, Paper } from "./store";
+import type { Look, Paper } from "./desk";
 import { isStopped } from "./work";
 import { keptPicture, thumb } from "./thumbs";
 

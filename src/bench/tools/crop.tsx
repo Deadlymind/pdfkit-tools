@@ -4,7 +4,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, u
 import { shareOf } from "@/desk/Pages";
 import { paintPage } from "@/desk/pdfjs";
 import { Marks, Sheet } from "@/desk/Sheet";
-import type { Look, Paper } from "@/desk/store";
+import type { Look, Paper } from "@/desk/desk";
 import { isStopped } from "@/desk/work";
 import type { Size } from "@/engine/frame";
 import { usual } from "@/engine/impose";

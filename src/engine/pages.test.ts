@@ -1,3 +1,4 @@
+import type { PDFDict, PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { damaged, form, inherited, insides, layers, locked, PDFDocument, PDFName, placesIn, plain, turned, wordsIn } from "../../e2e/papers";
 import { load } from "./document";
@@ -112,6 +113,21 @@ describe("merging", () => {
     const fields = (await again((await merge(parts)).bytes)).getForm();
     expect(fields.getTextField("name").getText()).toBe("Olive Marrow");
     expect(fields.getTextField("name_2").getText()).toBe("Basil Thyme");
+  });
+  it("repeats a page that is named twice, with its links and its fields", async () => {
+    const parts = [
+      { doc: await open(await form("Olive Marrow")), pages: [2, 0, 0], title: "Form" },
+      { doc: await open(await plain(1, "Map")), pages: [0], title: "Map" },
+    ];
+    const { bytes } = await merge(parts);
+    expect((await wordsIn(bytes)).map((words) => words.slice(0, 11))).toEqual(["Form page 3", "Form page 1", "Form page 1", "Map 1"]);
+    const doc = await again(bytes);
+    const [last, first, second] = doc.getPages();
+    expect(new Set([last.ref, first.ref, second.ref]).size).toBe(3);
+    const kinds = (page: PDFPage) => (page.node.Annots()?.asArray() ?? []).map((one) => String((doc.context.lookup(one) as PDFDict).get(PDFName.of("Subtype")))).sort();
+    expect(kinds(second)).toEqual(kinds(first));
+    expect(kinds(first)).toContain("/Widget");
+    expect(doc.getForm().getTextField("name").getText()).toBe("Olive Marrow");
   });
   it("begins each file on a new sheet when asked", async () => {
     const parts = [

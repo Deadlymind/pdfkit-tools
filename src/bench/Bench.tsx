@@ -4,7 +4,8 @@
 import { ChevronDown, FilePlus2, FileText, FolderOpen, Redo2, SlidersHorizontal, Undo2, X } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { dropPaper, layOnDesk, type Paper, samples, useDesk } from "@/desk/store";
+import { type Paper, samples } from "@/desk/desk";
+import { dropPaper, layOnDesk, useDesk } from "@/desk/store";
 import { plural, t } from "@/i18n";
 import { type History, type Intake, readableSize, toast, useCommands } from "@/kit";
 import { categories, pathOf, toolOf, tools, type ToolSlug } from "@/tools/list";
@@ -141,14 +142,17 @@ export function Bench({ slug, paper, about, history, intake, open = "Open a PDF"
     { id: "open", title: t(open), group: t("File"), keys: "mod+o", run: intake.pick },
     { id: "drawer", title: t("Close"), keys: "escape", run: () => setDrawer(false), when: drawer, onlyKeys: true },
   ]);
-  // The pages stay in view above the open drawer on a phone, so the page makes room for it.
-  const box = useRef<HTMLDivElement>(null);
+  // On a phone the open settings cover more than half of the window. What they change has to be in sight above them.
+  const above = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-drawer", drawer);
-    return () => document.documentElement.removeAttribute("data-drawer");
+    const bar = above.current;
+    if (!drawer || !bar) return;
+    // The bar stays under the header of the site from there on, and the pages begin right below it.
+    const way = bar.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(bar).top);
+    if (way > 0) window.scrollBy({ top: way, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [drawer]);
   return (
-    <div className="bench" data-bench="" data-tool={slug} ref={box}>
+    <div className="bench" data-bench="" data-tool={slug}>
       {intake.field}
       <Rail slug={slug} />
       <div className="bench-desk">
@@ -156,7 +160,7 @@ export function Bench({ slug, paper, about, history, intake, open = "Open a PDF"
           <h1>{tool?.headline}</h1>
           <p>{tool?.tagline}</p>
         </header>
-        <div className="bench-bar">
+        <div className="bench-bar" ref={above}>
           <div className="bar-file">
             {paper ? (
               <>

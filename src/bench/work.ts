@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { paperFrom } from "@/desk/open";
-import { addPapers, type Desk, dropPaper, isSample, keepWork, lastWork, layOnDesk, newId, onDesk, deskNow, type Paper, workOf } from "@/desk/store";
+import { type Desk, filesIn, isSample, lastWork, type Paper, workOf } from "@/desk/desk";
+import { addPapers, deskNow, dropPaper, holdFiles, keepWork, layOnDesk, newId, onDesk, putAway } from "@/desk/store";
 import { type Say, said, troubleOf } from "@/engine/say";
 import { t } from "@/i18n";
 import { type History, toast, useHistory } from "@/kit";
@@ -19,10 +20,13 @@ export function useWork<S extends object>(tool: ToolSlug, on: string, desk: Desk
   const { value } = history;
   const kept = useRef(first);
   useEffect(() => {
+    // Undo brings back what is in the list now, so its files stay as long as the way back.
+    holdFiles(filesIn(value));
     if (kept.current === value) return;
     kept.current = value;
     keepWork(tool, on, value);
   }, [tool, on, value]);
+  useEffect(() => putAway, []);
   return { ...history, touched: value !== first };
 }
 
@@ -30,11 +34,16 @@ export function useWork<S extends object>(tool: ToolSlug, on: string, desk: Desk
 export function useBegun(at: Paper): boolean {
   const [begun, setBegun] = useState(false);
   useEffect(() => {
+    let later: ReturnType<typeof setTimeout> | undefined;
     const begin = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest("[data-bench]")) setBegun(true);
+      if (!(event.target instanceof Element) || !event.target.closest("[data-bench]")) return;
+      // Not at once: drawing the page while an event is on its way to its field puts the old text back into the field.
+      // Words that come without a key are lost then: spoken ones, or those that a password manager fills in.
+      later ??= setTimeout(() => setBegun(true));
     };
     for (const act of ["pointerdown", "keydown", "input"]) window.addEventListener(act, begin, { capture: true });
     return () => {
+      clearTimeout(later);
       for (const act of ["pointerdown", "keydown", "input"]) window.removeEventListener(act, begin, { capture: true });
     };
   }, []);

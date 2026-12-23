@@ -1,7 +1,7 @@
 "use client";
 import { type CSSProperties, useMemo } from "react";
 import { Sheet } from "@/desk/Sheet";
-import type { Paper } from "@/desk/store";
+import type { Paper } from "@/desk/desk";
 import { impose, isTurned, type SheetLook, type Side } from "@/engine/impose";
 import type { Job } from "@/engine/jobs";
 import type { PaperName } from "@/engine/place";

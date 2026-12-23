@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { shareOf } from "@/desk/Pages";
 import { readPages } from "@/desk/reading";
 import { Sheet } from "@/desk/Sheet";
-import type { Paper } from "@/desk/store";
+import type { Paper } from "@/desk/desk";
 import { usual } from "@/engine/impose";
 import { formatPageSelection } from "@/engine/ranges";
 import { wordCount } from "@/engine/reading";

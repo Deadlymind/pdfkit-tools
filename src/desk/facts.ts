@@ -9,7 +9,7 @@ import type { PageText } from "@/engine/texts";
 import { about } from "@/sample/about";
 import { samplePages } from "@/sample/pieces";
 import type { ToolSlug } from "@/tools/list";
-import type { Paper } from "./store";
+import type { Paper } from "./desk";
 
 export type Facts = {
   /** Whether all pages were looked at. In a long file it is only the first ones. */

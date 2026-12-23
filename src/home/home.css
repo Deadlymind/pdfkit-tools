@@ -567,3 +567,9 @@
 :root[data-desk="own"] :is(.mat, .fitting ul, .bench-pages, .bar-file, .drawer) {
   visibility: hidden;
 }
+@media (min-width: 901px) {
+  /* Messages stand above the name of the file at the lower edge of the mat. */
+  :root:has(.mat) {
+    --k-toast-bottom: 84px;
+  }
+}

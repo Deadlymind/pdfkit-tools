@@ -4,14 +4,17 @@ import { filesOf } from "@/engine/before";
 import type { Job, Made } from "@/engine/jobs";
 import { Trouble } from "@/engine/say";
 import type { Answer, Order } from "@/engine/worker";
-import { bytesOf, setSampleMaker } from "./store";
+import { bytesOf, setSampleMaker, whenGone } from "./store";
 
 type File = readonly [id: string, bytes: Uint8Array];
 type Task = { id: number; job: Job; files: File[]; tell?: (done: number) => void; done: (made: Made) => void; failed: (error: unknown) => void };
 export type JobOptions = { tell?: (done: number) => void; signal?: AbortSignal; /** Before everything that still waits. */ soon?: boolean };
 
 let worker: Worker | null = null;
-let given = new Set<string>();
+/** The files that the engine has, and their sizes. The ones used last stand at the end. */
+const given = new Map<string, number>();
+/** Bytes. With more than this it lets go of the files that it has not used for the longest time. */
+const mostGiven = 200_000_000;
 let queue: Task[] = [];
 let running: Task | null = null;
 let count = 0;
@@ -21,7 +24,7 @@ export const isStopped = (error: unknown): boolean => (error as Error | undefine
 
 function start(): Worker {
   const next = new Worker(new URL("../engine/worker.ts", import.meta.url), { type: "module" });
-  given = new Set();
+  given.clear();
   next.onmessage = ({ data }: MessageEvent<Answer>) => {
     const task = running;
     if (data.task !== task?.id) return;
@@ -53,9 +56,15 @@ function advance(): void {
   running = task;
   worker ??= start();
   for (const [file, bytes] of task.files) {
-    if (given.has(file)) continue;
-    given.add(file);
-    worker.postMessage({ file, bytes } satisfies Order);
+    if (!given.delete(file)) worker.postMessage({ file, bytes } satisfies Order);
+    given.set(file, bytes.length);
+  }
+  let sum = [...given.values()].reduce((all, size) => all + size, 0);
+  const now = new Set(task.files.map(([file]) => file));
+  for (const [file, size] of given) {
+    if (sum <= mostGiven || now.has(file)) break;
+    sum -= size;
+    letGo(file);
   }
   worker.postMessage({ task: task.id, job: task.job } satisfies Order);
 }
@@ -78,10 +87,9 @@ export async function runJob(job: Job, { tell, signal, soon }: JobOptions = {}):
   });
 }
 
-/** The engine lets go of files that are no longer needed. */
-export function letGo(ids: readonly string[]): void {
-  for (const id of ids) given.delete(id);
-  worker?.postMessage({ forget: [...ids] } satisfies Order);
+function letGo(file: string): void {
+  if (given.delete(file)) worker?.postMessage({ forget: file } satisfies Order);
 }
+whenGone(letGo);
 
 setSampleMaker(async (which) => (await runJob({ do: "sample", which }, { soon: true })).files[0].bytes as Uint8Array<ArrayBuffer>);

@@ -3,10 +3,17 @@
 // a hundred of them at full size would be more than a phone can hold.
 import { useEffect, useState } from "react";
 import { picture } from "@/kit";
-import { bytesOf, type PictureItem } from "./store";
+import type { PictureItem } from "./desk";
+import { bytesOf, whenGone } from "./store";
 
 const known = new Map<string, Promise<string>>();
 const ready = new Map<string, string>();
+whenGone((id) => {
+  const url = ready.get(id);
+  if (url) URL.revokeObjectURL(url);
+  ready.delete(id);
+  known.delete(id);
+});
 const most = 1400;
 
 async function addressOf({ id, width, height }: PictureItem): Promise<string> {

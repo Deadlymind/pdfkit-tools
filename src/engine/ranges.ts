@@ -39,12 +39,10 @@ function digitOf(digit: string): number {
   return Math.min(9, code - zero);
 }
 
-/** The same as a list of pages, each one once, in order. */
-export function parsePageSelection(input: string, count: number): number[] {
-  const pages = new Set<number>();
-  for (const { start, end } of parsePageRanges(input, count)) for (let page = start; page <= end; page += 1) pages.add(page);
-  return [...pages].sort((a, b) => a - b);
-}
+/** The same as a list of pages, just as it was typed: "3, 1" begins with page 3, and a page that is named twice is there twice. */
+export const parsePageOrder = (input: string, count: number): number[] => parsePageRanges(input, count).flatMap(({ start, end }) => Array.from({ length: end - start + 1 }, (_, index) => start + index));
+/** Each page once, from the front to the back. */
+export const parsePageSelection = (input: string, count: number): number[] => [...new Set(parsePageOrder(input, count))].sort((a, b) => a - b);
 
 /** Pages counted from 0 as "1-3, 5". */
 export function formatPageSelection(pages: Iterable<number>): string {

@@ -4,7 +4,8 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Size } from "@/engine/frame";
 import { piecesOf } from "@/engine/pieces";
 import type { Piece } from "@/engine/reading";
-import { bytesOf, isSample } from "./store";
+import { isSample } from "./desk";
+import { bytesOf, whenGone } from "./store";
 
 type Library = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
 let library: Promise<Library> | undefined;
@@ -30,9 +31,10 @@ export class NeedsPassword extends Error {
 /** Only for this visit. A password is never stored. */
 const passwords = new Map<string, string>();
 
-type Opened = { doc: Promise<PDFDocumentProxy>; busy: number; used: number };
+type Opened = { doc: Promise<PDFDocumentProxy>; bytes: number; busy: number; used: number };
 const open = new Map<string, Opened>();
-const mostOpen = 6;
+/** Beside the one that was used last. PDF.js holds a copy of every file that is open. */
+const mostOpen = { files: 6, bytes: 200_000_000 };
 
 async function read(id: string): Promise<PDFDocumentProxy> {
   const [{ getDocument }, bytes] = await Promise.all([pdfjs(), bytesOf(id)]);
@@ -59,9 +61,16 @@ async function read(id: string): Promise<PDFDocumentProxy> {
 async function withDoc<T>(id: string, work: (doc: PDFDocumentProxy) => Promise<T>): Promise<T> {
   let entry = open.get(id);
   if (!entry) {
-    entry = { doc: read(id), busy: 0, used: 0 };
-    open.set(id, entry);
-    entry.doc.catch(() => open.delete(id));
+    const made: Opened = { doc: read(id), bytes: 0, busy: 0, used: 0 };
+    entry = made;
+    open.set(id, made);
+    made.doc.catch(() => open.delete(id));
+    bytesOf(id).then(
+      ({ length }) => {
+        made.bytes = length;
+      },
+      () => undefined,
+    );
   }
   entry.busy += 1;
   entry.used = performance.now();
@@ -69,15 +78,20 @@ async function withDoc<T>(id: string, work: (doc: PDFDocumentProxy) => Promise<T
     return await work(await entry.doc);
   } finally {
     entry.busy -= 1;
-    const idle = [...open].filter(([, { busy }]) => !busy).sort(([, a], [, b]) => a.used - b.used);
-    for (const [old] of idle.slice(0, Math.max(0, open.size - mostOpen))) close(old);
+    let [count, sum] = [0, 0];
+    for (const [other, { busy, bytes }] of [...open].sort(([, a], [, b]) => b.used - a.used)) {
+      count += 1;
+      sum += bytes;
+      if (!busy && count > 1 && (count > mostOpen.files || sum > mostOpen.bytes)) close(other);
+    }
   }
 }
-export function close(id: string): void {
+function close(id: string): void {
   const entry = open.get(id);
   open.delete(id);
   entry?.doc.then((doc) => doc.loadingTask.destroy()).catch(() => undefined);
 }
+whenGone(close);
 /** Tries a password. It is remembered until the page is closed. */
 export async function unlock(id: string, password: string): Promise<void> {
   close(id);

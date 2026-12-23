@@ -16,7 +16,8 @@ import { pictureEndings } from "@/desk/open";
 import { Ghost } from "@/desk/Pages";
 import { Marks, Sheet } from "@/desk/Sheet";
 import { movedTo, useSort } from "@/desk/sort";
-import { deskNow, keepWork, onDesk, type Paper, samples, sampleSeal, useDesk, workOf } from "@/desk/store";
+import { type Paper, samples, sampleSeal, workOf } from "@/desk/desk";
+import { deskNow, keepWork, onDesk, putAway, useDesk } from "@/desk/store";
 import { widthOf as letters } from "@/engine/widths";
 import { textsOf } from "@/engine/texts";
 import { plural, t } from "@/i18n";
@@ -107,6 +108,8 @@ export function Desk() {
       setPointed("organize-pdf");
     },
   });
+
+  useEffect(() => putAway, []);
 
   // On a phone there is nothing to point with: the tool in the middle of the window is the one that shows itself.
   const links = useRef<HTMLUListElement>(null);

@@ -1,5 +1,5 @@
 // Choosing pages: one by one, everything between two, or as text.
-import { formatPageSelection, parsePageSelection } from "@/engine/ranges";
+import { formatPageSelection, parsePageOrder, parsePageSelection } from "@/engine/ranges";
 import { type Say, troubleOf } from "@/engine/say";
 
 /** `from` is the page that was pressed before, for a click with Shift. */
@@ -22,10 +22,11 @@ export type Scope = { all: boolean; text: string };
 export const everyPage: Scope = { all: true, text: "" };
 /** Written down again after pages were clicked. */
 export const scopeOf = (pages: readonly number[], count: number): Scope => (pages.length === count ? everyPage : { all: false, text: formatPageSelection(pages) });
-export function pagesOf({ all, text }: Scope, count: number): { pages: number[]; trouble?: Say } {
+/** With `ordered` they come in the order in which they were typed. */
+export function pagesOf({ all, text }: Scope, count: number, ordered = false): { pages: number[]; trouble?: Say } {
   if (all) return { pages: everything(count) };
   try {
-    return { pages: parsePageSelection(text, count) };
+    return { pages: (ordered ? parsePageOrder : parsePageSelection)(text, count) };
   } catch (error) {
     return { pages: [], trouble: troubleOf(error) };
   }

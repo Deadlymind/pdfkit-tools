@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Choices } from "@/bench/fields";
 import { Order } from "@/bench/tools/Order";
 import { Sheet } from "@/desk/Sheet";
-import { samples } from "@/desk/store";
+import { samples } from "@/desk/desk";
 import { storedText } from "@/engine/reading";
 import { textsOf } from "@/engine/texts";
 import { samplePages, samplePieces } from "@/sample/pieces";

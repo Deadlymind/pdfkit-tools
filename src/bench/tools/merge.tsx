@@ -7,7 +7,8 @@ import { Gap, Ghost } from "@/desk/Pages";
 import { useFlip } from "@/desk/flip";
 import { Sheet } from "@/desk/Sheet";
 import { movedTo, placeAmong, useSort } from "@/desk/sort";
-import { addPapers, deskNow, isSample, layOnDesk, newId, type Paper, samples, untouched } from "@/desk/store";
+import { isSample, type Paper, samples, untouched } from "@/desk/desk";
+import { addPapers, deskNow, layOnDesk, newId } from "@/desk/store";
 import type { Job } from "@/engine/jobs";
 import { said } from "@/engine/say";
 import { locale, plural, t } from "@/i18n";
@@ -31,7 +32,7 @@ const start: Entry[] = [
   { key: "book", id: samples.book.id, paper: samples.book, text: "" },
   { key: "letter", id: samples.letter.id, paper: samples.letter, text: "" },
 ];
-const chosen = ({ paper, text }: Entry) => pagesOf({ all: !text.trim(), text }, paper.pages.length);
+const chosen = ({ paper, text }: Entry) => pagesOf({ all: !text.trim(), text }, paper.pages.length, true);
 
 export default function Merge({ desk, paper }: BodyProps) {
   useLocale();
@@ -151,8 +152,8 @@ export default function Merge({ desk, paper }: BodyProps) {
                 <GripVertical size={20} aria-hidden="true" />
               </button>
               <div className="fan" aria-hidden="true">
-                {shown.slice(0, 7).map((page) => (
-                  <span key={page} className="fan-page">
+                {shown.slice(0, 7).map((page, place) => (
+                  <span key={`${place} ${page}`} className="fan-page">
                     <Sheet paper={one.paper} page={page} />
                   </span>
                 ))}
@@ -167,7 +168,7 @@ export default function Merge({ desk, paper }: BodyProps) {
                 </p>
               </div>
               <div className="bundle-range" data-still="">
-                <TextField label="Pages" value={one.text} placeholder={t("All pages")} ltr wrong={trouble && said(trouble)} onChange={(text) => set((now) => ({ files: now.files.map((entry) => (entry.key === one.key ? { ...entry, text } : entry)) }), `range-${one.key}`)} />
+                <TextField label="Pages" value={one.text} placeholder={t("All pages")} ltr wrong={trouble && said(trouble)} hint={one.text.trim() ? plural(pages.length, "{count} page, in this order", "{count} pages, in this order") : undefined} onChange={(text) => set((now) => ({ files: now.files.map((entry) => (entry.key === one.key ? { ...entry, text } : entry)) }), `range-${one.key}`)} />
               </div>
               <div className="bundle-tools" data-still="">
                 <button type="button" className="icon-btn" disabled={index === 0} aria-label={t("Move {name} earlier", { name: one.paper.name })} title={t("Move {name} earlier", { name: one.paper.name })} onClick={() => step(index, -1)}>

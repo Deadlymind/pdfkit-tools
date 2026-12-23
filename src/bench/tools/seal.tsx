@@ -4,7 +4,7 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { openAll, pictureEndings, pictureFrom } from "@/desk/open";
 import { Pages } from "@/desk/Pages";
 import { Marks } from "@/desk/Sheet";
-import { type Look, type PictureItem, sampleSeal } from "@/desk/store";
+import { type Look, type PictureItem, sampleSeal } from "@/desk/desk";
 import { usePicture } from "@/desk/usePicture";
 import type { Job } from "@/engine/jobs";
 import { type PicturePlace, pictureStamps } from "@/engine/place";

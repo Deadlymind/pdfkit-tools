@@ -4,7 +4,8 @@ import { notesInPicture } from "@/engine/exif";
 import type { PictureRef } from "@/engine/jobs";
 import { type Say, Trouble, troubleOf } from "@/engine/say";
 import { NeedsPassword, sizesOf } from "./pdfjs";
-import { arrive, forgetFiles, keepFile, type Paper, type PictureItem } from "./store";
+import type { Paper, PictureItem } from "./desk";
+import { arrive, forgetFiles, keepFile } from "./store";
 import { runJob } from "./work";
 
 async function bytesIn(file: File): Promise<Uint8Array<ArrayBuffer>> {
@@ -21,8 +22,8 @@ export async function paperFrom(file: File): Promise<Paper> {
   const { name, size } = file;
   const bytes = await bytesIn(file);
   if (!looksLikePdf(bytes)) throw new Trouble("“{name}” does not contain PDF data. It may be damaged or mislabeled.", { name });
-  const id = keepFile(bytes, "application/pdf");
-  const paper: Paper = { id, name, size, pages: [], at: Date.now() };
+  const id = keepFile(bytes);
+  const paper: Paper = { id, name, size, pages: [] };
   try {
     const { sizes = [], chapters = [], notes } = await runJob({ do: "look", file: id, name }, { soon: true });
     return { ...paper, pages: sizes, ...(chapters.length ? { chapters } : {}), ...(notes.length ? { notes } : {}) };
@@ -59,7 +60,7 @@ export async function pictureFrom(file: File): Promise<PictureItem> {
   const { width, height } = shown;
   shown.close();
   const { dpi } = notesInPicture(bytes);
-  return { id: keepFile(bytes, type || "application/octet-stream"), name, kind: kindOf(bytes), width, height, size, ...(dpi ? { dpi } : {}) };
+  return { id: keepFile(bytes), name, kind: kindOf(bytes), width, height, size, ...(dpi ? { dpi } : {}) };
 }
 
 /** Opens several files one after the other. What cannot be opened is told, and the others go on. */

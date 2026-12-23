@@ -8,7 +8,7 @@ import { useLocale } from "@/use-locale";
 import { useFlip } from "./flip";
 import { Sheet } from "./Sheet";
 import type { Sort } from "./sort";
-import type { Look, Paper } from "./store";
+import type { Look, Paper } from "./desk";
 
 export type Cell = { key: string; page: number };
 export type Press = { range: boolean; add: boolean };

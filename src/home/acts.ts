@@ -1,7 +1,7 @@
 // What the pages on the home page do when somebody points at a tool: where each one goes, and what happens to it.
 // All measures are hundredths of the width of the desk. The desk is 100 wide and 62 high.
 import { impose } from "@/engine/impose";
-import type { Look } from "@/desk/store";
+import type { Look } from "@/desk/desk";
 import type { ToolSlug } from "@/tools/list";
 
 export type Pose = {
