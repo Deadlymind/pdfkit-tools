@@ -1,0 +1,205 @@
+/* What stands below a tool */
+.below {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr) minmax(200px, 3fr);
+  gap: 44px clamp(30px, 4vw, 72px);
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  padding: clamp(48px, 6vw, 84px) clamp(16px, 3vw, 46px);
+}
+.below h2 {
+  font-size: clamp(23px, 2vw, 29px);
+  margin-block-end: 14px;
+}
+.below-how > p {
+  max-inline-size: 58ch;
+  color: var(--soft);
+}
+.below-how ol {
+  margin-block-start: 18px;
+  padding-inline-start: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 12px;
+}
+.below-how li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: baseline;
+  max-inline-size: 58ch;
+}
+.below-how li::before {
+  content: counter(step);
+  font: 800 21px / 1 var(--display);
+  color: var(--red);
+}
+.below-more ul {
+  list-style: none;
+  padding: 0;
+  margin-block-end: 12px;
+}
+.below-more li a,
+.lost li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 4px 8px;
+  margin-inline-start: -8px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--round);
+}
+.below-more li a:hover,
+.lost li a:hover {
+  background: var(--drawer);
+}
+
+.questions details {
+  border-block-end: 1px solid var(--line);
+}
+.questions summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-block: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions .lucide {
+  margin-block-start: 1px;
+  color: var(--blue);
+  transition: rotate var(--quick);
+}
+.questions details[open] .lucide {
+  rotate: 45deg;
+}
+.questions details > p {
+  padding-block-end: 18px;
+  max-inline-size: 66ch;
+  color: var(--soft);
+}
+
+.plain {
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding: clamp(34px, 5vw, 72px) clamp(16px, 3vw, 46px) clamp(56px, 7vw, 100px);
+  display: grid;
+  gap: 34px;
+}
+.plain.wide {
+  max-inline-size: 1240px;
+}
+.plain h1 {
+  font-size: clamp(33px, 4.6vw, 58px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.plain header p {
+  margin-block-start: 12px;
+  max-inline-size: 60ch;
+  font-size: 18px;
+  color: var(--soft);
+}
+.plain .questions summary {
+  font-size: 18px;
+  padding-block: 18px;
+}
+.policy {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 40px clamp(32px, 6vw, 90px);
+  align-items: start;
+}
+.policy section + section {
+  margin-block-start: 34px;
+}
+.policy section h2 {
+  font-size: 23px;
+}
+.policy section p {
+  margin-block-start: 10px;
+  max-inline-size: 66ch;
+}
+.kept {
+  position: sticky;
+  inset-block-start: calc(var(--head) + 24px);
+  display: grid;
+  gap: 14px;
+  padding: 22px 22px 24px;
+  background: var(--paper);
+  color: var(--on-paper);
+  box-shadow: var(--sheet-shadow);
+}
+.kept h2 {
+  font-size: 21px;
+}
+.kept ul {
+  list-style: none;
+  padding: 0;
+}
+.kept li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--paper-line);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.kept li span:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.kept li span:last-child:not(:first-child) {
+  flex: none;
+}
+.kept .btn {
+  justify-self: start;
+  background: transparent;
+  color: var(--on-paper);
+  border-color: #6f7fa3;
+}
+.kept .btn:hover:not(:disabled) {
+  background: #d3ddf5;
+}
+.lost ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 4px 20px;
+}
+.lost .btn {
+  justify-self: start;
+}
+@media (max-width: 1100px) {
+  .below {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .below-more {
+    grid-column: 1 / -1;
+  }
+  .below-more ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .below,
+  .policy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kept {
+    position: static;
+  }
+}

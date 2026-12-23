@@ -1,118 +1,72 @@
-import { Check, Cpu, HardDrive, ShieldCheck, X } from "lucide-react";
 import type { Metadata } from "next";
+import { DesignNote } from "@/design/DesignSwitch";
+import { Kept } from "@/site/Kept";
+import { metaFor } from "@/site/meta";
+import "@/site/pages.css";
 
-import { SITE } from "@/lib/site";
+export const metadata: Metadata = metaFor({ title: "Privacy", description: "PDFKit Tools opens, changes and saves your PDFs inside your browser. What is kept on your device, how to clear it, and what the web server sees.", path: "/privacy/" });
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: `${SITE.name} processes PDFs entirely in your browser. Learn what happens to your files and what data we do and don't handle.`,
-  alternates: { canonical: "/privacy" },
-};
-
-const DOES = [
-  "Reads the files you choose using your browser's File API.",
-  "Processes them with JavaScript (pdf-lib and PDF.js) running in your tab.",
-  "Creates the result in your browser's memory and hands it to you as a download.",
-  "Releases temporary memory and download links when you're done or leave the page.",
+const sections: { title: string; body: string[]; note?: boolean }[] = [
+  {
+    title: "What happens to your files",
+    body: [
+      "When you open or drop a file, your browser gives this page access to that file only. The page reads it, changes it and saves the result on your own device. There is no server that could receive it, and there is no account.",
+      "Your original file is never changed. What you save is a new file.",
+    ],
+  },
+  {
+    title: "What stays in this browser",
+    body: [
+      "So that closing the tab loses nothing, this browser keeps the PDF on the desk, the last files you opened or made, the pictures you added and the settings of each tool. The oldest files go when there are more than twelve, or more than 300 MB.",
+      "It also keeps your language and your theme. Only this browser on this device can read any of it. It stays until you clear it here, or delete the site data in the settings of your browser.",
+      "A password that you type to open a PDF is only used while the page is open. It is not stored.",
+    ],
+  },
+  {
+    title: "Other Loadout apps",
+    body: ["“Send to…” opens another Loadout app in a new tab and passes the file from tab to tab, on your device. That only happens when you choose it."],
+  },
+  {
+    title: "What the web server sees",
+    body: [
+      "The site is a set of ordinary files. As with any website, the host may keep access logs with the IP address, the page and the kind of browser. Your documents, their names and their contents are never in there, because they are never sent.",
+      "There are no analytics, no advertising and no tracking cookies. Fonts and program parts come from this site.",
+    ],
+    note: true,
+  },
+  {
+    title: "How to check it",
+    body: ["Open the developer tools of your browser, watch the network tab and work on a file: the parts of the page itself load, but nothing carries your document away. Or switch the connection off and go on working."],
+  },
+  {
+    title: "What it cannot do",
+    body: [
+      "Passwords and protection cannot be removed here. Scanned pages are pictures, and their words cannot be read. A watermark is part of the page and no lock: somebody with a PDF editor can take it out again.",
+      "Very large files are limited by the memory that your browser has.",
+    ],
+  },
 ];
 
-const DOES_NOT = [
-  "Upload your documents or images to any server.",
-  "Store your files, file names or page contents anywhere.",
-  "Require an account, email address or payment.",
-  "Use analytics, advertising or tracking cookies in this codebase.",
-];
-
-export default function PrivacyPage() {
+export default function Privacy() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-        <ShieldCheck className="size-3.5 text-success" aria-hidden />
-        Privacy
-      </p>
-      <h1 className="text-4xl font-semibold tracking-tight text-balance">Your files never leave your device</h1>
-      <p className="mt-4 text-lg text-muted-foreground">
-        {`${SITE.name} runs entirely in your browser. We have no server that can receive your files.`}
-      </p>
-
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border bg-card p-6">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <Cpu className="size-5 text-primary" aria-hidden /> What the app does
-          </h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            {DOES.map((item) => (
-              <li key={item} className="flex gap-2.5">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span className="text-muted-foreground">{item}</span>
-              </li>
-            ))}
-          </ul>
+    <div className="plain wide">
+      <header>
+        <h1>Your files never leave your device</h1>
+        <p>Every tool runs in your browser. Nobody else can see what you open here, not even the people who made this site.</p>
+      </header>
+      <div className="policy">
+        <Kept />
+        <div>
+          {sections.map(({ title, body, note }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {body.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              {note ? <DesignNote /> : null}
+            </section>
+          ))}
         </div>
-        <div className="rounded-2xl border bg-card p-6">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <HardDrive className="size-5 text-primary" aria-hidden /> What it never does
-          </h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            {DOES_NOT.map((item) => (
-              <li key={item} className="flex gap-2.5">
-                <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
-                <span className="text-muted-foreground">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-12 space-y-10 leading-relaxed">
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">How processing works</h2>
-          <p className="mt-3 text-muted-foreground">
-            When you select or drop a file, your browser gives the page read access to that file only.{" "}
-            {`${SITE.name} reads the file into memory. It uses two open-source libraries, pdf-lib to create and edit PDFs and PDF.js to display pages and generate images.`}{" "}
-            PDF.js uses a Web Worker, a background thread loaded from this same website, so rendering doesn&apos;t freeze
-            the page. The finished file is created as a temporary in-memory link that your browser downloads.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">Verify it yourself</h2>
-          <p className="mt-3 text-muted-foreground">
-            Open your browser&apos;s developer tools and watch the Network tab while you use a tool: you&apos;ll see the
-            page&apos;s own code, fonts and PDF.js data files load, but no request contains your document. You can also
-            load a tool page, switch off your internet connection, and the tool keeps working.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">Hosting and server logs</h2>
-          <p className="mt-3 text-muted-foreground">
-            {`A web host delivers the static files that make up ${SITE.name}.`}{" "}
-            The host may keep standard access logs (such as IP address, requested page and browser type) for security and operations.
-            Those logs never include your documents, because your documents are never sent.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">Local storage</h2>
-          <p className="mt-3 text-muted-foreground">
-            Your browser saves your language and theme preferences. Your files are not written to
-            local storage, IndexedDB or cookies.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight">Limits we&apos;re upfront about</h2>
-          <ul className="mt-3 list-disc space-y-2 ps-5 text-muted-foreground">
-            <li>Password-protected or encrypted PDFs are not supported, and we don&apos;t remove passwords or encryption.</li>
-            <li>There is no OCR (text recognition) and no PDF compression.</li>
-            <li>
-              Watermarks are drawn into the page content. They are not DRM and can be removed by someone with PDF
-              editing software.
-            </li>
-            <li>Very large files are limited by the memory available to your browser.</li>
-          </ul>
-        </section>
       </div>
     </div>
   );

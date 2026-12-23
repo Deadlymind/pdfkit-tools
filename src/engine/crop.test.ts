@@ -1,0 +1,255 @@
+import { concatTransformationMatrix, drawObject, type PDFDict, PDFHexString, PDFRawStream, popGraphicsState, pushGraphicsState, StandardFonts } from "pdf-lib";
+import { describe, expect, it } from "vitest";
+import { form, insides, PDFDocument, PDFName, photo, placesIn, turned, wordsIn } from "../../e2e/papers";
+import { png } from "../../e2e/samples";
+import { crop } from "./crop";
+import { load } from "./document";
+import { steps } from "./drawing";
+import { frameOf } from "./frame";
+import { dictAt, numberAt, streamAt } from "./low";
+import { embedPng, plain as rows, unpack } from "./png";
+
+const open = (bytes: Uint8Array) => load(bytes, "file.pdf");
+const upper = { x: 0, y: 300, width: 420, height: 295 };
+
+/** Three lines, the middle one written in every way a PDF knows. */
+async function lines(): Promise<PDFDocument> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const page = doc.addPage([420, 595]);
+  page.drawText("TOPSECRET above", { x: 40, y: 540, size: 14, font });
+  page.drawText("Left word and right word", { x: 40, y: 300, size: 20, font });
+  page.drawText("TOPSECRET below", { x: 40, y: 50, size: 14, font });
+  return open(await doc.save());
+}
+const written = (doc: PDFDocument, drawing: string, resources: Record<string, unknown> = {}) => {
+  const page = doc.addPage([420, 595]);
+  page.node.set(PDFName.of("Contents"), doc.context.register(doc.context.stream(drawing)));
+  page.node.set(PDFName.of("Resources"), doc.context.obj(resources as Record<string, string>));
+  return page;
+};
+
+describe("cutting a page", () => {
+  it("shows the frame and nothing else, and takes the rest out of the file", async () => {
+    const { bytes, unsure } = await crop(await lines(), { frames: [{ x: 30, y: 250, width: 300, height: 100 }] });
+    expect(unsure).toEqual([]);
+    const [page] = (await PDFDocument.load(bytes)).getPages();
+    expect([page.getMediaBox(), page.getCropBox()]).toEqual([{ x: 30, y: 250, width: 300, height: 100 }, { x: 30, y: 250, width: 300, height: 100 }]);
+    expect(await wordsIn(bytes)).toEqual(["Left word and right word"]);
+    expect(await insides(bytes)).not.toContain("TOPSECRET");
+  });
+  it("keeps the rest when it is only to be hidden", async () => {
+    const { bytes } = await crop(await lines(), { frames: [{ x: 30, y: 250, width: 300, height: 100 }], hide: true });
+    const [page] = (await PDFDocument.load(bytes)).getPages();
+    expect([page.getMediaBox().height, page.getCropBox().height]).toEqual([595, 100]);
+    expect(await insides(bytes)).toContain("TOPSECRET");
+  });
+  it("cuts between two letters, and what stays does not move", async () => {
+    const before = (await placesIn(await (await lines()).save()))[1];
+    const { bytes } = await crop(await lines(), { frames: [{ x: 120, y: 250, width: 200, height: 100 }] });
+    const [after] = await placesIn(bytes);
+    expect(after.text.trim()).toMatch(/^[a-z]* ?and right word$/);
+    expect(after.text).not.toContain("Left");
+    // The end of the line stands where it stood.
+    expect(after.x + 120 + after.width).toBeCloseTo(before.x + before.width, 0);
+  });
+  it("knows every way to write a line", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    await doc.flush();
+    // Kerning, word spacing, letter spacing, narrow type, next lines, and a turned line.
+    written(doc, `BT /F 10 Tf 12 TL 2 Tw 0.5 Tc 80 Tz 40 500 Td [(GONE one ) -200 (two)] TJ (GONE next) ' 3 1 (GONE last) " 0 Tw 0 Tc 100 Tz 1 0 0 1 40 300 Tm (STAY) Tj T* (STAY too) Tj ET BT /F 10 Tf 0 1 -1 0 60 120 Tm (GONE up) Tj ET`, { Font: { F: font.ref } });
+    const { bytes } = await crop(await open(await doc.save()), { frames: [{ x: 0, y: 250, width: 420, height: 100 }] });
+    expect(await wordsIn(bytes)).toEqual(["STAY STAY too"]);
+    expect(await insides(bytes)).not.toContain("GONE");
+    const places = await placesIn(bytes);
+    expect(places.map(({ x, y }) => [x, y])).toEqual([[40, 50], [40, 38]]);
+  });
+  it("leaves every letter that stays where it was, whatever its line begins with", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    await doc.flush();
+    written(doc, `BT /F 12 Tf 30 TL 3 Tw 1.5 Tc 90 Tz 40 500 Td [(first part ) -700 (second) 300 ( part)] TJ (next line of words) ' 7 2 (another line of words) " (and one more line) ' T* [(here) -15000 (far away)] TJ ET`, { Font: { F: font.ref } });
+    const bytes = await doc.save();
+    const ends = async (file: Uint8Array, moved = 0) => {
+      const rows = new Map<number, number>();
+      for (const { x, y, width } of await placesIn(file)) rows.set(Math.round(y), Math.max(rows.get(Math.round(y)) ?? 0, x + width + moved));
+      return [...rows].sort((a, b) => b[0] - a[0]);
+    };
+    const before = await ends(bytes);
+    const cut = (await crop(await open(bytes), { frames: [{ x: 90, y: 0, width: 330, height: 595 }] })).bytes;
+    const after = await ends(cut, 90);
+    expect(after.map(([y]) => y)).toEqual([500, 470, 440, 410, 380]);
+    expect((await wordsIn(cut))[0].replaceAll(" ", "")).toContain("faraway");
+    after.forEach(([, x], index) => expect(x).toBeCloseTo(before[index][1], 1));
+    expect((await wordsIn(cut))[0]).not.toContain("first");
+  });
+  it("follows the page as it is shown, however it is turned", async () => {
+    const doc = await open(await turned());
+    const sizes = doc.getPages().map(frameOf);
+    // Each time the half in which the words stand, seen by a reader.
+    const words = await Promise.all([1, 2, 3, 4, 5].map(async (page) => (await placesIn(await turned(), page))[0]));
+    const near = words.map(({ x, y, width, angle }) => {
+      const [left, low] = angle === 0 ? [x, y] : angle === 90 ? [x - 20, y] : angle === 180 ? [x - width, y - 20] : [x - 5, y - width];
+      return { x: Math.max(0, left - 8), y: Math.max(0, low - 8), width: (angle % 180 ? 24 : width) + 18, height: (angle % 180 ? width : 24) + 18 };
+    });
+    const kept = await crop(doc, { frames: near });
+    expect(await wordsIn(kept.bytes)).toEqual(["Turned 0", "Turned 90", "Turned 180", "Turned 270", "Inside the frame"]);
+    const far = await crop(await open(await turned()), { frames: sizes.map(({ width, height }, index) => (near[index].y > height / 2 ? { x: 0, y: 0, width, height: height / 3 } : { x: 0, y: height * 0.75, width, height: height / 4 })) });
+    expect(await wordsIn(far.bytes)).toEqual(["", "", "", "", ""]);
+    expect(await insides(far.bytes)).not.toContain("Turned");
+  });
+  it("takes fields, links and comments outside along, and keeps those inside", async () => {
+    const { bytes, notes } = await crop(await open(await form()), { frames: [null, upper, upper].map((one) => one && { ...one, y: 430, height: 60 }) });
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getForm().getFields().map((field) => field.getName()).sort()).toEqual(["agree", "name", "person.city"]);
+    expect(doc.getForm().getTextField("name").getText()).toBe("Olive Marrow");
+    const inside = await insides(bytes);
+    expect(inside).not.toContain("SECRET-41000");
+    expect(inside).not.toContain("Form page 2");
+    expect(inside).toContain("Form page 1");
+    expect(notes).toEqual([]);
+  });
+  it("cuts drawings inside drawings, also when the same one is used twice", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    await doc.flush();
+    const { context } = doc;
+    const inner = context.register(context.stream("BT /F 12 Tf 10 10 Td (INNER low) Tj 0 200 Td (INNER high) Tj ET", { Type: "XObject", Subtype: "Form", BBox: [0, 0, 300, 300], Resources: { Font: { F: font.ref } } }));
+    const outer = context.register(context.stream("q 1 0 0 1 5 5 cm /I Do Q", { Type: "XObject", Subtype: "Form", BBox: [0, 0, 400, 400], Matrix: [1, 0, 0, 1, 20, 100], Resources: { XObject: { I: inner } } }));
+    written(doc, "/O Do", { XObject: { O: outer } });
+    written(doc, "/O Do", { XObject: { O: outer } });
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [{ x: 0, y: 250, width: 420, height: 200 }, { x: 0, y: 0, width: 420, height: 200 }] });
+    expect(unsure).toEqual([]);
+    expect(await wordsIn(bytes)).toEqual(["INNER high", "INNER low"]);
+  });
+  it("throws shapes away that do not reach into the frame", async () => {
+    const doc = await PDFDocument.create();
+    written(doc, "1 0 0 rg 10 10 20 20 re f 100 400 20 20 re 300 20 5 5 re f 0 0 m 400 590 l 5 w S 0 0 420 595 re 50 50 9 9 re W n 0 0 1 rg 15 15 5 5 re f");
+    const { bytes } = await crop(await open(await doc.save()), { frames: [upper] });
+    const [page] = (await PDFDocument.load(bytes)).getPages();
+    const drawing = await unpack(new Uint8Array((page.node.Contents() as PDFRawStream).contents));
+    const text = Buffer.from(drawing).toString();
+    expect(text).toContain("100 400 20 20 re");
+    expect(text).toContain("400 590 l");
+    // What others are clipped to stays whole.
+    expect(text).toContain("0 0 420 595 re\n50 50 9 9 re\nW\nn");
+    for (const gone of ["10 10 20 20", "300 20 5 5", "15 15 5 5"]) expect(text).not.toContain(gone);
+  });
+  it("drops notes that repeat the words, but keeps layers", async () => {
+    const doc = await PDFDocument.create();
+    const layer = doc.context.register(doc.context.obj({ Type: "OCG", Name: PDFHexString.fromText("Layer") }));
+    written(doc, "/Span <</ActualText (TOPSECRET note)>> BDC EMC /OC /L BDC 10 400 20 20 re f EMC", { Properties: { L: layer } });
+    const { bytes } = await crop(await open(await doc.save()), { frames: [upper] });
+    const inside = await insides(bytes);
+    expect(inside).not.toContain("TOPSECRET");
+    expect(inside).toContain("/OC /L BDC");
+  });
+  it("needs a frame, and one that is large enough", async () => {
+    await expect(crop(await lines(), { frames: [null] })).rejects.toThrow("Draw a frame first");
+    await expect(crop(await lines(), { frames: [{ x: 1, y: 1, width: 5, height: 300 }] })).rejects.toThrow("too small");
+  });
+});
+
+describe("cutting pictures", () => {
+  /** The pixels of the only picture of a file, and where it stands. */
+  async function pictureIn(bytes: Uint8Array) {
+    const doc = await PDFDocument.load(bytes);
+    const [page] = doc.getPages();
+    const list = dictAt(page.node.Resources(), "XObject");
+    const stream = list?.values().map((ref) => doc.context.lookup(ref)).find((one) => one instanceof PDFRawStream) as PDFRawStream;
+    const [width, height] = [numberAt(stream.dict, "Width") ?? 0, numberAt(stream.dict, "Height") ?? 0];
+    return { doc, page, stream, width, height, drawing: Buffer.from(await unpack(new Uint8Array((page.node.Contents() as PDFRawStream).contents))).toString() };
+  }
+  async function sheet(picture: Uint8Array, more?: (doc: PDFDocument, ref: PDFDict) => void): Promise<PDFDocument> {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([400, 400]);
+    const { ref } = await embedPng(doc, picture);
+    more?.(doc, (doc.context.lookup(ref) as PDFRawStream).dict);
+    const name = page.node.newXObject("Scan", ref);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(400, 0, 0, 400, 0, 0), drawObject(name), popGraphicsState());
+    return open(await doc.save());
+  }
+  it("removes the rows and columns outside", async () => {
+    // Each pixel says where it was.
+    const doc = await sheet(png(100, 100, (x, y) => [x, y, 7, 255]).buffer);
+    const { bytes, unsure } = await crop(doc, { frames: [{ x: 100, y: 200, width: 40, height: 80 }] });
+    expect(unsure).toEqual([]);
+    const { stream, width, height, drawing } = await pictureIn(bytes);
+    expect([width, height]).toEqual([10, 20]);
+    const pixels = rows(await unpack(new Uint8Array(stream.contents)), 30, 20, 3);
+    // 80 units below the upper edge is row 30, and 100 units from the left is column 25.
+    expect([...pixels.subarray(0, 3)]).toEqual([25, 30, 7]);
+    expect([...pixels.subarray(-3)]).toEqual([34, 49, 7]);
+    expect(drawing).toContain("0.1 0 0 0.2 0.25 0.5 cm");
+  });
+  it("cuts the mask along with the picture", async () => {
+    const doc = await sheet(png(100, 100, (x, y) => [x, y, 7, x]).buffer);
+    const { bytes } = await crop(doc, { frames: [{ x: 100, y: 200, width: 40, height: 80 }] });
+    const { stream } = await pictureIn(bytes);
+    const mask = streamAt(stream.dict, "SMask") as PDFRawStream;
+    expect([numberAt(mask.dict, "Width"), numberAt(mask.dict, "Height")]).toEqual([10, 20]);
+    expect(rows(await unpack(new Uint8Array(mask.contents)), 10, 20, 1)[0]).toBe(25);
+  });
+  it("cuts black and white scans, and leaves no pixel in the rest of a byte", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([400, 400]);
+    // 100 dots in 13 bytes, all black.
+    const scan = doc.context.register(doc.context.stream(new Uint8Array(13 * 100).fill(255), { Type: "XObject", Subtype: "Image", Width: 100, Height: 100, BitsPerComponent: 1, ColorSpace: "DeviceGray" }));
+    const name = page.node.newXObject("Scan", scan);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(400, 0, 0, 400, 0, 0), drawObject(name), popGraphicsState());
+    const { bytes, unsure } = await crop(await open(await doc.save()), { frames: [{ x: 100, y: 200, width: 40, height: 80 }] });
+    expect(unsure).toEqual([]);
+    const { stream, width, drawing } = await pictureIn(bytes);
+    // It begins at dot 24, the last one before 25 where a byte begins.
+    expect(width).toBe(11);
+    expect([...(await unpack(new Uint8Array(stream.contents))).subarray(0, 2)]).toEqual([255, 0b11100000]);
+    expect(drawing).toContain("0.11 0 0 0.2 0.24 0.5 cm");
+  });
+  it("asks for help with photos, and says which pages it could not cut without", async () => {
+    const make = async () => {
+      const doc = await PDFDocument.create();
+      const image = await doc.embedJpg(new Uint8Array(photo()));
+      doc.addPage([320, 160]).drawImage(image, { x: 0, y: 0, width: 320, height: 160 });
+      doc.addPage([320, 160]).drawText("Only words");
+      return open(await doc.save());
+    };
+    const frames = [{ x: 0, y: 0, width: 100, height: 160 }, { x: 0, y: 0, width: 320, height: 100 }];
+    expect((await crop(await make(), { frames })).unsure).toEqual([0]);
+    const asked: unknown[] = [];
+    const helped = await crop(await make(), { frames }, async (jpeg, window) => {
+      asked.push(window);
+      return jpeg;
+    });
+    expect(helped.unsure).toEqual([]);
+    expect(asked).toEqual([{ left: 0, top: 0, width: 10, height: 16 }]);
+    // Painted, the page is a picture and nothing of the old drawing is left.
+    const painted = await crop(await make(), { frames, painted: { 0: { name: "page.png", kind: "png", bytes: png(50, 80).buffer } } });
+    expect(painted.unsure).toEqual([]);
+    expect((await pictureIn(painted.bytes)).drawing.trim()).toBe("q 100 0 0 160 0 0 cm /Page Do Q");
+  });
+  it("leaves out a picture that lies outside", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([400, 400]);
+    const { ref } = await embedPng(doc, png(50, 50).buffer);
+    const name = page.node.newXObject("Scan", ref);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(100, 0, 0, 100, 0, 0), drawObject(name), popGraphicsState());
+    const { bytes } = await crop(await open(await doc.save()), { frames: [{ x: 200, y: 200, width: 100, height: 100 }] });
+    const made = await PDFDocument.load(bytes);
+    expect(made.context.enumerateIndirectObjects().some(([, one]) => one instanceof PDFRawStream && one.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"))).toBe(false);
+  });
+});
+
+describe("drawing instructions", () => {
+  const read = (text: string) => [...steps(Buffer.from(text, "latin1"))].map(({ op, args }) => [op, ...args.map((one) => (one instanceof Uint8Array ? Buffer.from(one).toString("latin1") : one))]);
+  it("are read the way they are written", () => {
+    expect(read("q % a note (with a bracket\n-.5 +2 1. --3 re/N#20ame gs(a\\(b\\051\\\nc(d)\\101)Tj<41 4>Tj Q")).toEqual([["q"], ["re", -0.5, 2, 1, -3], ["gs", { name: "N ame" }], ["Tj", "a(b)c(d)A"], ["Tj", "A@"], ["Q"]]);
+    expect(read("[(a) -2.5 (b)] TJ /T <</MCID 3 /L [1 2]>> BDC")).toEqual([["TJ", [Uint8Array.of(97), -2.5, Uint8Array.of(98)]], ["BDC", { name: "T" }, new Map<string, unknown>([["MCID", 3], ["L", [1, 2]]])]]);
+  });
+  it("may hold a picture whose data looks like an end", () => {
+    const [picture, next] = [...steps(Buffer.from("BI /W 2 /H 1 ID \x01 EI\x02\x03 EI\nQ", "latin1"))];
+    expect(picture.op).toBe("BI");
+    expect(picture.data?.length).toBe(6);
+    expect(next.op).toBe("Q");
+  });
+});

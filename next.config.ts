@@ -1,41 +1,11 @@
 import type { NextConfig } from "next";
 
-const isStaticExport = process.env.STATIC_EXPORT === "1";
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
-
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-  },
-];
-
 const nextConfig: NextConfig = {
-  // `STATIC_EXPORT=1 next build` produces a static site in ./out that can be
-  // hosted anywhere (GitHub Pages, Netlify, S3, nginx...).
-  output: isStaticExport ? "export" : undefined,
-  basePath,
-  poweredByHeader: false,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
-  // Custom headers are not supported by static exports; configure them on
-  // your static host instead (see README).
-  ...(isStaticExport
-    ? {}
-    : {
-        async headers() {
-          return [{ source: "/:path*", headers: securityHeaders }];
-        },
-      }),
+  output: "export",
+  experimental: { cpus: 2 },
+  // Every page is a folder with an index file, so its address works with and without the slash at the end.
+  trailingSlash: true,
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

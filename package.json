@@ -9,8 +9,6 @@
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "next build",
     "postbuild": "node scripts/fix-export.mjs && node scripts/social.mjs && node scripts/offline.mjs",
-    "build:static": "node scripts/build-static.mjs && node scripts/social.mjs",
-    "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
@@ -18,34 +16,22 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
-    "class-variance-authority": "^0.7.1",
-    "cn": "^0.5.2",
-    "jszip": "^3.10.2",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "next-themes": "^0.4.6",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
-    "radix-ui": "^1.9.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "shadcn": "^4.24.1",
-    "sonner": "^2.0.8",
-    "tw-animate-css": "^1.5.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
-    "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "5.1.2"
   }

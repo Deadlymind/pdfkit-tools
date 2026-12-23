@@ -1,31 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pathOf, tools } from "@/tools/list";
+import { Pictogram } from "@/tools/Pictogram";
+import "@/site/pages.css";
 
-import { ToolCard } from "@/components/tool-card";
-import { Button } from "@/components/ui/button";
-import { TOOLS } from "@/lib/tools";
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
-export const metadata = {
-  title: { absolute: "Page not found · PDFKit Tools" },
-  robots: { index: false },
-};
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-24 text-center sm:px-6">
-      <p className="text-sm font-semibold text-primary">404</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-        Page not found
-      </h1>
-      <p className="mt-4 text-muted-foreground">
-        That page doesn&apos;t exist. Maybe one of these tools is what you need?
-      </p>
-      <Button asChild className="mt-8">
-        <Link href="/">Back to all tools</Link>
-      </Button>
-      <div className="mt-14 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
-        {TOOLS.slice(0, 4).map((tool) => (
-          <ToolCard key={tool.slug} tool={tool} />
+    <div className="plain lost">
+      <header>
+        <h1>This page fell off the desk</h1>
+        <p>The address leads nowhere. Every tool is still in its place.</p>
+      </header>
+      <ul>
+        {tools.map(({ slug, name }) => (
+          <li key={slug}>
+            <Link href={pathOf(slug)} prefetch={false}>
+              <Pictogram tool={slug} size={36} />
+              <span>{name}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
+      <Link href="/" prefetch={false} className="btn main">
+        Go to the desk
+      </Link>
     </div>
   );
 }

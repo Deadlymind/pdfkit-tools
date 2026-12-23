@@ -1,0 +1,547 @@
+// Cuts a drawing along a frame: what lies outside is taken out of the instructions, not only out of sight. Letters
+// go one by one, shapes when no part of them reaches in, and pictures lose the pixels outside. A shape that crosses
+// the edge stays whole. What cannot be judged is reported, so that the page can be handled in another way.
+import { PDFArray, type PDFContext, PDFDict, PDFName, PDFNumber, type PDFObject, PDFRawStream, PDFRef, PDFStream } from "pdf-lib";
+import { hexOf, isName, nameText, numbersIn, Pen, short, type Step, steps, type Token } from "./drawing";
+import { after, type Box, inverse, type Matrix, moved } from "./frame";
+import { type Face, faceOf } from "./glyphs";
+import { itemsOf, key, listAt, nameAt, numberAt, numbersOf, streamAt, unpacked } from "./low";
+import { filtered, pack, plain } from "./png";
+
+type Point = { x: number; y: number };
+type Quad = [Point, Point, Point, Point];
+export type Window = { left: number; top: number; width: number; height: number };
+/** Cuts a photo. Only a browser can do that. */
+export type CutPhoto = (jpeg: Uint8Array, window: Window) => Promise<Uint8Array | undefined>;
+
+const same: Matrix = [1, 0, 0, 1, 0, 0];
+const quad = (matrix: Matrix, left: number, low: number, right: number, high: number): Quad => [moved(matrix, left, low), moved(matrix, right, low), moved(matrix, right, high), moved(matrix, left, high)];
+
+/** Whether two boxes share an area. The first may be turned, the second is the frame. */
+function touches(one: readonly Point[], { x, y, width, height }: Box, slack = 0.01): boolean {
+  const frame = [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
+  const axes = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: one[0].y - one[1].y, y: one[1].x - one[0].x }, { x: one[1].y - one[2].y, y: one[2].x - one[1].x }];
+  return axes.every((axis) => {
+    const length = Math.hypot(axis.x, axis.y);
+    if (!length) return true;
+    const spread = (points: readonly Point[]) => {
+      const along = points.map((point) => (point.x * axis.x + point.y * axis.y) / length);
+      return [Math.min(...along), Math.max(...along)];
+    };
+    const [a, b] = [spread(one), spread(frame)];
+    return a[1] > b[0] + slack && b[1] > a[0] + slack;
+  });
+}
+const within = (points: readonly Point[], { x, y, width, height }: Box) => points.every((point) => point.x >= x - 0.01 && point.x <= x + width + 0.01 && point.y >= y - 0.01 && point.y <= y + height + 0.01);
+const divisor = (a: number, b: number): number => (b ? divisor(b, a % b) : a);
+/** The smallest step that is a whole number of each of these steps. All are shares of a picture, as [part, of]. */
+const step = (shares: readonly [number, number][]): number => {
+  const [part, whole] = shares.reduce(([a, b], [c, d]) => {
+    const [one, two] = [a * d, c * b];
+    return [(one / divisor(one, two)) * two, b * d];
+  });
+  return part / whole;
+};
+
+type State = { ctm: Matrix; font?: PDFDict; size: number; letter: number; word: number; wide: number; leading: number; rise: number; line: number };
+type Lists = Map<string, PDFDict>;
+const kinds = ["Font", "XObject", "ExtGState", "ColorSpace", "Pattern", "Shading", "Properties"];
+
+export class Cutter {
+  private readonly faces = new Map<PDFDict, Face | undefined>();
+  private readonly photos = new Map<string, PDFRef | undefined>();
+  /** What could not be cut, in words for the log. Not empty: the page needs another treatment. */
+  readonly unsure = new Set<string>();
+  constructor(
+    private readonly context: PDFContext,
+    private readonly frame: Box,
+    private readonly cutPhoto?: CutPhoto,
+  ) {}
+
+  private face(font: PDFDict | undefined): Face | undefined {
+    if (!font) return undefined;
+    if (!this.faces.has(font)) this.faces.set(font, faceOf(font));
+    return this.faces.get(font);
+  }
+
+  /** The drawing without what lies outside, and the list of what it still needs. */
+  async cut(bytes: Uint8Array, resources: PDFDict | undefined, start: Matrix = same, depth = 0): Promise<{ bytes: Uint8Array; resources: PDFDict }> {
+    const { context, frame } = this;
+    const pen = new Pen(bytes);
+    const used: Lists = new Map();
+    const lists = new Map(kinds.map((kind) => [kind, resources?.lookup(key(kind))]));
+    const find = (kind: string, name: string): PDFObject | undefined => {
+      const list = lists.get(kind);
+      return list instanceof PDFDict ? list.get(PDFName.of(name)) : undefined;
+    };
+    const keep = (kind: string, name: string, value = find(kind, name)): void => {
+      if (!value) return;
+      const list = used.get(kind) ?? PDFDict.withContext(context);
+      list.set(PDFName.of(name), value);
+      used.set(kind, list);
+    };
+    let fresh = 0;
+    const add = (value: PDFObject): string => {
+      let name: string;
+      do name = `Cut${(fresh += 1)}`;
+      while (find("XObject", name));
+      keep("XObject", name, value);
+      return name;
+    };
+    for (const name of ["DefaultGray", "DefaultRGB", "DefaultCMYK"]) keep("ColorSpace", name);
+
+    let state: State = { ctm: start, size: 0, letter: 0, word: 0, wide: 1, leading: 0, rise: 0, line: 1 };
+    const stack: State[] = [];
+    let [text, row]: [Matrix, Matrix] = [same, same];
+    // After letters of unknown width nobody knows where the next ones stand, until they are given a place.
+    let adrift = false;
+    const newLine = (x: number, y: number) => {
+      row = after([1, 0, 0, 1, x, y], row);
+      text = row;
+      adrift = false;
+    };
+
+    // The path that is being drawn: its parts, each with the space it takes.
+    type Part = { steps: Step[]; points: Point[] };
+    let path: Part[] = [];
+    let clips: Step[] = [];
+    let point: Point = { x: 0, y: 0 };
+    const draw = (step: Step, points: [number, number][], opens = false) => {
+      const seen = points.map(([x, y]) => moved(state.ctm, x, y));
+      if (opens || !path.length) path.push({ steps: [], points: opens ? [] : [moved(state.ctm, point.x, point.y)] });
+      const part = path[path.length - 1];
+      part.steps.push(step);
+      part.points.push(...seen);
+      const last = points.at(-1);
+      if (last) point = { x: last[0], y: last[1] };
+    };
+    const spread = () => (state.line / 2) * Math.max(Math.hypot(state.ctm[0], state.ctm[1]), Math.hypot(state.ctm[2], state.ctm[3])) + 0.1;
+    const boxOf = (points: readonly Point[], more: number): Point[] => {
+      const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
+      const [left, right] = [xs.reduce((a, b) => Math.min(a, b)) - more, xs.reduce((a, b) => Math.max(a, b)) + more];
+      const [low, high] = [ys.reduce((a, b) => Math.min(a, b)) - more, ys.reduce((a, b) => Math.max(a, b)) + more];
+      return [{ x: left, y: low }, { x: right, y: low }, { x: right, y: high }, { x: left, y: high }];
+    };
+
+    const show = (step: Step) => {
+      const { op, args } = step;
+      const list: Token[] = op === "TJ" ? (Array.isArray(args[0]) ? args[0] : []) : [args[op === '"' ? 2 : 0]];
+      if (op === '"') [state.word, state.letter] = [Number(args[0]) || 0, Number(args[1]) || 0];
+      if (op !== "Tj" && op !== "TJ") newLine(0, -state.leading);
+      const face = this.face(state.font);
+      const { size, letter, word, wide, rise } = state;
+      if (!face) {
+        // Nobody knows how far this text goes, but no letter is wider than this. When it lies inside anyway, all is well.
+        const letters = list.reduce((sum: number, one) => sum + (one instanceof Uint8Array ? one.length * (size * 1.3 + Math.abs(letter) + Math.abs(word)) : typeof one === "number" ? (Math.abs(one) / 1000) * size : 0), 0);
+        if (adrift || !within(quad(after(text, state.ctm), 0, rise - 0.3 * size, letters * wide, rise + size), frame)) this.unsure.add("typeface");
+        adrift = true;
+        return pen.copy(step);
+      }
+      if (adrift) this.unsure.add("typeface");
+      const out: string[] = [];
+      let kept: number[] = [];
+      let gap = 0;
+      let lost = false;
+      const close = () => {
+        if (kept.length) out.push(hexOf(kept));
+        kept = [];
+      };
+      const jump = () => {
+        if (!gap) return;
+        close();
+        out.push(short(gap));
+        gap = 0;
+      };
+      for (const one of list) {
+        if (typeof one === "number") {
+          gap += one;
+          const move = (-one / 1000) * size;
+          text = after(face.down ? [1, 0, 0, 1, 0, move] : [1, 0, 0, 1, move * wide, 0], text);
+          continue;
+        }
+        if (!(one instanceof Uint8Array)) continue;
+        for (const glyph of face.glyphs(one)) {
+          const matrix = after(after([size * wide, 0, 0, size, 0, rise], text), state.ctm);
+          const shape = face.down ? quad(matrix, -0.45, -0.95, 0.45, -0.05) : quad(matrix, Math.min(glyph.width * 0.04, 0.02), face.low, Math.max(glyph.width * 0.96, 0.02), face.high);
+          const more = letter + (glyph.space ? word : 0);
+          if (touches(shape, frame)) {
+            jump();
+            for (const byte of glyph.code) kept.push(byte);
+          } else {
+            lost = true;
+            if (size) gap -= glyph.width * 1000 + (more * 1000) / size;
+            else if (more) this.unsure.add("letters without a size");
+          }
+          const move = glyph.width * size + more;
+          text = after(face.down ? [1, 0, 0, 1, 0, move] : [1, 0, 0, 1, move * wide, 0], text);
+        }
+      }
+      if (!lost) return pen.copy(step);
+      if (gap) {
+        close();
+        out.push(short(gap));
+      }
+      close();
+      if (op === '"') pen.write(`${short(state.word)} Tw ${short(state.letter)} Tc`);
+      if (op !== "Tj" && op !== "TJ") pen.write("T*");
+      // Some readers add the letter spacing to a move at the beginning, so it is switched off for that.
+      if (letter && out[0] && !out[0].startsWith("<")) pen.write(`0 Tc [${out.shift() ?? 0}] TJ ${short(letter)} Tc`);
+      if (out.length) pen.write(`[${out.join(" ")}] TJ`);
+      return undefined;
+    };
+
+    const image = async (step: Step, name: string, stream: PDFStream) => {
+      const shape = quad(state.ctm, 0, 0, 1, 1);
+      if (!touches(shape, frame)) return;
+      if (within(shape, frame)) {
+        keep("XObject", name);
+        return pen.copy(step);
+      }
+      const [width, height] = [numberAt(stream.dict, "Width") ?? 0, numberAt(stream.dict, "Height") ?? 0];
+      // The frame, seen from the picture: 0, 0 is its upper left corner.
+      const back = inverse(state.ctm);
+      const corners = [[frame.x, frame.y], [frame.x + frame.width, frame.y], [frame.x + frame.width, frame.y + frame.height], [frame.x, frame.y + frame.height]].map(([x, y]) => moved(back, x, y));
+      if (!corners.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)) || !width || !height) return pen.copy(step);
+      const share = (value: number) => Math.min(1, Math.max(0, value));
+      const [left, right] = [share(Math.min(...corners.map(({ x }) => x))), share(Math.max(...corners.map(({ x }) => x)))];
+      const [high, low] = [share(1 - Math.max(...corners.map(({ y }) => y))), share(1 - Math.min(...corners.map(({ y }) => y)))];
+      const found = await this.window(stream, { left, right, high, low });
+      if (!found) {
+        this.unsure.add(`picture ${nameAt(stream.dict, "Filter") ?? ""}`.trim());
+        keep("XObject", name);
+        return pen.copy(step);
+      }
+      const { ref, part } = found;
+      const own = add(ref);
+      pen.write(`q ${[part.right - part.left, 0, 0, part.low - part.high, part.left, 1 - part.low].map((one) => String(Math.round(one * 1e8) / 1e8)).join(" ")} cm ${nameText(own)} Do Q`);
+      return undefined;
+    };
+
+    const nested = async (step: Step, name: string, stream: PDFStream) => {
+      const own = numbersOf(listAt(stream.dict, "Matrix"));
+      const matrix = own.length === 6 && own.every(Number.isFinite) ? (own as unknown as Matrix) : same;
+      const inner = after(matrix, state.ctm);
+      const box = numbersOf(listAt(stream.dict, "BBox"));
+      if (box.length === 4 && box.every(Number.isFinite)) {
+        const shape = quad(inner, Math.min(box[0], box[2]), Math.min(box[1], box[3]), Math.max(box[0], box[2]), Math.max(box[1], box[3]));
+        if (!touches(shape, frame)) return;
+        if (within(shape, frame)) {
+          keep("XObject", name);
+          return pen.copy(step);
+        }
+      }
+      const drawing = unpacked(stream);
+      if (!drawing || depth > 14) {
+        this.unsure.add("drawing");
+        keep("XObject", name);
+        return pen.copy(step);
+      }
+      const list = stream.dict.lookup(key("Resources"));
+      const made = await this.cut(drawing, list instanceof PDFDict ? list : resources, inner, depth + 1);
+      const dict = PDFDict.withContext(context);
+      for (const [entry, value] of stream.dict.entries()) if (!["Filter", "DecodeParms", "Length", "Resources", "PieceInfo", "Metadata", "LastModified", "StructParent", "StructParents", "Name", "OPI"].includes(entry.decodeText())) dict.set(entry, value);
+      dict.set(key("Resources"), made.resources);
+      const packed = await pack(new Uint8Array(made.bytes));
+      dict.set(key("Filter"), key("FlateDecode"));
+      pen.write(`${nameText(add(context.register(PDFRawStream.of(dict, packed))))} Do`);
+      return undefined;
+    };
+
+    for (const step of steps(bytes)) {
+      const { op, args } = step;
+      const number = numbersIn(args);
+      const named = args.findLast((one) => isName(one)) as { name: string } | undefined;
+      switch (op) {
+        case "q":
+          stack.push({ ...state });
+          pen.copy(step);
+          break;
+        case "Q":
+          state = stack.pop() ?? state;
+          pen.copy(step);
+          break;
+        case "cm":
+          if (number.length === 6) state.ctm = after(number as unknown as Matrix, state.ctm);
+          pen.copy(step);
+          break;
+        case "w":
+          state.line = number[0] ?? state.line;
+          pen.copy(step);
+          break;
+        case "gs": {
+          const look = named && resources ? this.lookup(find("ExtGState", named.name)) : undefined;
+          if (look instanceof PDFDict) {
+            state.line = numberAt(look, "LW") ?? state.line;
+            const font = itemsOf(listAt(look, "Font"));
+            if (font[0] instanceof PDFDict) [state.font, state.size] = [font[0], font[1] instanceof PDFNumber ? font[1].asNumber() : state.size];
+          }
+          if (named) keep("ExtGState", named.name);
+          pen.copy(step);
+          break;
+        }
+
+        case "BT":
+          [text, row] = [same, same];
+          pen.copy(step);
+          break;
+        case "Tf": {
+          const font = named ? this.lookup(find("Font", named.name)) : undefined;
+          state.font = font instanceof PDFDict ? font : undefined;
+          state.size = number[0] ?? 0;
+          if (named) keep("Font", named.name);
+          pen.copy(step);
+          break;
+        }
+        case "Tc":
+        case "Tw":
+        case "TL":
+        case "Ts":
+        case "Tz":
+          state = { ...state, [{ Tc: "letter", Tw: "word", TL: "leading", Ts: "rise", Tz: "wide" }[op]]: op === "Tz" ? (number[0] ?? 100) / 100 : (number[0] ?? 0) };
+          pen.copy(step);
+          break;
+        case "Td":
+        case "TD":
+          if (op === "TD") state.leading = -(number[1] ?? 0);
+          newLine(number[0] ?? 0, number[1] ?? 0);
+          pen.copy(step);
+          break;
+        case "Tm":
+          if (number.length === 6) row = number as unknown as Matrix;
+          text = row;
+          adrift = false;
+          pen.copy(step);
+          break;
+        case "T*":
+          newLine(0, -state.leading);
+          pen.copy(step);
+          break;
+        case "Tj":
+        case "TJ":
+        case "'":
+        case '"':
+          try {
+            show(step);
+          } catch {
+            this.unsure.add("letters");
+            pen.copy(step);
+          }
+          break;
+
+        case "m":
+          draw(step, [[number[0], number[1]]], true);
+          break;
+        case "l":
+          draw(step, [[number[0], number[1]]]);
+          break;
+        case "c":
+          draw(step, [[number[0], number[1]], [number[2], number[3]], [number[4], number[5]]]);
+          break;
+        case "v":
+        case "y":
+          draw(step, [[number[0], number[1]], [number[2], number[3]]]);
+          break;
+        case "re": {
+          const [x, y, width, height] = number;
+          draw(step, [[x + width, y], [x + width, y + height], [x, y + height], [x, y]], true);
+          break;
+        }
+        case "h":
+          if (path.length) path[path.length - 1].steps.push(step);
+          break;
+        case "W":
+        case "W*":
+          clips.push(step);
+          break;
+        case "S":
+        case "s":
+        case "f":
+        case "F":
+        case "f*":
+        case "B":
+        case "B*":
+        case "b":
+        case "b*":
+        case "n": {
+          const more = /^[SsBb]/.test(op) ? spread() : 0.05;
+          // A shape that others are clipped to has to stay as it is.
+          const left = clips.length ? path : path.filter(({ points }) => points.some(({ x, y }) => !Number.isFinite(x + y)) || touches(boxOf(points, more), frame, 0));
+          if (left.length && (op !== "n" || clips.length)) {
+            for (const part of left) for (const one of part.steps) pen.copy(one);
+            for (const one of clips) pen.copy(one);
+            pen.copy(step);
+          }
+          path = [];
+          clips = [];
+          break;
+        }
+
+        case "Do": {
+          const stream = named ? this.lookup(find("XObject", named.name)) : undefined;
+          if (!named || !(stream instanceof PDFStream)) break;
+          const kind = nameAt(stream.dict, "Subtype");
+          const layer = stream.dict.has(key("OC"));
+          if (kind === "Image") await image(step, named.name, stream);
+          else if (kind === "Form") await nested(step, named.name, stream);
+          else if (!layer) keep("XObject", named.name);
+          break;
+        }
+        case "BI": {
+          const shape = quad(state.ctm, 0, 0, 1, 1);
+          if (!touches(shape, frame)) break;
+          if (!within(shape, frame) && (step.data?.length ?? 0) > 4096) this.unsure.add("picture inside the drawing");
+          for (let at = 0; at + 1 < args.length; at += 2) {
+            const [entry, value] = [args[at], args[at + 1]];
+            if (isName(entry) && ["CS", "ColorSpace"].includes(entry.name) && isName(value)) keep("ColorSpace", value.name);
+          }
+          pen.copy(step);
+          break;
+        }
+        case "sh":
+          if (named) keep("Shading", named.name);
+          pen.copy(step);
+          break;
+        case "cs":
+        case "CS":
+          if (named) keep("ColorSpace", named.name);
+          pen.copy(step);
+          break;
+        case "scn":
+        case "SCN":
+          if (named) {
+            const pattern = this.lookup(find("Pattern", named.name));
+            // A cell as large as the page is no pattern but a way to draw the page.
+            if (pattern instanceof PDFStream) {
+              const own = numbersOf(listAt(pattern.dict, "Matrix"));
+              const box = numbersOf(listAt(pattern.dict, "BBox"));
+              const cell = quad(own.length === 6 ? after(own as unknown as Matrix, start) : start, box[0], box[1], box[2], box[3]);
+              const list = pattern.dict.lookup(key("Resources"));
+              if (list instanceof PDFDict && (list.has(key("XObject")) || list.has(key("Font"))) && Math.hypot(cell[0].x - cell[2].x, cell[0].y - cell[2].y) > Math.min(frame.width, frame.height) / 2) this.unsure.add("pattern");
+            }
+            keep("Pattern", named.name);
+          }
+          pen.copy(step);
+          break;
+
+        // Notes on what a part of the drawing means can repeat its words. Only layers are needed.
+        case "BDC": {
+          const [tag, value] = args;
+          if (isName(tag) && tag.name === "OC" && isName(value)) {
+            keep("Properties", value.name);
+            pen.copy(step);
+          } else pen.write(`${isName(tag) ? nameText(tag.name) : "/Span"} BMC`);
+          break;
+        }
+        case "DP":
+        case "MP":
+          break;
+        default:
+          pen.copy(step);
+      }
+    }
+    const list = PDFDict.withContext(context);
+    for (const [kind, entries] of used) list.set(key(kind), entries);
+    return { bytes: pen.finish(), resources: list };
+  }
+
+  private lookup(one: PDFObject | undefined): PDFObject | undefined {
+    return one instanceof PDFRef ? this.context.lookup(one) : one;
+  }
+
+  /** A picture without the rows and columns outside, and which part of the old one it is. */
+  private async window(stream: PDFStream, { left, right, high, low }: { left: number; right: number; high: number; low: number }): Promise<{ ref: PDFRef; part: { left: number; right: number; high: number; low: number } } | undefined> {
+    const { dict } = stream;
+    const veils = ["SMask", "Mask"].flatMap((name) => {
+      const veil = streamAt(dict, name);
+      return veil ? [{ name, veil }] : [];
+    });
+    // Picture and mask may have different sizes. Both are cut at a line that falls between two pixels in either, and
+    // rows of small pixels can only begin at a whole byte.
+    const all = [dict, ...veils.map(({ veil }) => veil.dict)].map((one) => {
+      const dot = one.lookup(key("ImageMask"))?.toString() === "true" ? 1 : (numberAt(one, "BitsPerComponent") ?? 8) * (this.coloursOf(one.lookup(key("ColorSpace"))) ?? 1);
+      return { width: numberAt(one, "Width") ?? 0, height: numberAt(one, "Height") ?? 0, first: dot < 8 ? 8 / divisor(8, dot) : 1 };
+    });
+    if (all.some(({ width, height }) => !width || !height)) return undefined;
+    const first = step(all.map(({ width, first: pixels }) => [pixels, width]));
+    const across = step(all.map(({ width }) => [1, width]));
+    const down = step(all.map(({ height }) => [1, height]));
+    const part = { left: Math.floor(left / first + 1e-6) * first, right: Math.min(1, Math.ceil(right / across - 1e-6) * across), high: Math.floor(high / down + 1e-6) * down, low: Math.min(1, Math.ceil(low / down - 1e-6) * down) };
+    // When their sizes have little in common, too much of the picture would stay.
+    if (Math.max(left - part.left, part.right - right) * all[0].width > 16 || Math.max(high - part.high, part.low - low) * all[0].height > 16) return undefined;
+    const id = `${this.context.getObjectRef(stream)?.toString() ?? Math.random()} ${Object.values(part).join(" ")}`;
+    if (!this.photos.has(id)) {
+      const made = await this.cutPixels(stream, part);
+      let ok = Boolean(made);
+      for (const { name, veil } of veils) {
+        const mask = made ? await this.cutPixels(veil, part) : undefined;
+        if (made && mask) made.dict.set(key(name), this.context.register(mask));
+        else ok = false;
+      }
+      this.photos.set(id, made && ok ? this.context.register(made) : undefined);
+    }
+    const ref = this.photos.get(id);
+    return ref ? { ref, part } : undefined;
+  }
+
+  private async cutPixels(stream: PDFStream, part: { left: number; right: number; high: number; low: number }): Promise<PDFRawStream | undefined> {
+    const { dict } = stream;
+    const [width, height] = [numberAt(dict, "Width") ?? 0, numberAt(dict, "Height") ?? 0];
+    const window: Window = { left: Math.round(part.left * width), top: Math.round(part.high * height), width: Math.round((part.right - part.left) * width), height: Math.round((part.low - part.high) * height) };
+    if (window.width < 1 || window.height < 1) return undefined;
+    const made = PDFDict.withContext(this.context);
+    for (const [entry, value] of dict.entries()) if (!["Filter", "DecodeParms", "Length", "Metadata", "PieceInfo", "Alternates", "OPI", "SMask", "Name", "StructParent"].includes(entry.decodeText()) && !(entry.decodeText() === "Mask" && !(this.lookup(value) instanceof PDFArray))) made.set(entry, value);
+    made.set(key("Width"), PDFNumber.of(window.width));
+    made.set(key("Height"), PDFNumber.of(window.height));
+
+    const filter = dict.lookup(key("Filter"));
+    const filters = filter instanceof PDFArray ? itemsOf(filter).map((one) => (one instanceof PDFName ? one.decodeText() : "")) : filter instanceof PDFName ? [filter.decodeText()] : [];
+    if (filters.length === 1 && filters[0] === "DCTDecode" && stream instanceof PDFRawStream) {
+      const photo = await this.cutPhoto?.(stream.contents, window);
+      if (!photo) return undefined;
+      made.set(key("Filter"), key("DCTDecode"));
+      return PDFRawStream.of(made, photo);
+    }
+
+    const masks = dict.lookup(key("ImageMask"))?.toString() === "true";
+    const bits = masks ? 1 : (numberAt(dict, "BitsPerComponent") ?? 0);
+    const colours = masks ? 1 : this.coloursOf(dict.lookup(key("ColorSpace")));
+    const raw = unpacked(stream);
+    if (!raw || !bits || !colours) return undefined;
+    const dot = colours * bits;
+    const line = Math.ceil((width * dot) / 8);
+    const settings = dict.lookup(key("DecodeParms"));
+    const last = settings instanceof PDFArray ? itemsOf(settings).findLast((one) => one instanceof PDFDict) : settings;
+    const predictor = last instanceof PDFDict ? (numberAt(last, "Predictor") ?? 1) : 1;
+    let pixels: Uint8Array = raw;
+    if (predictor >= 10) {
+      if (raw.length < (line + 1) * height) return undefined;
+      pixels = plain(raw, line, height, Math.max(1, dot >> 3));
+    } else if (predictor === 2) {
+      if (bits !== 8) return undefined;
+      pixels = raw.slice();
+      for (let at = 0; at < pixels.length; at += 1) if (at % line >= colours) pixels[at] = (pixels[at] + pixels[at - colours]) & 255;
+    }
+    if (pixels.length < line * height || (window.left * dot) % 8) return undefined;
+    const own = Math.ceil((window.width * dot) / 8);
+    const cut = new Uint8Array(own * window.height);
+    const from = (window.left * dot) / 8;
+    for (let one = 0; one < window.height; one += 1) cut.set(pixels.subarray((window.top + one) * line + from, (window.top + one) * line + from + own), one * own);
+    // Unused bits at the end of a row would still hold what stood there.
+    const spare = own * 8 - window.width * dot;
+    if (spare) for (let one = own - 1; one < cut.length; one += own) cut[one] &= 255 << spare;
+    made.set(key("Filter"), key("FlateDecode"));
+    if (bits === 8) made.set(key("DecodeParms"), this.context.obj({ Predictor: 15, Colors: colours, BitsPerComponent: 8, Columns: window.width }));
+    return PDFRawStream.of(made, await pack(bits === 8 ? filtered(cut, own, window.height) : cut));
+  }
+
+  private coloursOf(space: PDFObject | undefined): number | undefined {
+    const name = space instanceof PDFName ? space.decodeText() : space instanceof PDFArray ? (space.lookup(0) as PDFName | undefined)?.decodeText?.() : undefined;
+    if (!name) return undefined;
+    const known = ({ DeviceGray: 1, G: 1, CalGray: 1, Indexed: 1, Separation: 1, DeviceRGB: 3, RGB: 3, CalRGB: 3, Lab: 3, DeviceCMYK: 4, CMYK: 4 } as Record<string, number>)[name];
+    if (known) return known;
+    const more = space instanceof PDFArray ? space.lookup(1) : undefined;
+    if (name === "ICCBased" && more instanceof PDFStream) return numberAt(more.dict, "N");
+    if (name === "DeviceN" && more instanceof PDFArray) return more.size();
+    return undefined;
+  }
+}

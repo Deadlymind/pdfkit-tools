@@ -1,0 +1,310 @@
+/*
+  The one rule of this site: only paper is white. Pages and slips are white, square and lie on the desk with a short,
+  hard shadow. Everything else is desk or drawer. Blue is what you can do, red is what is done to a page: cut, crossed
+  out, stamped. In the dark the desk goes dark and the paper stays paper.
+*/
+:root {
+  --desk: #dfe5f0;
+  --desk-deep: #cfd8e8;
+  --drawer: #f1f4fa;
+  --field: #ffffff;
+  --paper: #ffffff;
+  --on-paper: #15203f;
+  --on-paper-soft: #4a5677;
+  --paper-line: #b9c4d9;
+  --ink: #15203f;
+  --soft: #465272;
+  --line: #b9c4d9;
+  --edge: #6f7fa3;
+  --blue: #24439e;
+  --on-blue: #ffffff;
+  --blue-soft: #d3ddf5;
+  --red: #c3263a;
+  --on-red: #ffffff;
+  --shade: 21 32 63;
+  --sheet-shadow: 0 0 0 1px rgb(var(--shade) / 0.1), 0 2px 0 rgb(var(--shade) / 0.16), 0 5px 10px rgb(var(--shade) / 0.12);
+  --lifted: 0 0 0 1px rgb(var(--shade) / 0.14), 0 14px 24px rgb(var(--shade) / 0.28);
+  /* On paper, whatever the theme. */
+  --stamp: #c3263a;
+  --carbon: #24439e;
+
+  --display: var(--font-display), "Segoe UI", system-ui, sans-serif;
+  --text: var(--font-text), "Segoe UI", system-ui, sans-serif;
+  --round: 5px;
+  --quick: 160ms;
+  --slide: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --head: 60px;
+
+  --k-paper: var(--drawer);
+  --k-ink: var(--ink);
+  --k-muted: var(--soft);
+  --k-line: var(--line);
+  --k-accent: var(--blue);
+  --k-on-accent: var(--on-blue);
+  --k-radius: 6px;
+  --k-font: var(--text);
+  --k-display: var(--display);
+  color-scheme: light;
+}
+:root.dark {
+  --desk: #161c2e;
+  --desk-deep: #10151f;
+  --drawer: #212942;
+  --field: #161c2e;
+  --paper: #e9ecf3;
+  --paper-line: #a9b4cb;
+  --ink: #e6eaf5;
+  --soft: #a8b3cf;
+  --line: #3a4667;
+  --edge: #8290b6;
+  --blue: #9db2f7;
+  --on-blue: #121a33;
+  --blue-soft: #303d68;
+  --red: #f5808f;
+  --on-red: #2a070d;
+  --shade: 0 0 0;
+  --sheet-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 2px 0 rgb(0 0 0 / 0.5), 0 6px 14px rgb(0 0 0 / 0.35);
+  --lifted: 0 0 0 1px rgb(0 0 0 / 0.4), 0 16px 30px rgb(0 0 0 / 0.55);
+  --stamp: #b61f33;
+  --carbon: #213d91;
+  color-scheme: dark;
+}
+
+/* Arabic, Urdu, Hindi and Bengali bring a font for their own letters. Latin names and numbers between them keep the
+   type of this site. The repeated :root outweighs the shared style sheet of the languages. */
+html:root:root:root:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"]) {
+  --display: var(--font-display), "Loadout Script", "Segoe UI", system-ui, sans-serif;
+  --text: var(--font-text), "Loadout Script", "Segoe UI", system-ui, sans-serif;
+
+  & :is(body, p, button, nav a, summary, select, input, textarea, label, a.btn, dt, dd, th, td, h4, h5) {
+    font-family: var(--text);
+  }
+  & :is(h1, h2, h3) {
+    font-family: var(--display);
+    line-height: 1.3;
+  }
+}
+body:lang(ko) {
+  word-break: keep-all;
+}
+body:lang(ja) {
+  word-break: auto-phrase;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--head) + 16px);
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100dvh;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 16px / 1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+.lucide {
+  flex: none;
+  stroke-width: 1.9;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+[hidden] {
+  display: none !important;
+}
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: var(--round);
+  border: 1px solid var(--edge);
+  background: var(--drawer);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--quick), border-color var(--quick), transform var(--quick);
+}
+.btn:hover:not(:disabled) {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.btn.main {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+.btn.main:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 86%, var(--ink));
+}
+.btn.small {
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 15px;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--round);
+  color: var(--ink);
+  flex: none;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--blue-soft);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+@media (pointer: coarse) {
+  .btn.small {
+    min-height: 44px;
+  }
+  .icon-btn {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* The drawings of the tools */
+.pictogram {
+  flex: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pictogram .paper {
+  fill: var(--paper);
+  stroke: var(--on-paper);
+  stroke-width: 1.7;
+}
+.pictogram :is(.line, .red, .cut, .blue) {
+  fill: none;
+  stroke: var(--on-paper);
+  stroke-width: 1.6;
+}
+.pictogram :is(.red, .cut) {
+  stroke: var(--stamp);
+  stroke-width: 2.2;
+}
+.pictogram .cut {
+  stroke-width: 1.9;
+  stroke-dasharray: 3 2.8;
+  stroke-linecap: butt;
+}
+.pictogram .blue {
+  stroke: var(--carbon);
+  stroke-width: 2.2;
+}
+.pictogram .ink {
+  fill: var(--carbon);
+}
+.pictogram .spot {
+  fill: var(--stamp);
+}
+.pictogram .pale {
+  fill: #cfdaf3;
+}
+:root.dark .pictogram :is(.paper) {
+  stroke: #0b101f;
+}
+/* What is drawn beside the paper and not on it follows the desk. */
+:root.dark .pictogram .loose {
+  stroke: var(--blue);
+}
+:root.dark .pictogram .cut.loose {
+  stroke: var(--red);
+}
+:root.dark .pictogram .line.loose {
+  stroke: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,5 +1,5 @@
 // Runs automatically after `npm run build` (npm "postbuild"). It only has work to do after a
-// static export (`npm run build:static`); a server build has no `out/` folder to fix.
+// static export (`npm run build`); a server build has no `out/` folder to fix.
 //
 // Next.js writes one prefetch file per route segment into the static export, named like
 // `__next.(site).faq.__PAGE__.txt`. When the build runs on Windows, the path separators inside
