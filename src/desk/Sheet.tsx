@@ -45,8 +45,9 @@ const PagePicture = memo(function PagePicture({ id, page, look }: { id: string; 
       );
     };
     const sight = new IntersectionObserver(
-      ([entry]) => {
-        seen = entry.isIntersecting;
+      (entries) => {
+        // While a page starts, several reports can arrive at once, and only the last one is true.
+        seen = entries[entries.length - 1].isIntersecting;
         if (seen) draw();
         else {
           stop.abort();

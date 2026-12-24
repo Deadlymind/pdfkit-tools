@@ -2070,3 +2070,11 @@ html:not([lang="en"]) .card-date > button {
     white-space: normal;
   }
 }
+
+/* Long names of tools stay whole, also beside a scroll bar in the list of tools. Below 1240 pixels only the drawings are left. */
+@media (min-width: 1240px) {
+  html:not([lang="en"]) .rail a {
+    gap: 8px;
+    padding-inline: 8px 2px;
+  }
+}
