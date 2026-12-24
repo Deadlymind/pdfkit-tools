@@ -546,6 +546,14 @@
     max-inline-size: 340px;
   }
 }
+/* On its side a phone is too low for both: there the pages leave with the page, and the tools have the window to themselves. */
+@media (max-width: 900px) and (min-aspect-ratio: 19 / 25) {
+  .mat {
+    position: relative;
+    inset-block-start: auto;
+    box-shadow: none;
+  }
+}
 @media (max-width: 560px) {
   .folding-sheets li {
     grid-template-columns: repeat(2, minmax(0, 1fr));
