@@ -46,7 +46,7 @@ export function WorkspaceLayout({
   useEffect(() => {
     const el = asideRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setAsideVisible(entry.isIntersecting), {
+    const observer = new IntersectionObserver((entries) => setAsideVisible(entries[entries.length - 1].isIntersecting), {
       rootMargin: "0px 0px -80px 0px",
     });
     observer.observe(el);
